@@ -37,6 +37,12 @@ export const userNavigationGroups: UserNavigationGroup[] = [
       { to: '/user/english', icon: 'bi-translate', label: 'Tự học tiếng Anh' },
     ],
   },
+  // Private money tracking (own data only), separate from course purchases in the wallet.
+  {
+    id: 'personal', icon: 'bi-piggy-bank', label: 'Tiện ích cá nhân', items: [
+      { to: '/user/expenses', icon: 'bi-cash-coin', label: 'Chi tiêu tháng' },
+    ],
+  },
 ]
 export function navigationItemActive(item: UserNavigationItem, path: string) {
   return path.replace(/\/$/, '') === item.to || Boolean(item.relatedPaths?.test(path))

@@ -8,6 +8,7 @@ import FloatingScrollButtons from "@/components/common/FloatingScrollButtons.vue
 import BroadcastTicker from '@/components/common/BroadcastTicker.vue'
 
 const WalletNotifications = defineAsyncComponent(() => import('@/components/common/WalletNotifications.vue').then(module => module.default))
+const ExpenseAlerts = defineAsyncComponent(() => import('@/components/common/ExpenseAlerts.vue').then(module => module.default))
 const SupportChatWidget = defineAsyncComponent(() => import('@/components/common/SupportChatWidget.vue').then(module => module.default))
 const JapaneseAiPopup = defineAsyncComponent(() => import('@/components/common/JapaneseAiPopup.vue').then(module => module.default))
 const { isAuthenticated, isAuthReady, userRole } = useAuthState()
@@ -28,6 +29,7 @@ onUnmounted(() => stopActivity?.())
 <template>
   <RouterView />
   <WalletNotifications v-if="signedIn" />
+  <ExpenseAlerts v-if="signedIn" />
   <BroadcastTicker />
   <FloatingScrollButtons />
   <SupportChatWidget v-if="isLearner" />
