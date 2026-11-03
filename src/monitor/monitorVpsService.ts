@@ -41,6 +41,9 @@ export interface MonitorVps {
   bootstrapServers?: string | null
   securityProtocol?: 'PLAINTEXT' | 'SSL' | 'SASL_SSL' | null
   saslMechanism?: 'PLAIN' | 'SCRAM-SHA-256' | 'SCRAM-SHA-512' | null
+  /** Mức độ cao nhất trong các event đang mở của target (null khi không có). */
+  activeSeverity?: 'MINOR' | 'WARNING' | 'CRITICAL' | 'FATAL' | null
+  activeEvents?: number
 }
 
 export const listVps = async (signal?: AbortSignal): Promise<MonitorVps[]> => {

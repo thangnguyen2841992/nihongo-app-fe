@@ -18,6 +18,13 @@ export function targetKind(target: MonitorVps) {
 export function targetStatus(target: MonitorVps): 'UP' | 'DOWN' | 'UNKNOWN' {
   return target.status === 'UP' || target.status === 'DOWN' ? target.status : 'UNKNOWN'
 }
+const severityRank = { MINOR: 1, WARNING: 2, CRITICAL: 3, FATAL: 4 } as const
+export type TargetSeverity = keyof typeof severityRank
+/** Mức event cao nhất đang mở ở target, hoặc null nếu target không có event nào. */
+export function targetSeverity(target: MonitorVps): TargetSeverity | null {
+  const value = target.activeSeverity
+  return value && value in severityRank ? value : null
+}
 export interface Position {
   x: number
   y: number

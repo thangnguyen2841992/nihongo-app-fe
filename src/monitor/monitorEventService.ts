@@ -32,6 +32,7 @@ export interface MonitorEvent {
   value: number
   timestamp: number
   openedEventId: number | null
+  vpsId?: number
 }
 export interface VpsEventPage {
   events: MonitorEvent[]
@@ -51,6 +52,11 @@ export const getVpsEvents = async (
 ) =>
   (await gatewayUrl.get<VpsEventPage>(`/api/staff/vps/${vpsId}/events`, { params: query, signal }))
     .data
+/** Event mới nhất của tất cả target (màn Topology). */
+export const getAllEvents = async (
+  query: Pick<VpsEventQuery, 'severity' | 'beforeId'> = {},
+  signal?: AbortSignal,
+) => (await gatewayUrl.get<VpsEventPage>('/api/staff/events', { params: query, signal })).data
 const base = (vpsId: number, code: string) =>
   `/api/staff/vps/${vpsId}/metrics/${encodeURIComponent(code)}`
 export const getEventRules = async (vpsId: number, code: string, signal?: AbortSignal) =>

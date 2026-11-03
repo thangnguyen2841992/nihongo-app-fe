@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { operatorLabels, severityLabels, type MonitorEvent } from '@/monitor/monitorEventService'
-defineProps<{ events: MonitorEvent[] }>()
+// targetNames: khi truyền vào, bảng hiện thêm cột Target (dùng cho event của nhiều target).
+// highlightIds: event vừa nhận realtime, được tô nhấn trong vài giây.
+defineProps<{
+  events: MonitorEvent[]
+  targetNames?: Map<number, string>
+  highlightIds?: Set<number>
+}>()
 const number = (value: number) =>
   new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value)
 </script>
@@ -10,6 +16,7 @@ const number = (value: number) =>
       <thead>
         <tr>
           <th>Thời gian</th>
+          <th v-if="targetNames">Target</th>
           <th>Metric / object</th>
           <th>Event</th>
           <th>Mức độ</th>
@@ -19,8 +26,18 @@ const number = (value: number) =>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="event in events" :key="event.eventId">
+        <tr
+          v-for="event in events"
+          :key="event.eventId"
+          :class="{ 'live-new': highlightIds?.has(event.eventId) }"
+        >
           <td>{{ new Date(event.timestamp * 1000).toLocaleString('vi-VN') }}</td>
+          <td v-if="targetNames" class="event-target">
+            {{
+              (event.vpsId != null && targetNames.get(event.vpsId)) ||
+              (event.vpsId != null ? `Target #${event.vpsId}` : '—')
+            }}
+          </td>
           <td>
             <strong>{{ event.metricName || event.metricCode }}</strong
             ><small>{{ event.objectName }}</small>
@@ -113,6 +130,10 @@ small {
   color: #8c2453;
   border: 1px solid #e5b8ce;
   font-weight: 700;
+}
+tr.live-new td {
+  background: #fff8e1;
+  transition: background 0.6s;
 }
 .recovered {
   background: #eaf6ef;

@@ -7,6 +7,22 @@ export function connectVpsEvents(
   onEvents: (events?: MonitorEvent[]) => void,
   onStatus: (status: PerformanceLiveStatus) => void,
 ) {
+  return connectEvents(vpsId, onEvents, onStatus)
+}
+
+/** Event realtime của tất cả target (màn Topology). Mỗi event có vpsId của target phát sinh. */
+export function connectAllVpsEvents(
+  onEvents: (events?: MonitorEvent[]) => void,
+  onStatus: (status: PerformanceLiveStatus) => void,
+) {
+  return connectEvents('all', onEvents, onStatus)
+}
+
+function connectEvents(
+  vpsId: number | 'all',
+  onEvents: (events?: MonitorEvent[]) => void,
+  onStatus: (status: PerformanceLiveStatus) => void,
+) {
   let sequence = 0
   return connectAuthenticatedRealtime('/api/staff/vps-performance/ws', subscribe => {
       sequence = 0
@@ -14,7 +30,7 @@ export function connectVpsEvents(
         try {
           const data = JSON.parse(message.body)
           if (
-            data.vpsId !== vpsId ||
+            (vpsId === 'all' ? !Number.isSafeInteger(data.vpsId) : data.vpsId !== vpsId) ||
             !Number.isSafeInteger(data.sequence) ||
             data.sequence <= sequence ||
             !Array.isArray(data.events)
@@ -39,7 +55,9 @@ export function connectVpsEvents(
           )
             return
           sequence = data.sequence
-          onEvents(data.events)
+          onEvents(
+            data.events.map((event: MonitorEvent) => ({ ...event, vpsId: event.vpsId ?? data.vpsId })),
+          )
         } catch {
           /* Malformed frames must not corrupt the feed. */
         }

@@ -3,8 +3,19 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import MonitoringTopology from '../monitor/MonitoringTopology.vue'
 import { listVps, type MonitorVps } from '@/monitor/monitorVpsService'
 import { targetKind, topologyLayout } from '@/monitor/topology'
+import { getAllEvents, getVpsEvents, type MonitorEvent } from '@/monitor/monitorEventService'
+import { connectAllVpsEvents, connectVpsEvents } from '@/monitor/vpsEventRealtime'
 
 vi.mock('@/monitor/monitorVpsService', () => ({ listVps: vi.fn() }))
+vi.mock('@/monitor/vpsEventRealtime', () => ({
+  connectAllVpsEvents: vi.fn(() => () => {}),
+  connectVpsEvents: vi.fn(() => () => {}),
+}))
+vi.mock('@/monitor/monitorEventService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/monitor/monitorEventService')>()),
+  getAllEvents: vi.fn(),
+  getVpsEvents: vi.fn(),
+}))
 const target = (
   id: number,
   exporterType: MonitorVps['exporterType'],
@@ -33,6 +44,10 @@ let wrapper: VueWrapper | undefined
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(listVps).mockResolvedValue(rows)
+  vi.mocked(getAllEvents).mockResolvedValue({ events: [], nextCursor: null })
+  vi.mocked(getVpsEvents).mockResolvedValue({ events: [], nextCursor: null })
+  vi.mocked(connectAllVpsEvents).mockImplementation(() => () => {})
+  vi.mocked(connectVpsEvents).mockImplementation(() => () => {})
 })
 afterEach(() => {
   wrapper?.unmount()
@@ -69,16 +84,43 @@ it('renders all six target icons, statuses and correct detail links', async () =
   await detail.get('button').trigger('click')
   expect(wrapper!.find('.target-detail').exists()).toBe(false)
 })
-it('filters by name, address, target type and status without a new request', async () => {
+it('filters the map by target type without a new request', async () => {
   await open()
+  expect(wrapper!.find('select').exists()).toBe(false)
   await wrapper!.get('[data-type="MYSQL_JDBC"]').trigger('click')
   expect(wrapper!.findAll('.target-node')).toHaveLength(1)
-  await wrapper!.get('select').setValue('UP')
-  expect(wrapper!.text()).toContain('Không có target phù hợp')
   await wrapper!.get('.tree-all').trigger('click')
-  await wrapper!.get('select').setValue('')
-  await wrapper!.get('input').setValue('10.0.0.6')
-  expect(wrapper!.get('.target-node').attributes('data-target-id')).toBe('6')
+  expect(wrapper!.findAll('.target-node')).toHaveLength(6)
+  expect(listVps).toHaveBeenCalledTimes(1)
+})
+it('searches targets by name inside the Type tree and points to the match', async () => {
+  await open()
+  const input = wrapper!.get('.type-tree input[type="search"]')
+  await input.setValue('10.0.0.6')
+  await flushPromises()
+  expect(wrapper!.get('.tree-search-result').text()).toBe('Không tìm thấy target')
+  expect(wrapper!.findAll('.tree-targets button')).toHaveLength(0)
+  await input.setValue('TARGET-3')
+  await flushPromises()
+  expect(wrapper!.findAll('.tree-type').map((type) => type.attributes('data-type'))).toEqual([
+    'MYSQL_JDBC',
+  ])
+  expect(wrapper!.get('#type-children-MYSQL_JDBC').isVisible()).toBe(true)
+  const found = wrapper!.get('.tree-targets button.found')
+  expect(found.attributes('data-tree-target')).toBe('3')
+  expect(found.attributes('aria-current')).toBe('true')
+  expect(wrapper!.findAll('.target-node')).toHaveLength(6)
+  await input.trigger('keydown', { key: 'Enter' })
+  await flushPromises()
+  expect(wrapper!.findAll('.target-node')).toHaveLength(1)
+  expect(wrapper!.get('.target-detail h2').text()).toBe('target-3')
+  await input.setValue('target')
+  await flushPromises()
+  expect(wrapper!.findAll('.tree-targets button')).toHaveLength(6)
+  expect(wrapper!.get('.tree-targets button.found').attributes('data-tree-target')).toBe('3')
+  await input.trigger('keydown', { key: 'ArrowDown' })
+  await flushPromises()
+  expect(wrapper!.get('.tree-targets button.found').attributes('data-tree-target')).not.toBe('3')
   expect(listVps).toHaveBeenCalledTimes(1)
 })
 it('expands Type branches and locates a target from the tree menu', async () => {
@@ -98,12 +140,12 @@ it('updates statuses without clearing a selected target or its map position', as
   await open()
   await wrapper!.get('[data-target-id="1"]').trigger('click')
   vi.mocked(listVps).mockResolvedValueOnce(rows.map((row) => ({ ...row, status: 'DOWN' })))
-  await wrapper!.get('.filters>button').trigger('click')
+  await wrapper!.get('.refresh-button').trigger('click')
   await flushPromises()
   expect(wrapper!.get('.target-detail').text()).toContain('DOWN')
   expect(wrapper!.get('[data-target-id="1"]').classes()).toContain('selected')
   vi.mocked(listVps).mockRejectedValueOnce(new Error('offline'))
-  await wrapper!.get('.filters>button').trigger('click')
+  await wrapper!.get('.refresh-button').trigger('click')
   await flushPromises()
   expect(wrapper!.get('[role="alert"]').text()).toContain('giữ dữ liệu lần cập nhật trước')
   expect(wrapper!.findAll('.target-node')).toHaveLength(6)
@@ -181,4 +223,98 @@ it('lays out stable non-overlapping nodes, retains dragged positions and handles
   expect(
     targetKind({ ...rows[0]!, exporterType: 'FUTURE_TYPE' as MonitorVps['exporterType'] }).key,
   ).toBe('OTHER')
+})
+it('colors target icons by the highest open event severity', async () => {
+  vi.mocked(listVps).mockResolvedValue([
+    { ...rows[0]!, activeSeverity: 'CRITICAL', activeEvents: 2 },
+    { ...rows[1]!, activeSeverity: 'MINOR', activeEvents: 1 },
+    ...rows.slice(2),
+  ])
+  await open()
+  const critical = wrapper!.get('[data-target-id="1"]')
+  expect(critical.classes()).toEqual(expect.arrayContaining(['has-event', 'severity-critical']))
+  expect(critical.attributes('aria-label')).toContain('Event Critical (2 đang mở)')
+  expect(wrapper!.get('[data-target-id="2"]').classes()).toContain('severity-minor')
+  expect(wrapper!.get('[data-target-id="3"]').classes()).not.toContain('has-event')
+  await critical.trigger('click')
+  expect(wrapper!.get('.target-detail .severity-badge').text()).toBe('Event Critical (2 đang mở)')
+})
+const event = (id: number, vpsId: number): MonitorEvent => ({
+  eventId: id,
+  vpsId,
+  ruleId: 1,
+  ruleName: `rule-${id}`,
+  objectKey: 'vps',
+  objectName: 'Toàn VPS',
+  metricCode: 'CPU',
+  metricName: 'CPU',
+  unit: '%',
+  kind: 'ALERT',
+  severity: 'WARNING',
+  operator: 'GT',
+  threshold: 80,
+  value: 91,
+  timestamp: 1793583329,
+  openedEventId: null,
+})
+it('shows events of all targets below the map and narrows to the clicked target', async () => {
+  vi.mocked(getAllEvents).mockResolvedValue({
+    events: [event(11, 1), event(12, 3)],
+    nextCursor: null,
+  })
+  vi.mocked(getVpsEvents).mockResolvedValue({ events: [event(12, 3)], nextCursor: null })
+  await open()
+  const panel = () => wrapper!.get('.topology-events')
+  expect(panel().get('h2').text()).toBe('Event của tất cả target')
+  expect(panel().findAll('tbody tr')).toHaveLength(2)
+  expect(panel().findAll('tbody .event-target').map((cell) => cell.text())).toEqual([
+    'target-1',
+    'target-3',
+  ])
+  await wrapper!.get('[data-target-id="3"]').trigger('click')
+  await flushPromises()
+  expect(getVpsEvents).toHaveBeenLastCalledWith(3, expect.any(Object), expect.any(AbortSignal))
+  expect(panel().get('h2').text()).toBe('Event của target-3')
+  expect(panel().findAll('tbody tr')).toHaveLength(1)
+  expect(panel().find('.event-target').exists()).toBe(false)
+  await panel().get('.show-all').trigger('click')
+  await flushPromises()
+  expect(panel().get('h2').text()).toBe('Event của tất cả target')
+  expect(wrapper!.find('.target-detail').exists()).toBe(false)
+  expect(getAllEvents).toHaveBeenCalledTimes(2)
+})
+it('streams events in realtime for all targets, then only for the selected target', async () => {
+  type Push = (rows?: MonitorEvent[]) => void
+  type Status = (status: 'connecting' | 'live' | 'offline') => void
+  let pushAll: Push = () => {}
+  let pushOne: Push = () => {}
+  const stopAll = vi.fn()
+  vi.mocked(connectAllVpsEvents).mockImplementation((onEvents, onStatus) => {
+    pushAll = onEvents
+    ;(onStatus as Status)('live')
+    return stopAll
+  })
+  vi.mocked(connectVpsEvents).mockImplementation((_id, onEvents) => {
+    pushOne = onEvents
+    return () => {}
+  })
+  vi.mocked(getAllEvents).mockResolvedValue({ events: [event(11, 1)], nextCursor: null })
+  await open()
+  const panel = () => wrapper!.get('.topology-events')
+  expect(panel().get('.live-status').text()).toBe('Realtime')
+  pushAll([event(20, 3)])
+  await flushPromises()
+  const rowsNow = panel().findAll('tbody tr')
+  expect(rowsNow).toHaveLength(2)
+  expect(rowsNow[0]!.text()).toContain('rule-20')
+  expect(rowsNow[0]!.classes()).toContain('live-new')
+  await wrapper!.get('[data-target-id="3"]').trigger('click')
+  await flushPromises()
+  expect(stopAll).toHaveBeenCalled()
+  expect(connectVpsEvents).toHaveBeenLastCalledWith(3, expect.any(Function), expect.any(Function))
+  pushOne([event(21, 3)])
+  pushAll([event(22, 1)])
+  await flushPromises()
+  expect(panel().findAll('tbody tr').map((row) => row.text().includes('rule-21'))).toContain(true)
+  expect(panel().text()).not.toContain('rule-22')
 })

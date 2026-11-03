@@ -53,6 +53,31 @@ for (const width of [1440, 390]) {
             sessionId: 'topology-test',
           }
         if (path === '/api/staff/vps') json = rows
+        if (path === '/api/staff/events')
+          json = {
+            events: [
+              {
+                eventId: 901,
+                vpsId: 3,
+                ruleId: 1,
+                ruleName: 'Kết nối chậm',
+                objectKey: 'vps',
+                objectName: 'Toàn MySQL',
+                metricCode: 'MYSQL_LATENCY',
+                metricName: 'Độ trễ MySQL',
+                unit: 'ms',
+                kind: 'ALERT',
+                severity: 'CRITICAL',
+                operator: 'GT',
+                threshold: 200,
+                value: 350,
+                timestamp: 1793583329,
+                openedEventId: null,
+              },
+            ],
+            nextCursor: null,
+          }
+        if (/^\/api\/staff\/vps\/\d+\/events$/.test(path)) json = { events: [], nextCursor: null }
         if (path === '/api/staff/check-targets/page')
           json = { content: [], number: 0, hasNext: false }
         if (path === '/api/staff/check-targets' && route.request().method() === 'POST') {
@@ -215,16 +240,33 @@ for (const width of [1440, 390]) {
     await expect(page.getByRole('complementary', { name: 'Chi tiết target' })).toContainText(
       'MySQL primary',
     )
+    await expect(
+      page.getByRole('heading', { name: 'Event của MySQL primary', exact: true }),
+    ).toBeVisible()
+    await expect(page.getByText('Target này chưa có event nào.', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Đóng chi tiết' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Event của tất cả target', exact: true }),
+    ).toBeVisible()
+    await expect(page.locator('.topology-events tbody tr')).toHaveCount(1)
     await page.getByRole('button', { name: 'Tất cả target', exact: false }).click()
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true)
     await page.screenshot({ path: `../tmp/topology-${width}.png`, fullPage: true })
-    await page.getByLabel('Tìm target', { exact: true }).fill('does-not-exist')
-    await expect(page.getByText('Không có target phù hợp bộ lọc.', { exact: true })).toBeVisible()
+    const treeSearch = page.getByRole('searchbox', { name: 'Tìm target', exact: true })
+    await treeSearch.fill('MySQL')
+    await expect(page.locator('.tree-targets button.found')).toContainText('MySQL primary')
+    await expect(page.locator('.tree-targets button.found')).toBeInViewport()
+    await treeSearch.press('Enter')
+    await expect(page.getByRole('complementary', { name: 'Chi tiết target' })).toContainText(
+      'MySQL primary',
+    )
+    await page.getByRole('button', { name: 'Đóng chi tiết' }).click()
+    await page.getByRole('button', { name: 'Tất cả target', exact: false }).click()
+    await treeSearch.fill('does-not-exist')
+    await expect(page.getByText('Không tìm thấy target', { exact: true })).toBeVisible()
     await page.locator('.map-viewport').click({ button: 'right', position: { x: 20, y: 20 } })
-    await expect(page.getByRole('menuitem', { name: 'Sắp xếp tự động' })).toBeDisabled()
     await page.getByRole('menuitem', { name: 'Tạo target', exact: true }).click()
     const popup = page.getByRole('dialog', { name: 'Tạo target', exact: true })
     await expect(popup).toBeVisible()

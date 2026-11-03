@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { listVps, type MonitorVps } from '@/monitor/monitorVpsService'
+import { severityLabels } from '@/monitor/monitorEventService'
 import {
   targetKind,
   targetKinds,
+  targetSeverity,
   targetStatus,
   topologyLayout,
   type Position,
 } from '@/monitor/topology'
 const TargetCreateDialog = defineAsyncComponent(() => import('./TargetCreateDialog.vue'))
+import TopologyEvents from './TopologyEvents.vue'
 const creating = ref(false)
 const createdNotice = ref('')
 function openCreateDialog() {
@@ -25,7 +28,6 @@ async function targetRegistered(target: { vpsId: number }) {
   createdNotice.value = 'Đã tạo target thành công.'
   search.value = ''
   kind.value = ''
-  status.value = ''
   request?.abort()
   loading.value = false
   await refresh()
@@ -38,7 +40,6 @@ async function targetRegistered(target: { vpsId: number }) {
 const targets = ref<MonitorVps[]>([])
 const search = ref(''),
   kind = ref(''),
-  status = ref(''),
   error = ref('')
 const loading = ref(false),
   loaded = ref(false),
@@ -48,19 +49,17 @@ const selected = computed(() => targets.value.find((target) => target.vpsId === 
 const positions = ref(new Map<number, Position>())
 const expandedTypes = ref(new Set<string>())
 const treeVisible = ref(true)
-const matching = computed(() => {
-  const query = search.value.trim().toLocaleLowerCase()
-  return targets.value.filter(
-    (target) =>
-      (!status.value || targetStatus(target) === status.value) &&
-      (!query ||
-        `${target.hostname} ${target.ipAddress} ${target.agentPort} ${targetKind(target).label}`
-          .toLocaleLowerCase()
-          .includes(query)),
-  )
-})
+const query = computed(() => search.value.trim().toLocaleLowerCase())
+// Tìm kiếm chỉ theo tên target và chỉ áp dụng cho cây Type; bản đồ vẫn lọc theo Type đang chọn.
+const matching = computed(() =>
+  query.value
+    ? targets.value.filter((target) =>
+        (target.hostname || '').toLocaleLowerCase().includes(query.value),
+      )
+    : targets.value,
+)
 const visible = computed(() =>
-  matching.value.filter((target) => !kind.value || targetKind(target).key === kind.value),
+  targets.value.filter((target) => !kind.value || targetKind(target).key === kind.value),
 )
 const treeGroups = computed(() =>
   targetKinds
@@ -71,8 +70,47 @@ const treeGroups = computed(() =>
     .map((type) => ({
       ...type,
       targets: matching.value.filter((target) => targetKind(target).key === type.key),
-    })),
+    }))
+    .filter((group) => !query.value || group.targets.length),
 )
+// Danh sách kết quả theo đúng thứ tự hiển thị trong cây.
+const results = computed(() => (query.value ? treeGroups.value.flatMap((group) => group.targets) : []))
+const foundId = ref<number | null>(null)
+const tree = ref<HTMLElement>()
+async function pointTo(target: MonitorVps | undefined) {
+  foundId.value = target?.vpsId ?? null
+  if (!target) return
+  expandedTypes.value.add(targetKind(target).key)
+  await nextTick()
+  tree.value
+    ?.querySelector<HTMLElement>(`[data-tree-target="${target.vpsId}"]`)
+    ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}
+watch(results, (rows) => {
+  if (!query.value) {
+    foundId.value = null
+    return
+  }
+  const current = rows.find((row) => row.vpsId === foundId.value)
+  for (const row of rows) expandedTypes.value.add(targetKind(row).key)
+  void pointTo(current ?? rows[0])
+})
+function searchKeydown(event: KeyboardEvent) {
+  const rows = results.value
+  if (!rows.length) return
+  const index = rows.findIndex((row) => row.vpsId === foundId.value)
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    const step = event.key === 'ArrowDown' ? 1 : -1
+    void pointTo(rows[(index + step + rows.length) % rows.length])
+  } else if (event.key === 'Enter') {
+    event.preventDefault()
+    const target = rows[Math.max(0, index)]
+    if (target) void locateTarget(target)
+  } else if (event.key === 'Escape') {
+    search.value = ''
+  }
+}
 function chooseType(key: string) {
   kind.value = key
   expandedTypes.value.add(key)
@@ -83,6 +121,7 @@ function toggleType(key: string) {
   else expandedTypes.value.add(key)
 }
 async function locateTarget(target: MonitorVps) {
+  foundId.value = query.value ? target.vpsId : null
   kind.value = targetKind(target).key
   selectedId.value = target.vpsId
   await nextTick()
@@ -94,6 +133,25 @@ async function locateTarget(target: MonitorVps) {
     x: (viewport.value?.clientWidth || 900) / 2 - node.x * scale,
     y: (viewport.value?.clientHeight || 600) / 2 - node.y * scale,
   }
+}
+function severityClass(target: MonitorVps) {
+  const severity = targetSeverity(target)
+  return severity ? ['has-event', `severity-${severity.toLowerCase()}`] : []
+}
+function severityText(target: MonitorVps) {
+  const severity = targetSeverity(target)
+  return severity
+    ? `Event ${severityLabels[severity]}${target.activeEvents ? ` (${target.activeEvents} đang mở)` : ''}`
+    : ''
+}
+// Event realtime làm đổi mức severity đang mở: tải lại danh sách target (gộp nhiều event trong 1.5s).
+let severityRefreshTimer: ReturnType<typeof setTimeout> | undefined
+function scheduleSeverityRefresh() {
+  if (severityRefreshTimer) return
+  severityRefreshTimer = setTimeout(() => {
+    severityRefreshTimer = undefined
+    if (!disposed) void refresh()
+  }, 1500)
 }
 const columns = ref(3)
 const layout = computed(() => topologyLayout(visible.value, positions.value, columns.value))
@@ -300,6 +358,7 @@ onBeforeUnmount(() => {
   disposed = true
   request?.abort()
   clearInterval(timer)
+  clearTimeout(severityRefreshTimer)
   resize?.disconnect()
   window.removeEventListener('focus', refresh)
   document.removeEventListener('visibilitychange', refresh)
@@ -335,23 +394,6 @@ onBeforeUnmount(() => {
         <span>Chưa xác định</span><strong>{{ counts.UNKNOWN }}</strong>
       </div>
     </div>
-    <div class="filters">
-      <label
-        >Tìm target<input
-          v-model="search"
-          type="search"
-          placeholder="Tên, địa chỉ hoặc cổng…" /></label
-      ><label
-        >Trạng thái<select v-model="status" aria-label="Trạng thái">
-          <option value="">Tất cả trạng thái</option>
-          <option value="UP">UP</option>
-          <option value="DOWN">DOWN</option>
-          <option value="UNKNOWN">Chưa xác định</option>
-        </select></label
-      ><button :disabled="loading" type="button" @click="refresh">
-        {{ loading ? 'Đang cập nhật…' : 'Làm mới' }}
-      </button>
-    </div>
     <p v-if="createdNotice" role="status" class="create-notice">{{ createdNotice }}</p>
     <p v-if="error" role="alert" class="load-error">
       {{ error }} <button type="button" :disabled="loading" @click="refresh">Thử lại</button
@@ -361,12 +403,28 @@ onBeforeUnmount(() => {
       <nav
         v-show="treeVisible"
         id="topology-type-tree"
+        ref="tree"
         class="type-tree"
         aria-label="Cây loại target"
       >
         <header>
           <i class="bi bi-diagram-3" aria-hidden="true"></i><strong>Target theo Type</strong>
         </header>
+        <label class="tree-search">
+          <span class="visually-hidden">Tìm target</span>
+          <i class="bi bi-search" aria-hidden="true"></i
+          ><input
+            v-model="search"
+            type="search"
+            aria-label="Tìm target"
+            placeholder="Tìm theo tên target…"
+            autocomplete="off"
+            @keydown="searchKeydown"
+          />
+        </label>
+        <p v-if="query" class="tree-search-result" role="status">
+          {{ results.length ? `${results.length} kết quả · Enter để định vị` : 'Không tìm thấy target' }}
+        </p>
         <button
           type="button"
           class="tree-all"
@@ -375,7 +433,7 @@ onBeforeUnmount(() => {
           @click="chooseType('')"
         >
           <i class="bi bi-grid" aria-hidden="true"></i><span>Tất cả target</span
-          ><small>{{ matching.length }}</small>
+          ><small>{{ targets.length }}</small>
         </button>
         <ul class="tree-types">
           <li v-for="group in treeGroups" :key="group.key">
@@ -414,7 +472,9 @@ onBeforeUnmount(() => {
               <li v-for="target in group.targets" :key="target.vpsId">
                 <button
                   type="button"
-                  :class="{ active: selectedId === target.vpsId }"
+                  :data-tree-target="target.vpsId"
+                  :class="{ active: selectedId === target.vpsId, found: foundId === target.vpsId }"
+                  :aria-current="foundId === target.vpsId ? 'true' : undefined"
                   :title="target.hostname"
                   @click="locateTarget(target)"
                 >
@@ -435,6 +495,9 @@ onBeforeUnmount(() => {
         <div class="map-toolbar">
           <span>{{ visible.length }} / {{ targets.length }} target</span>
           <div>
+            <button :disabled="loading" type="button" class="refresh-button" @click="refresh">
+              {{ loading ? 'Đang cập nhật…' : 'Làm mới' }}
+            </button>
             <button
               type="button"
               :aria-expanded="treeVisible"
@@ -488,13 +551,27 @@ onBeforeUnmount(() => {
               class="target-node"
               :class="[
                 targetStatus(node.target).toLowerCase(),
+                ...severityClass(node.target),
                 { selected: selectedId === node.target.vpsId },
               ]"
+              :data-severity="targetSeverity(node.target) || undefined"
               :data-target-id="node.target.vpsId"
               :style="{ left: `${node.x}px`, top: `${node.y}px` }"
-              :aria-label="`${node.target.hostname}, ${targetKind(node.target).label}, ${targetStatus(node.target)}`"
+              :aria-label="
+                [
+                  node.target.hostname,
+                  targetKind(node.target).label,
+                  targetStatus(node.target),
+                  severityText(node.target),
+                ]
+                  .filter(Boolean)
+                  .join(', ')
+              "
               :aria-pressed="selectedId === node.target.vpsId"
-              :title="`${node.target.hostname} · ${node.target.ipAddress}:${node.target.agentPort}`"
+              :title="
+                `${node.target.hostname} · ${node.target.ipAddress}:${node.target.agentPort}` +
+                (severityText(node.target) ? ` · ${severityText(node.target)}` : '')
+              "
               @click="select(node.target.vpsId, $event.detail === 0)"
             >
               <span class="target-circle"
@@ -543,7 +620,7 @@ onBeforeUnmount(() => {
         >
           ×
         </button>
-        <div class="detail-icon">
+        <div class="detail-icon" :class="severityClass(selected)">
           <i class="bi" :class="targetKind(selected).icon" aria-hidden="true"></i>
         </div>
         <p class="eyebrow">{{ targetKind(selected).label }}</p>
@@ -551,6 +628,12 @@ onBeforeUnmount(() => {
         <span class="status-badge" :class="targetStatus(selected).toLowerCase()">{{
           targetStatus(selected)
         }}</span>
+        <span
+          v-if="targetSeverity(selected)"
+          class="severity-badge"
+          :class="severityClass(selected)"
+          >{{ severityText(selected) }}</span
+        >
         <dl>
           <dt>Địa chỉ</dt>
           <dd>{{ selected.ipAddress }}</dd>
@@ -574,6 +657,14 @@ onBeforeUnmount(() => {
       Chọn Type để lọc, kéo icon để di chuyển. Chuột phải trên map → Sắp xếp tự động để đưa các
       target về giữa.
     </p>
+    <TopologyEvents
+      v-if="loaded"
+      :targets="targets"
+      :selected="selected"
+      :refresh-token="updated"
+      @show-all="selectedId = null"
+      @live-events="scheduleSeverityRefresh"
+    />
     <TargetCreateDialog v-if="creating" @close="closeCreateDialog" @registered="targetRegistered" />
   </section>
 </template>
@@ -659,34 +750,6 @@ onBeforeUnmount(() => {
 .unknown {
   color: #778494;
 }
-.filters {
-  display: flex;
-  gap: 12px;
-  align-items: flex-end;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-.filters label {
-  display: grid;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 650;
-}
-.filters label:first-child {
-  flex: 1;
-  min-width: 170px;
-}
-.filters input,
-.filters select {
-  padding: 10px 12px;
-  border: 1px solid #d7e1e9;
-  border-radius: 9px;
-  background: white;
-  color: #21364e;
-  font: inherit;
-  min-height: 40px;
-}
-.filters button,
 .map-toolbar button,
 .load-error button {
   border: 1px solid #c9d8e3;
@@ -833,6 +896,47 @@ button:disabled {
 .target-node.unknown .target-circle {
   background: #f0f4f8;
 }
+/* Màu icon theo event cấp cao nhất đang mở; chấm trạng thái vẫn giữ màu UP/DOWN. */
+.severity-minor {
+  --severity-color: #4f7bb0;
+  --severity-bg: #edf3fb;
+}
+.severity-warning {
+  --severity-color: #d08a16;
+  --severity-bg: #fff4df;
+}
+.severity-critical {
+  --severity-color: #d4473c;
+  --severity-bg: #ffebe8;
+}
+.severity-fatal {
+  --severity-color: #8c2453;
+  --severity-bg: #f6e3ed;
+}
+.target-node.has-event .target-circle {
+  border-color: var(--severity-color);
+  background: var(--severity-bg);
+}
+.target-node.has-event .target-icon {
+  color: var(--severity-color);
+}
+.target-node.severity-fatal .target-circle {
+  border-width: 3px;
+}
+.detail-icon.has-event {
+  color: var(--severity-color);
+  background: var(--severity-bg);
+}
+.severity-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--severity-color);
+  background: var(--severity-bg);
+}
 .target-node:hover .target-circle,
 .target-node.selected .target-circle {
   outline: 4px solid #91bfd74d;
@@ -966,6 +1070,56 @@ button:disabled {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.tree-search {
+  position: relative;
+  display: block;
+  margin: 0 2px 8px;
+}
+.tree-search > i {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8a9bac;
+  font-size: 11px;
+  pointer-events: none;
+}
+.tree-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px 8px 28px;
+  border: 1px solid #d7e1e9;
+  border-radius: 8px;
+  background: white;
+  color: #21364e;
+  font: inherit;
+  font-size: 11px;
+  min-height: 34px;
+}
+.tree-search input:focus {
+  outline: 2px solid #9cc9e6;
+  outline-offset: 0;
+  border-color: #6fa8cf;
+}
+.tree-search-result {
+  margin: 0 4px 8px;
+  font-size: 10px;
+  color: #6b8196;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.tree-targets button.found {
+  background: #fff6db;
+  color: #7a5600;
+  box-shadow: inset 2px 0 0 #e0a800;
+  font-weight: 700;
 }
 .tree-targets .legend-dot {
   margin: 0;
@@ -1154,10 +1308,6 @@ button:disabled {
   }
   .overview strong {
     font-size: 22px;
-  }
-  .filters label:not(:first-child) {
-    flex: 1;
-    min-width: 120px;
   }
   .map-toolbar {
     align-items: flex-start;
