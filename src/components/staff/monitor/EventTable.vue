@@ -79,11 +79,11 @@ table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
-  color: #304760;
+  color: #244b5b;
 }
 th {
   text-align: left;
-  color: #70839b;
+  color: #668796;
   font-weight: 600;
   background: #f5f8fc;
   position: sticky;
@@ -105,17 +105,17 @@ small {
   display: block;
   margin-top: 5px;
   font-size: 11px;
-  color: #7a879a;
+  color: #728a96;
 }
 .badge {
   border-radius: 6px;
   padding: 5px 8px;
-  background: #edf3fb;
-  color: #51729c;
+  background: #eaf4f9;
+  color: #097ba0;
 }
 .minor {
-  background: #edf3fb;
-  color: #51729c;
+  background: #eaf4f9;
+  color: #097ba0;
 }
 .warning {
   background: #fff4df;
@@ -126,7 +126,7 @@ small {
   color: #a84e49;
 }
 .fatal {
-  background: #f6e3ed;
+  background: #d8edf7;
   color: #8c2453;
   border: 1px solid #e5b8ce;
   font-weight: 700;

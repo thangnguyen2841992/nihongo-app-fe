@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { japaneseReadingPrefs } from '@/services/japaneseReadings'
+// meaning=false ẩn nút hiện/ẩn nghĩa câu ví dụ (ví dụ trong bài kiểm tra, nơi không có câu ví dụ).
+const props = withDefaults(defineProps<{ meaning?: boolean }>(), { meaning: true })
 </script>
 
 <template>
@@ -21,6 +23,7 @@ import { japaneseReadingPrefs } from '@/services/japaneseReadings'
       Hán Việt
     </button>
     <button
+      v-if="props.meaning"
       type="button"
       class="meaning-toggle"
       :aria-pressed="japaneseReadingPrefs.meaning"

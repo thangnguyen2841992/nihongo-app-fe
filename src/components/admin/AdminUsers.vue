@@ -83,7 +83,7 @@ onUnmounted(() => { clearTimeout(searchTimer); ++requestId })
 </template>
 
 <style scoped>
-.admin-modal { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 16px; background: #1b203b88; }
-.admin-dialog { width: min(540px, 100%); max-height: 85vh; overflow: auto; padding: 24px; border-radius: 16px; background: #fff; box-shadow: 0 18px 55px #11182755; }
+.admin-modal { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 16px; background: #00273588; }
+.admin-dialog { width: min(540px, 100%); max-height: 85vh; overflow: auto; padding: 24px; border-radius: 16px; background: #fff; box-shadow: 0 18px 55px #061b2455; }
 .admin-dialog label { display: block; margin-top: 10px; }
 </style>

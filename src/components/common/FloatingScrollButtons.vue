@@ -109,16 +109,15 @@ onUnmounted(() => {
 
   background: linear-gradient(
     135deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   box-shadow:
     0 8px 20px
-    rgba(
-      79,
-      140,
-      255,
+    rgba(6,
+      159,
+      205,
       .35
     );
 

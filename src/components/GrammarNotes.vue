@@ -92,30 +92,30 @@ watch(() => [japaneseReadingPrefs.meaning, sentenceExample.value], () => {
 </template>
 
 <style scoped>
-.grammar-notes { margin-top: 20px; min-width: 0; color: #443751; }
-.formula { padding: 20px; background: linear-gradient(120deg, #faf8fd, #f5f2fa); border: 1px solid #e3dcee; border-radius: 16px; margin-bottom: 24px; }
-.note-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #766489; margin-bottom: 12px; }
+.grammar-notes { margin-top: 20px; min-width: 0; color: #1d4352; }
+.formula { padding: 20px; background: linear-gradient(120deg, #faf8fd, #f5f2fa); border: 1px solid #cee4ee; border-radius: 16px; margin-bottom: 24px; }
+.note-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #1d7798; margin-bottom: 12px; }
 .note-label i { font-size: 16px; }
 .formula-expression { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; font-size: 18px; font-weight: 650; line-height: 1.8; }
-.formula-part { min-width: 0; max-width: 100%; padding: 8px 14px; border: 1px solid #e3dfeb; border-radius: 10px; background: #fff; color: #534660; overflow-wrap: anywhere; white-space: pre-line; }
-.formula-part.ending { border-color: #d5c7e6; background: #eee7f6; color: #634580; }
-.formula-join { color: #92849f; font-size: 20px; font-weight: 500; white-space: pre; }
-.formula-help { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; font-size: 12px; line-height: 1.8; color: #80738e; }
-.stem-example { color: #655775; }
+.formula-part { min-width: 0; max-width: 100%; padding: 8px 14px; border: 1px solid #d6e4eb; border-radius: 10px; background: #fff; color: #2e5262; overflow-wrap: anywhere; white-space: pre-line; }
+.formula-part.ending { border-color: #aed5e7; background: #dbeef7; color: #035e7b; }
+.formula-join { color: #6d91a1; font-size: 20px; font-weight: 500; white-space: pre; }
+.formula-help { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; font-size: 12px; line-height: 1.8; color: #5c7f8f; }
+.stem-example { color: #3b6476; }
 .connections { margin-bottom: 24px; }
 .connection-heading .note-label { margin-bottom: 6px; }
-.connection-heading > p { margin: 0 0 12px; color: #7b7285; font-size: 13px; line-height: 1.7; }
+.connection-heading > p { margin: 0 0 12px; color: #627b86; font-size: 13px; line-height: 1.7; }
 .connection-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
-.connection-card { min-width: 0; padding: 14px; border: 1px solid #e8e3ee; border-radius: 12px; background: #fdfcfe; }
+.connection-card { min-width: 0; padding: 14px; border: 1px solid #dbe8ef; border-radius: 12px; background: #fdfcfe; }
 .connection-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
-.connection-meta > span { color: #665274; font-size: 12px; font-weight: 700; }
-.connection-meta small { font-size: var(--learn-text-xs); color: #8b8095; }
+.connection-meta > span { color: #306277; font-size: 12px; font-weight: 700; }
+.connection-meta small { font-size: var(--learn-text-xs); color: #6f8a97; }
 .word-transformation { font-size: 17px; line-height: 1.9; margin: 0; overflow-wrap: anywhere; }
-.word-transformation strong { color: #6b4e88; font-weight: 650; }
-.connection-arrow { color: #a294af; }
-.word-meaning { font-size: 12px; color: #82768e; margin: 4px 0 0; }
-.combined-example { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #eae4f0; color: #514163; font-family: var(--learn-jp-font); font-size: var(--learn-jp-size-combined); line-height: 1.9; overflow-wrap: anywhere; }
-.sentence-example { margin-top: 12px; padding: 16px; border-left: 3px solid #baa6cf; border-radius: 0 10px 10px 0; background: #f7f4fb; }
+.word-transformation strong { color: #026787; font-weight: 650; }
+.connection-arrow { color: #7ea1b1; }
+.word-meaning { font-size: 12px; color: #628190; margin: 4px 0 0; }
+.combined-example { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid #dbeaf1; color: #1d5064; font-family: var(--learn-jp-font); font-size: var(--learn-jp-size-combined); line-height: 1.9; overflow-wrap: anywhere; }
+.sentence-example { margin-top: 12px; padding: 16px; border-left: 3px solid #68bce0; border-radius: 0 10px 10px 0; background: #f7f4fb; }
 .sentence-example .note-label { margin-bottom: 6px; }
 .sentence-jp { font-family: var(--learn-jp-font); font-size: var(--learn-jp-size-note-example); font-weight: var(--learn-jp-weight); line-height: 2; color: var(--learn-jp-ink); overflow-wrap: anywhere; }
 .sentence-vn { margin-top: 6px; font-size: var(--learn-vn-size); font-weight: 500; line-height: 1.8; color: var(--learn-vn-ink); overflow-wrap: anywhere; }
@@ -125,16 +125,16 @@ watch(() => [japaneseReadingPrefs.meaning, sentenceExample.value], () => {
 .note-body:not(.meaning-hidden) :deep(.note-meaning:not(.flip) em), .note-body.meaning-hidden :deep(.note-meaning.flip em) { display: inline-block; }
 .note-body:not(.meaning-hidden) :deep(.note-meaning:not(.flip) .when-shown), .note-body.meaning-hidden :deep(.note-meaning.flip .when-shown) { display: inline; }
 .note-body:not(.meaning-hidden) :deep(.note-meaning:not(.flip) .when-hidden), .note-body.meaning-hidden :deep(.note-meaning.flip .when-hidden) { display: none; }
-.note-body:not(.meaning-hidden) :deep(.note-meaning:not(.flip) .note-meaning-btn), .note-body.meaning-hidden :deep(.note-meaning.flip .note-meaning-btn) { margin-left: 6px; padding: 2px 10px; border-color: transparent; background: transparent; color: #8a7d93; font-weight: 600; }
+.note-body:not(.meaning-hidden) :deep(.note-meaning:not(.flip) .note-meaning-btn), .note-body.meaning-hidden :deep(.note-meaning.flip .note-meaning-btn) { margin-left: 6px; padding: 2px 10px; border-color: transparent; background: transparent; color: #6b8895; font-weight: 600; }
 .note-body :deep(.note-meaning-btn) { white-space: nowrap; vertical-align: middle; }
 .meaning { padding: 0 2px; }
 .note-body { font-size: 16px; line-height: 1.95; white-space: pre-line; overflow-wrap: anywhere; }
 .note-body :deep(p) { margin: 0 0 14px; }
-.note-body :deep(strong), .note-body :deep(b) { color: #514460; font-weight: 700; }
+.note-body :deep(strong), .note-body :deep(b) { color: #295061; font-weight: 700; }
 .note-body :deep(h4) { font-size: 14px; color: #4f7069; font-weight: 700; padding: 12px 16px; margin: 22px 0 12px; background: #f0f7f4; border: 1px solid #e0ece6; border-radius: 10px; line-height: 1.7; }
 .note-body :deep(ul), .note-body :deep(ol) { padding: 4px 0 4px 24px; margin: 12px 0; }
 .note-body :deep(li) { padding: 4px 0 12px 6px; margin-bottom: 8px; border-bottom: 1px solid #f0edf3; }
-.note-body :deep(li)::marker { color: #a597b6; }
+.note-body :deep(li)::marker { color: #7da5b7; }
 .note-body :deep(li:last-child) { margin-bottom: 0; border-bottom: 0; }
 .note-body :deep(em) { display: inline-block; color: var(--learn-vn-ink); font-size: 15px; font-weight: 500; font-style: normal; }
 .note-body :deep(ruby) { line-height: 2.4; }.note-body :deep(rt) { font-size: .6em; color: var(--learn-muted); }

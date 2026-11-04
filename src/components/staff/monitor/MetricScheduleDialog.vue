@@ -81,16 +81,16 @@ onBeforeUnmount(() => {
   width: min(1040px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
   padding: 0;
-  border: 1px solid #dce4ef;
+  border: 1px solid #d8e6ec;
   border-radius: 18px;
-  color: #283951;
+  color: #1a3d4c;
   background: #f6f8fc;
-  box-shadow: 0 24px 80px #172d5140;
+  box-shadow: 0 24px 80px #01334440;
   overflow: auto;
   overscroll-behavior: contain;
 }
 .schedule-dialog::backdrop {
-  background: #14243d70;
+  background: #01283770;
   backdrop-filter: blur(3px);
 }
 .dialog-heading {
@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
   gap: 18px;
   padding: 24px 26px;
   background: #fff;
-  border-bottom: 1px solid #e1e7ef;
+  border-bottom: 1px solid #dee8ed;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #6382a1;
+  color: #58869b;
 }
 h2 {
   font-size: 23px;
@@ -117,14 +117,14 @@ h2 {
 }
 p {
   font-size: 13px;
-  color: #708198;
+  color: #668593;
   margin: 0;
   line-height: 1.5;
 }
 .dialog-close {
-  border: 1px solid #dce4ef;
+  border: 1px solid #d8e6ec;
   background: #f7f9fc;
-  color: #526c8b;
+  color: #447184;
   padding: 9px 12px;
   border-radius: 9px;
   font: inherit;
@@ -140,10 +140,10 @@ p {
 }
 footer {
   padding: 14px 26px;
-  border-top: 1px solid #e1e7ef;
+  border-top: 1px solid #dee8ed;
   background: #fff;
   font-size: 12px;
-  color: #708198;
+  color: #668593;
 }
 @media (max-width: 600px) {
   .schedule-dialog {

@@ -625,14 +625,14 @@ const closeLessonModal =
 
   cursor: pointer;
 
-  color: #0d6efd;
+  color: #0286ae;
 
   transition: 0.2s;
 }
 
 .book-name:hover {
 
-  color: #0a58ca;
+  color: #046b8b;
 
   text-decoration: underline;
 }

@@ -524,18 +524,17 @@ const save = async () => {
 
   border-radius: 14px;
 
-  border: 1px solid #dfe6ef;
+  border: 1px solid #dce7ed;
 }
 
 .custom-input:focus {
 
-  border-color: #4f8cff;
+  border-color: #069fcd;
 
   box-shadow:
-    0 0 0 4px rgba(
-      79,
-      140,
-      255,
+    0 0 0 4px rgba(6,
+      159,
+      205,
       0.12
     );
 }
@@ -561,7 +560,7 @@ const save = async () => {
 
   background: #eef2f7;
 
-  color: #4d5a6d;
+  color: #445d69;
 
   font-weight: 600;
 
@@ -572,7 +571,7 @@ const save = async () => {
 
 .cancel-btn:hover:not(:disabled) {
 
-  background: #e3e9f1;
+  background: #e0eaef;
 }
 
 .cancel-btn:disabled {
@@ -601,8 +600,8 @@ const save = async () => {
 
   background: linear-gradient(
     135deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   color: white;
@@ -698,7 +697,7 @@ const save = async () => {
 
   background: #f4f7ff;
 
-  color: #4f6fb5;
+  color: #007da3;
 
   font-size: 13px;
 
@@ -721,7 +720,7 @@ const save = async () => {
 
   height: 3px;
 
-  background: #e1e8ff;
+  background: #d4eefa;
 }
 
 .saving-loading-bar {
@@ -738,8 +737,8 @@ const save = async () => {
 
   background: linear-gradient(
     90deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   animation:
@@ -783,7 +782,7 @@ const save = async () => {
 
   background: white;
 
-  border: 1px solid #dfe6ef;
+  border: 1px solid #dce7ed;
 
   font-weight: 700;
 
@@ -801,8 +800,8 @@ const save = async () => {
 
   background: linear-gradient(
     135deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   color: white;
@@ -827,7 +826,7 @@ const save = async () => {
 
   font-weight: 700;
 
-  color: #556274;
+  color: #4d6570;
 
   margin-bottom: 8px;
 }
@@ -836,7 +835,7 @@ const save = async () => {
 
   min-height: 120px;
 
-  border: 1px solid #dfe6ef;
+  border: 1px solid #dce7ed;
 
   border-radius: 14px;
 
@@ -856,13 +855,12 @@ const save = async () => {
 
 .rich-editor:focus {
 
-  border-color: #4f8cff;
+  border-color: #069fcd;
 
   box-shadow:
-    0 0 0 4px rgba(
-      79,
-      140,
-      255,
+    0 0 0 4px rgba(6,
+      159,
+      205,
       0.12
     );
 }

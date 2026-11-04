@@ -296,10 +296,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .event-rules {
   margin-top: 22px;
-  border: 1px solid #dce4ef;
+  border: 1px solid #d8e6ec;
   border-radius: 18px;
   background: #f6f8fc;
-  color: #283951;
+  color: #1a3d4c;
 }
 header {
   display: flex;
@@ -308,7 +308,7 @@ header {
   gap: 18px;
   padding: 24px 26px;
   background: white;
-  border-bottom: 1px solid #e1e7ef;
+  border-bottom: 1px solid #dee8ed;
 }
 h2 {
   margin: 8px 0;
@@ -324,7 +324,7 @@ p {
   margin: 6px 0;
 }
 .hint {
-  color: #708198;
+  color: #668593;
   font-size: 12px;
 }
 .body {
@@ -342,11 +342,11 @@ form,
   padding: 20px;
   background: white;
   border-radius: 14px;
-  border: 1px solid #e1e7ef;
+  border: 1px solid #dee8ed;
 }
 article {
   padding: 15px;
-  border: 1px solid #e1e7ef;
+  border: 1px solid #dee8ed;
   border-radius: 12px;
   margin-bottom: 12px;
 }
@@ -373,12 +373,12 @@ strong {
   font-size: 11px;
   border-radius: 6px;
   padding: 4px 7px;
-  background: #edf3fb;
-  color: #51729c;
+  background: #eaf4f9;
+  color: #097ba0;
 }
 .minor {
-  background: #edf3fb;
-  color: #51729c;
+  background: #eaf4f9;
+  color: #097ba0;
 }
 .warning {
   background: #fff4df;
@@ -389,7 +389,7 @@ strong {
   color: #a84e49;
 }
 .fatal {
-  background: #f6e3ed;
+  background: #d8edf7;
   color: #8c2453;
   border: 1px solid #e5b8ce;
   font-weight: 700;
@@ -411,10 +411,10 @@ select {
   width: 100%;
   box-sizing: border-box;
   padding: 10px;
-  border: 1px solid #dce4ef;
+  border: 1px solid #d8e6ec;
   border-radius: 8px;
   background: #f9fbfd;
-  color: #334c6c;
+  color: #205165;
   font: inherit;
   font-size: 13px;
 }
@@ -429,11 +429,11 @@ select {
   gap: 8px;
 }
 button {
-  border: 1px solid #dce4ef;
+  border: 1px solid #d8e6ec;
   padding: 9px 13px;
   border-radius: 8px;
   background: #f7f9fc;
-  color: #526c8b;
+  color: #447184;
   cursor: pointer;
   font-size: 13px;
 }
@@ -444,13 +444,13 @@ fieldset:disabled {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #b4cbe3;
+  outline: 3px solid #adcede;
   outline-offset: 2px;
 }
 .primary {
-  background: #4c7099;
+  background: #04789c;
   color: white;
-  border-color: #4c7099;
+  border-color: #04789c;
 }
 .danger {
   color: #ab504a;

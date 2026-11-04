@@ -1,14 +1,14 @@
 :root {
   --workspace-sidebar: 272px;
   --workspace-navbar: 64px;
-  --workspace-bg: #f4f7fb;
+  --workspace-bg: #f4fafc;
   --workspace-card: #ffffff;
-  --workspace-border: #e3e9f1;
-  --workspace-text: #1e293b;
-  --workspace-muted: #64748b;
-  --workspace-primary: #315b8a;
-  --workspace-radius: 16px;
-  --workspace-shadow: 0 8px 28px rgba(15, 23, 42, .06);
+  --workspace-border: #d9e9ef;
+  --workspace-text: #12313d;
+  --workspace-muted: #5b7682;
+  --workspace-primary: #0a7a9e;
+  --workspace-radius: 12px;
+  --workspace-shadow: 0 1px 2px rgba(18, 49, 61, .05), 0 6px 18px rgba(18, 49, 61, .05);
 }
 
 body { color: var(--workspace-text); background: var(--workspace-bg); }
@@ -19,7 +19,7 @@ button, input, select, textarea { font: inherit; }
   .workspace-shell.sidebar-collapsed :is(.staff-sidebar,.admin-sidebar,.user-sidebar) { visibility:hidden; transform:translateX(-100%); }
   .workspace-shell.sidebar-collapsed :is(.staff-content,.admin-content) { margin-left:0; }
   .workspace-shell.sidebar-collapsed :is(.staff-navbar,.admin-navbar) { left:0; }
-  :is(.staff-navbar,.admin-navbar) > button.mobile-menu { display:grid; place-items:center; width:40px; height:40px; flex-shrink:0; border:1px solid #dce4ed; border-radius:10px; background:#f7f9fc; color:#3d526b; font-size:21px; margin-right:10px; }
+  :is(.staff-navbar,.admin-navbar) > button.mobile-menu { display:grid; place-items:center; width:40px; height:40px; flex-shrink:0; border:1px solid #d9e5eb; border-radius:10px; background:#f7f9fc; color:#325666; font-size:21px; margin-right:10px; }
   .workspace-shell :is(.staff-sidebar,.admin-sidebar) .sidebar-close { display:grid; place-items:center; width:30px; height:30px; }
   nav.staff-navbar.sidebar-collapsed { left:0; }
   .workspace-shell.staff-workspace.sidebar-collapsed .main-content.with-sidebar { margin-left:0; }
@@ -42,27 +42,27 @@ button, input, select, textarea { font: inherit; }
 }
 .workspace-content :is(.form-control, .form-select) {
   min-height: 42px;
-  border-color: #d9e2ec;
-  border-radius: 10px;
+  border-color: #c3dbe4;
+  border-radius: 8px;
   background-color: #fff;
   color: var(--workspace-text);
 }
 .workspace-content textarea.form-control { min-height: 104px; }
 .workspace-content :is(.form-control, .form-select):focus {
-  border-color: #7b9dc2;
-  box-shadow: 0 0 0 3px rgba(49, 91, 138, .12);
+  border-color: #19b4d4;
+  box-shadow: 0 0 0 3px rgba(25, 180, 212, .28);
 }
-.workspace-content .form-label { margin-bottom: 6px; color: #43536a; font-size: 13px; font-weight: 650; }
-.workspace-content .btn { border-radius: 10px; font-weight: 650; }
-.workspace-content .btn-primary { border-color: #315b8a; background: #315b8a; }
-.workspace-content .btn-primary:hover { border-color: #274b73; background: #274b73; }
-.workspace-content .table { margin-bottom: 0; color: #334155; }
+.workspace-content .form-label { margin-bottom: 6px; color: #385765; font-size: 13px; font-weight: 650; }
+.workspace-content .btn { border-radius: 8px; font-weight: 600; }
+.workspace-content .btn-primary { border-color: #0a7a9e; background: #0a7a9e; }
+.workspace-content .btn-primary:hover { border-color: #08637f; background: #08637f; }
+.workspace-content .table { margin-bottom: 0; color: #294451; }
 .workspace-content .table > :not(caption) > * > * { padding: 12px 14px; border-bottom-color: #e8edf3; vertical-align: middle; }
-.workspace-content .table thead th { background: #f7f9fc; color: #58677b; font-size: 12px; font-weight: 750; letter-spacing: .02em; white-space: nowrap; }
-.workspace-content .table-responsive { border: 1px solid var(--workspace-border); border-radius: 14px; background: #fff; }
-.workspace-content .modal-content { border: 0; border-radius: 18px; box-shadow: 0 22px 60px rgba(15, 23, 42, .2); }
+.workspace-content .table thead th { background: #f3fbfd; color: #5b7682; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.workspace-content .table-responsive { border: 1px solid var(--workspace-border); border-radius: 12px; background: #fff; }
+.workspace-content .modal-content { border: 0; border-radius: 16px; box-shadow: 0 2px 4px rgba(18, 49, 61, .06), 0 24px 60px rgba(18, 49, 61, .18); }
 .workspace-content .modal-header, .workspace-content .modal-footer { border-color: #e8edf3; }
-.workspace-content :is(h1, h2, h3, h4, h5, h6) { color: #1e293b; }
+.workspace-content :is(h1, h2, h3, h4, h5, h6) { color: #132c37; }
 
 @media (max-width: 768px) {
   :root { --workspace-sidebar: 280px; }

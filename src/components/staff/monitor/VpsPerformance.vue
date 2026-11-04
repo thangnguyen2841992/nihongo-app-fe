@@ -229,8 +229,8 @@ async function renderChart(points: PerformancePoint[]) {
           {
             label: `${object.value?.objectName || 'Object'} (${metric.value?.unit || ''})`,
             data: points.map((p) => p.value),
-            borderColor: '#527ca9',
-            backgroundColor: '#527ca918',
+            borderColor: '#0884ab',
+            backgroundColor: '#0884ab18',
             borderWidth: 2,
             pointRadius: 0,
             fill: true,
@@ -564,7 +564,7 @@ onBeforeUnmount(() => {
   max-width: 1320px;
   margin: auto;
   padding: 30px 24px;
-  color: #27354a;
+  color: #1b3945;
 }
 header {
   display: flex;
@@ -577,7 +577,7 @@ header {
   font-size: 11px;
   letter-spacing: 1.5px;
   font-weight: 700;
-  color: #8391a4;
+  color: #7c94a0;
 }
 h1 {
   font-size: 27px;
@@ -588,12 +588,12 @@ header p,
 .hint {
   font-size: 13px;
   line-height: 1.7;
-  color: #7a879a;
+  color: #728a96;
   margin: 0;
 }
 .link-button,
 button.primary {
-  background: #4c7099;
+  background: #04789c;
   color: #fff;
   border-radius: 10px;
   padding: 12px 16px;
@@ -625,9 +625,9 @@ label {
 select {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #dce3ed;
+  border: 1px solid #d8e5eb;
   border-radius: 9px;
-  color: #3b506b;
+  color: #2d5465;
   background: #f9fbfd;
   font-size: 13px;
 }
@@ -641,7 +641,7 @@ button:disabled {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-  outline: 3px solid #b4cbe3;
+  outline: 3px solid #adcede;
   outline-offset: 3px;
 }
 .status-line {
@@ -650,14 +650,14 @@ select:focus-visible {
   gap: 16px;
   flex-wrap: wrap;
   margin: 20px 0;
-  color: #8290a3;
+  color: #7b939f;
   font-size: 12px;
 }
 .state {
   padding: 6px 10px;
   border-radius: 8px;
   background: #e9eef5;
-  color: #6b7b91;
+  color: #627f8c;
 }
 .state.up {
   color: #347a60;
@@ -693,7 +693,7 @@ h2 {
 }
 h2 > span {
   font-size: 12px;
-  color: #6e8baa;
+  color: #628fa3;
   background: #eef3f9;
   border-radius: 6px;
   padding: 3px 7px;
@@ -715,11 +715,11 @@ h2 > span {
   background: #fff;
   border: 1px solid #edf0f5;
   border-radius: 10px;
-  color: #304760;
+  color: #244b5b;
   margin-bottom: 10px;
 }
 .object-row.selected {
-  border-color: #92afce;
+  border-color: #87b3c7;
   background: #f0f6fc;
 }
 .object-row strong {
@@ -729,7 +729,7 @@ h2 > span {
 .object-row small {
   display: block;
   font-size: 11px;
-  color: #8191a5;
+  color: #7a94a1;
   margin-top: 6px;
   overflow-wrap: anywhere;
 }
@@ -758,7 +758,7 @@ h2 > span {
   padding: 35px 24px;
   text-align: center;
   background: #f5f8fc;
-  color: #7e8da1;
+  color: #76909c;
   border-radius: 13px;
   font-size: 14px;
 }

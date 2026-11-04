@@ -61,6 +61,18 @@ const routes = [
         component: () => import('@/users/VocabularyFlashcardsView.vue')
       },
       {
+        path: '/course/:courseId/vocabulary-quiz',
+        name: 'course-vocabulary-quiz',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/VocabularyQuizView.vue')
+      },
+      {
+        path: '/course/:courseId/grammar-quiz',
+        name: 'course-grammar-quiz',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/GrammarQuizView.vue')
+      },
+      {
         path: '/courses',
         component: CourseView
       },

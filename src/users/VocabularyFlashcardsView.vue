@@ -135,36 +135,36 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <style scoped>
 .flashcard-page { max-width: 900px; margin: 0 auto; }
-.eyebrow { margin: 0 0 6px; color: #7557b7; font-size: 13px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-.deck-toolbar { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; padding: 14px 16px; border: 1px solid #e8e1f3; border-radius: 16px; background: #fff; }
-.deck-toolbar label { font-weight: 700; color: #50435e; }
-.deck-toolbar select { min-width: 120px; padding: 9px 12px; border: 1px solid #d9cfea; border-radius: 10px; background: #fff; color: #342b40; }
-.deck-toolbar span { margin-left: auto; color: #71667c; font-size: 14px; }
+.eyebrow { margin: 0 0 6px; color: #00789c; font-size: 13px; font-weight: 750; }
+.deck-toolbar { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; padding: 14px 16px; border: 1px solid #d3e9f3; border-radius: 16px; background: #fff; }
+.deck-toolbar label { font-weight: 700; color: #294f5f; }
+.deck-toolbar select { min-width: 120px; padding: 9px 12px; border: 1px solid #b9dbea; border-radius: 10px; background: #fff; color: #163441; }
+.deck-toolbar span { margin-left: auto; color: #53707d; font-size: 14px; }
 .card-stage { perspective: 1200px; }
 .flip-card { display: block; width: 100%; height: 500px; padding: 0; border: 0; border-radius: 26px; background: transparent; cursor: pointer; text-align: inherit; }
-.flip-card:focus-visible { outline: 4px solid #cbb8f2; outline-offset: 5px; }
+.flip-card:focus-visible { outline: 4px solid #66d2ff; outline-offset: 5px; }
 .flip-card-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
 .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
-.card-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px; border: 1px solid #e5dcf0; border-radius: 26px; box-shadow: 0 18px 55px rgba(70,48,92,.13); backface-visibility: hidden; }
-.card-front { background: radial-gradient(circle at top right, #f4eaff 0, transparent 36%), linear-gradient(145deg,#fff,#fbf8ff); }
+.card-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px; border: 1px solid #cce5f1; border-radius: 26px; box-shadow: 0 18px 55px rgba(2,66,88,.13); backface-visibility: hidden; }
+.card-front { background: radial-gradient(circle at top right, #dcf3fe 0, transparent 36%), linear-gradient(145deg,#fff,#fbf8ff); }
 .card-back { overflow-y: auto; transform: rotateY(180deg); background: radial-gradient(circle at bottom left, #e4f8ef 0, transparent 38%), linear-gradient(145deg,#fff,#f7fffb); }
-.card-face strong { color: #30243f; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(42px, 8vw, 72px); font-weight: 750; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.card-face strong { color: #023040; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(42px, 8vw, 72px); font-weight: 750; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .card-back .answer-reading { font-size: clamp(28px, 5vw, 42px); }
-.card-number { position: absolute; top: 24px; left: 26px; color: #7a6a88; font-size: 14px; font-weight: 650; }
-.sino-vietnamese { margin-top: 12px; color: #6a4d91; font-size: 17px; font-weight: 750; letter-spacing: .035em; text-align: center; }
-.sino-vietnamese > span { margin-right: 8px; color: #8c7a9b; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.card-number { position: absolute; top: 24px; left: 26px; color: #4f788a; font-size: 14px; font-weight: 650; }
+.sino-vietnamese { margin-top: 12px; color: #046787; font-size: 17px; font-weight: 750; letter-spacing: .035em; text-align: center; }
+.sino-vietnamese > span { margin-right: 8px; color: #5d8a9e; font-size: 12px; }
 .meaning { margin-top: 12px; color: #386454; font-size: clamp(20px, 4vw, 27px); font-weight: 650; text-align: center; }
 .example-block { width: min(100%, 650px); margin-top: 24px; padding-top: 20px; border-top: 1px solid #dbe9e2; text-align: center; }
-.example-label { display: block; margin-bottom: 8px; color: #7b7083; font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-.example-japanese { display: block; color: #322b39; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(18px, 3vw, 23px); font-weight: 650; line-height: 1.55; }
-.example-vietnamese { display: block; margin-top: 7px; color: #59636a; font-size: 16px; line-height: 1.5; }
-.flip-hint { position: absolute; bottom: 24px; color: #85788f; font-size: 13px; }
+.example-label { display: block; margin-bottom: 8px; color: #607985; font-size: 12px; font-weight: 750; }
+.example-japanese { display: block; color: #1f313a; font-family: 'Noto Sans JP', sans-serif; font-size: clamp(18px, 3vw, 23px); font-weight: 650; line-height: 1.55; }
+.example-vietnamese { display: block; margin-top: 7px; color: #586469; font-size: 16px; line-height: 1.5; }
+.flip-hint { position: absolute; bottom: 24px; color: #658391; font-size: 13px; }
 .card-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; margin-top: 22px; }
 .card-controls button:last-child { justify-self: end; }
-.card-controls span { color: #62576d; font-weight: 700; }
+.card-controls span { color: #44616e; font-weight: 700; }
 .progress-track { height: 7px; margin: 18px 0; overflow: hidden; border-radius: 999px; background: #ebe7ef; }
-.progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#8064bf,#45ae83); transition: width .2s ease; }
-.back-link { display: inline-block; margin-top: 4px; color: #675297; font-weight: 650; text-decoration: none; }
+.progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#0384ab,#45ae83); transition: width .2s ease; }
+.back-link { display: inline-block; margin-top: 4px; color: #006b8b; font-weight: 650; text-decoration: none; }
 @media (max-width: 600px) {
   .deck-toolbar { align-items: flex-start; flex-wrap: wrap; }
   .deck-toolbar span { width: 100%; margin-left: 0; }

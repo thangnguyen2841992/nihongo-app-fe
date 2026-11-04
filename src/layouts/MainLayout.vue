@@ -56,7 +56,7 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(110deg, rgb(250 248 245 / 88%) 0%, rgb(250 248 245 / 68%) 44%, rgb(240 246 249 / 54%) 100%),
+    linear-gradient(110deg, rgb(244 250 252 / 93%) 0%, rgb(244 250 252 / 82%) 46%, rgb(244 250 252 / 70%) 100%),
     url('../assets/user-background-v2.jpg') center / cover no-repeat;
 }
 .layout.user-background::after {
@@ -66,8 +66,7 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(circle at 18% 14%, rgb(255 244 224 / 52%), transparent 34%),
-    radial-gradient(circle at 82% 78%, rgb(208 225 235 / 34%), transparent 36%);
+    radial-gradient(circle at 85% 12%, rgb(25 180 212 / 10%), transparent 38%);
 }
 .user-background .main-content { min-height: calc(100vh - 64px); background: linear-gradient(180deg, transparent, rgb(248 250 251 / 26%)); }
 .user-background .main-content.with-sidebar:not(.signed-in) { background: transparent; }
@@ -76,7 +75,7 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
 .main-content.signed-in { margin-top: 64px; padding: 0 20px 20px; }
 .main-content.with-sidebar { margin-left: 236px; }
 .staff-workspace .main-content.with-sidebar { margin-left: var(--workspace-sidebar); padding-top: 20px; }
-.main-content.with-sidebar:not(.signed-in) { margin-top: 64px; background: #f6f7fb; }
+.main-content.with-sidebar:not(.signed-in) { margin-top: 64px; background: #f4fafc; }
 @media(min-width:769px){.layout.user-background.sidebar-collapsed::before,.layout.user-background.sidebar-collapsed::after{left:0}}
 @media (max-width: 768px) {
   .main-content.signed-in { padding: 0 12px 16px; }

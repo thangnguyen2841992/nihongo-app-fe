@@ -353,7 +353,7 @@ function historyLink() {
   max-width: 1400px;
   margin: auto;
   padding: 30px 24px;
-  color: #27354a;
+  color: #1b3945;
 }
 header,
 .results-heading {
@@ -367,7 +367,7 @@ header,
   font-size: 11px;
   letter-spacing: 1.5px;
   font-weight: 700;
-  color: #8391a4;
+  color: #7c94a0;
 }
 h1 {
   font-size: 27px;
@@ -381,11 +381,11 @@ p,
 .hint {
   font-size: 13px;
   line-height: 1.7;
-  color: #7a879a;
+  color: #728a96;
 }
 .connection {
   font-size: 12px;
-  color: #8290a3;
+  color: #7b939f;
 }
 .live {
   color: #287864;
@@ -418,23 +418,23 @@ input {
   box-sizing: border-box;
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #dce3ed;
+  border: 1px solid #d8e5eb;
   border-radius: 9px;
-  color: #3b506b;
+  color: #2d5465;
   background: #f9fbfd;
   font-size: 13px;
 }
 button {
   cursor: pointer;
   padding: 11px 16px;
-  border: 1px solid #dce3ed;
+  border: 1px solid #d8e5eb;
   border-radius: 9px;
   background: #f7f9fc;
-  color: #526c8b;
+  color: #447184;
   font-size: 13px;
 }
 .primary {
-  background: #4c7099;
+  background: #04789c;
   color: white;
   border: 0;
 }
@@ -445,7 +445,7 @@ button:disabled {
 button:focus-visible,
 select:focus-visible,
 input:focus-visible {
-  outline: 3px solid #b4cbe3;
+  outline: 3px solid #adcede;
   outline-offset: 3px;
 }
 .results {

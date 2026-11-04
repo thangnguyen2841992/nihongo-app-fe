@@ -486,12 +486,12 @@ onBeforeUnmount(() => {
 }
 
 .mini-thumbnail.active {
-  border-color: #0d6efd;
+  border-color: #0286ae;
   opacity: 1;
 
   transform: scale(1.06);
 
-  box-shadow: 0 0 16px rgba(13, 110, 253, 0.6);
+  box-shadow: 0 0 16px rgba(2, 134, 174, 0.6);
 }
 
 /* =========================

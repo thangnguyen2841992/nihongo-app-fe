@@ -38,8 +38,6 @@
   color: var(--learn-muted);
   font-size: var(--learn-text-xs);
   font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .desk-head h1 {
   color: var(--learn-heading);
@@ -96,8 +94,8 @@
     box-shadow 0.15s;
 }
 .book-card.grammar {
-  --book: #6b4f86;
-  --book-soft: #f1eaf5;
+  --book: #036786;
+  --book-soft: #e1f0f7;
 }
 .book-card.vocabulary {
   --book: #2f6f73;
@@ -207,7 +205,7 @@
 .pane-tab[aria-pressed='true'] {
   background: var(--learn-surface);
   color: var(--learn-primary);
-  box-shadow: 0 1px 4px rgba(63, 53, 72, 0.12);
+  box-shadow: 0 1px 4px rgba(36, 62, 73, 0.12);
 }
 .tab-dot {
   width: 7px;

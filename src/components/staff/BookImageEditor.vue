@@ -395,7 +395,7 @@ defineExpose({
 
   margin-bottom: 14px;
 
-  color: #374151;
+  color: #2f444d;
 }
 
 .image-grid {
@@ -489,7 +489,7 @@ defineExpose({
 
   text-align: center;
 
-  color: #6b7280;
+  color: #64757d;
 
   white-space: nowrap;
   overflow: hidden;

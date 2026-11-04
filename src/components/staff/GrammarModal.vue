@@ -587,10 +587,9 @@ onBeforeUnmount(() => {
   inset: 0;
 
   background:
-    rgba(
-      15,
-      23,
-      42,
+    rgba(0,
+      27,
+      38,
       0.45
     );
 
@@ -652,7 +651,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
 
   background:
-    #e2e8f0;
+    #dfe9ee;
 
   z-index: 100;
 }
@@ -666,9 +665,9 @@ onBeforeUnmount(() => {
   background:
     linear-gradient(
       90deg,
-      #4f8cff,
-      #7b61ff,
-      #4f8cff
+      #069fcd,
+      #008fb9,
+      #069fcd
     );
 
   animation:
@@ -722,7 +721,7 @@ onBeforeUnmount(() => {
 
   font-weight: 700;
 
-  color: #1e293b;
+  color: #132c37;
 }
 
 .close-btn {
@@ -739,7 +738,7 @@ onBeforeUnmount(() => {
     #f1f5f9;
 
   color:
-    #475569;
+    #3e5865;
 
   font-size: 18px;
 
@@ -750,7 +749,7 @@ onBeforeUnmount(() => {
 .close-btn:hover:not(:disabled) {
 
   background:
-    #e2e8f0;
+    #dfe9ee;
 }
 
 .close-btn:disabled {
@@ -772,7 +771,7 @@ onBeforeUnmount(() => {
 
   border:
     1px solid
-    #dbe3ee;
+    #d7e5eb;
 
   padding:
     12px 16px;
@@ -785,15 +784,14 @@ onBeforeUnmount(() => {
 
   box-shadow:
     0 0 0 4px
-    rgba(
-      79,
-      140,
-      255,
+    rgba(6,
+      159,
+      205,
       0.1
     );
 
   border-color:
-    #4f8cff;
+    #069fcd;
 }
 
 .form-control:disabled {
@@ -828,7 +826,7 @@ onBeforeUnmount(() => {
 
   font-weight: 600;
 
-  color: #334155;
+  color: #294451;
 }
 
 .upload-card {
@@ -841,7 +839,7 @@ onBeforeUnmount(() => {
 
   border:
     2px dashed
-    #dbe3ee;
+    #d7e5eb;
 
   border-radius: 18px;
 
@@ -867,7 +865,7 @@ onBeforeUnmount(() => {
 .upload-card:hover {
 
   border-color:
-    #4f8cff;
+    #069fcd;
 
   background:
     #f8fbff;
@@ -916,7 +914,7 @@ onBeforeUnmount(() => {
   font-weight: 700;
 
   color:
-    #1e293b;
+    #132c37;
 }
 
 .upload-subtitle {
@@ -924,7 +922,7 @@ onBeforeUnmount(() => {
   margin-top: 6px;
 
   color:
-    #94a3b8;
+    #8ca7b3;
 
   font-size: 13px;
 }
@@ -973,7 +971,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
 
   background:
-    #2563eb;
+    #037ca1;
 
   color: white;
 
@@ -987,10 +985,9 @@ onBeforeUnmount(() => {
 
   box-shadow:
     0 8px 20px
-    rgba(
-      37,
-      99,
-      235,
+    rgba(3,
+      124,
+      161,
       0.35
     );
 
@@ -1046,7 +1043,7 @@ onBeforeUnmount(() => {
     #eef2f7;
 
   color:
-    #475569;
+    #3e5865;
 
   font-weight: 700;
 
@@ -1057,7 +1054,7 @@ onBeforeUnmount(() => {
 .cancel-btn:hover:not(:disabled) {
 
   background:
-    #e2e8f0;
+    #dfe9ee;
 }
 
 .cancel-btn:disabled {
@@ -1087,8 +1084,8 @@ onBeforeUnmount(() => {
   background:
     linear-gradient(
       135deg,
-      #4f8cff,
-      #7b61ff
+      #069fcd,
+      #008fb9
     );
 
   color: white;
@@ -1097,10 +1094,9 @@ onBeforeUnmount(() => {
 
   box-shadow:
     0 10px 24px
-    rgba(
-      79,
-      140,
-      255,
+    rgba(6,
+      159,
+      205,
       0.25
     );
 

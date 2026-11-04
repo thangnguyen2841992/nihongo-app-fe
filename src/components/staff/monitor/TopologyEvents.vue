@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
 .topology-events {
   margin-top: 16px;
   background: white;
-  border: 1px solid #dce6ee;
+  border: 1px solid #dbe7ed;
   border-radius: 15px;
   padding: 16px 18px;
 }
@@ -239,12 +239,12 @@ h2 {
   align-items: center;
   margin: 0;
   font-size: 15px;
-  color: #21364e;
+  color: #133a49;
 }
 header p {
   margin: 4px 0 0;
   font-size: 11px;
-  color: #7a8ea2;
+  color: #74919e;
 }
 .actions {
   display: flex;
@@ -257,36 +257,36 @@ header p {
   gap: 4px;
   font-size: 10px;
   font-weight: 650;
-  color: #4b657d;
+  color: #436878;
 }
 select {
   padding: 7px 10px;
-  border: 1px solid #d7e1e9;
+  border: 1px solid #d6e2e8;
   border-radius: 8px;
   background: white;
-  color: #21364e;
+  color: #133a49;
   font: inherit;
   font-size: 11px;
 }
 button {
-  border: 1px solid #c9d8e3;
+  border: 1px solid #c7d9e1;
   border-radius: 8px;
   background: white;
-  color: #315772;
+  color: #28596e;
   padding: 8px 12px;
   font-size: 11px;
 }
 button.show-all {
-  background: #eaf4fb;
-  color: #216d98;
-  border-color: #b9d7ea;
+  background: #e9f4fa;
+  color: #017092;
+  border-color: #b7d8e8;
 }
 button:disabled {
   opacity: 0.55;
 }
 .events-empty {
   font-size: 12px;
-  color: #8a9bac;
+  color: #859da8;
   padding: 18px 4px;
   margin: 0;
 }
@@ -301,7 +301,7 @@ button:disabled {
   align-self: center;
   font-size: 10px;
   font-weight: 700;
-  color: #778494;
+  color: #718690;
 }
 .live-status i {
   width: 8px;

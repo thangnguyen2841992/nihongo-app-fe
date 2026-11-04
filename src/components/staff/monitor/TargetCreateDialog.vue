@@ -50,15 +50,15 @@ onBeforeUnmount(() => {
   margin: auto;
   padding: 0;
   overflow: auto;
-  border: 1px solid #dce6ee;
+  border: 1px solid #dbe7ed;
   border-radius: 16px;
   background: #fff;
-  color: #21364e;
-  box-shadow: 0 20px 80px #10243c40;
+  color: #133a49;
+  box-shadow: 0 20px 80px #02283640;
   overscroll-behavior: contain;
 }
 .target-create-dialog::backdrop {
-  background: #10243c80;
+  background: #02283680;
   backdrop-filter: blur(3px);
 }
 .create-heading {
@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
 }
 .create-heading p {
   font-size: 12px;
-  color: #7b8d9f;
+  color: #768f9b;
   margin: 0;
 }
 .create-heading button {
@@ -91,14 +91,14 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 9px;
   background: #edf4f9;
-  color: #456780;
+  color: #3e697c;
 }
 .create-body {
   padding: 24px;
   min-width: 0;
 }
 .create-heading button:focus-visible {
-  outline: 3px solid #7eb8dc;
+  outline: 3px solid #52bee9;
   outline-offset: 2px;
 }
 @media (max-width: 600px) {

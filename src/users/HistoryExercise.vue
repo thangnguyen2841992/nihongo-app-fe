@@ -50,7 +50,7 @@ const drawScoreChart = async (id: number) => {
     data: {
       labels: chronological.map((_, i) => `Lần ${totalElements.value - page.value * 20 - results.value.length + i + 1}`),
       datasets: [
-        { label: 'Điểm', data: chronological.map(r => r.score), borderColor: '#6b4f86', yAxisID: 'score' },
+        { label: 'Điểm', data: chronological.map(r => r.score), borderColor: '#036786', yAxisID: 'score' },
         { label: 'Câu đúng', data: chronological.map(r => r.correctCount), borderColor: '#16803C', yAxisID: 'question' },
         { label: 'Câu sai', data: chronological.map(r => r.wrongCount), borderColor: '#C62828', yAxisID: 'question' },
         { label: 'Chưa trả lời', data: chronological.map(r => r.unansweredCount ?? null), borderColor: '#d97706', yAxisID: 'question' }
@@ -672,7 +672,7 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   cursor: pointer;
 
-  box-shadow: 0 4px 14px rgba(63, 53, 72, .08);
+  box-shadow: 0 4px 14px rgba(36, 62, 73, .08);
 
   transition: .2s;
 
@@ -742,7 +742,7 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   text-align: center;
 
-  box-shadow: 0 4px 20px rgba(63, 53, 72, .05);
+  box-shadow: 0 4px 20px rgba(36, 62, 73, .05);
 
 }
 
@@ -810,7 +810,7 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   border-radius: 16px;
 
-  box-shadow: 0 4px 18px rgba(63, 53, 72, .05);
+  box-shadow: 0 4px 18px rgba(36, 62, 73, .05);
 
 }
 
@@ -906,7 +906,7 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   overflow: hidden;
 
-  box-shadow: 0 5px 24px rgba(63, 53, 72, .06);
+  box-shadow: 0 5px 24px rgba(36, 62, 73, .06);
 
 }
 

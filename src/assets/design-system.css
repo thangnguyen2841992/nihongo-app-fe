@@ -1,0 +1,291 @@
+/*
+ * Ramune design system: lớp nền chung cho toàn app (học viên, staff, admin).
+ * Nạp sau Bootstrap và các theme cũ. Selector để ở độ ưu tiên thấp (:where) khi có thể,
+ * để style riêng (scoped) của từng màn vẫn thắng; chỉ component Bootstrap được ghi đè trực tiếp.
+ */
+:root {
+  /* Bảng màu: xanh ramune (thương hiệu), vàng yuzu (điểm nhấn), mực (chữ). */
+  --ramune-50: #f3fbfd;
+  --ramune-100: #e4f6fa;
+  --ramune-200: #bfe9f4;
+  --ramune-300: #8fd6ea;
+  --ramune-400: #19b4d4;
+  --ramune-600: #0a7a9e;
+  --ramune-700: #08637f;
+  --ramune-800: #064b60;
+  --yuzu-100: #fff6d6;
+  --yuzu-400: #ffd24d;
+  --yuzu-ink: #4a3600;
+  --ink-900: #12313d;
+  --ink-700: #24434f;
+  --ink-500: #5b7682;
+  --ink-300: #8aa3ad;
+  --line: #d9e9ef;
+  --line-strong: #c3dbe4;
+  --canvas: #f4fafc;
+  --surface: #ffffff;
+  --success-600: #16855c;
+  --success-100: #e3f6ee;
+  --danger-600: #c62f3b;
+  --danger-100: #fdeced;
+  --warning-600: #9a6400;
+  --warning-100: #fff3d6;
+
+  --font-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-jp: "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", YuGothic, "Hiragino Sans", Meiryo, sans-serif;
+
+  /* Bo góc theo cấp: control < card < khung lớn. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-1: 0 1px 2px rgba(18, 49, 61, .05), 0 4px 12px rgba(18, 49, 61, .05);
+  --shadow-2: 0 2px 4px rgba(18, 49, 61, .06), 0 12px 32px rgba(18, 49, 61, .10);
+  --ring: 0 0 0 3px rgba(25, 180, 212, .28);
+
+  /* Bootstrap 5.3 đọc các biến này cho utility, link, form, nav… */
+  --bs-primary: #0a7a9e;
+  --bs-primary-rgb: 10, 122, 158;
+  --bs-primary-text-emphasis: #064b60;
+  --bs-primary-bg-subtle: #e4f6fa;
+  --bs-primary-border-subtle: #a9dcea;
+  --bs-link-color: #0a7a9e;
+  --bs-link-color-rgb: 10, 122, 158;
+  --bs-link-hover-color: #08637f;
+  --bs-link-hover-color-rgb: 8, 99, 127;
+  --bs-body-font-family: var(--font-ui);
+  --bs-body-color: #24434f;
+  --bs-body-color-rgb: 36, 67, 79;
+  --bs-emphasis-color: #12313d;
+  --bs-heading-color: #12313d;
+  --bs-secondary-color: #5b7682;
+  --bs-border-color: #d9e9ef;
+  --bs-border-radius: .5rem;
+  --bs-border-radius-sm: .375rem;
+  --bs-border-radius-lg: .75rem;
+  --bs-focus-ring-color: rgba(25, 180, 212, .28);
+  --bs-success: #16855c;
+  --bs-success-rgb: 22, 133, 92;
+  --bs-danger: #c62f3b;
+  --bs-danger-rgb: 198, 47, 59;
+  --bs-warning: #ffd24d;
+  --bs-warning-rgb: 255, 210, 77;
+}
+
+/* Chữ ------------------------------------------------------------------- */
+body {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-700);
+}
+:where(h1, h2, h3, h4, h5, h6) {
+  color: var(--ink-900);
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+:where(h1) { font-weight: 700; }
+:where(h2, h3) { font-weight: 650; }
+:where(:lang(ja), [lang="ja"]) { font-family: var(--font-jp); }
+:where(table, .table, output) { font-variant-numeric: tabular-nums; }
+:where(code, kbd, samp) { font-size: .9em; }
+::selection { background: var(--ramune-200); color: var(--ink-900); }
+:where(a) { color: var(--ramune-600); }
+:where(a:hover) { color: var(--ramune-700); }
+
+/* Focus bàn phím rõ ràng ở mọi nơi. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid rgba(25, 180, 212, .55);
+  outline-offset: 2px;
+}
+
+/* Nút Bootstrap ---------------------------------------------------------- */
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--radius-sm);
+  --bs-btn-focus-box-shadow: var(--ring);
+  transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.btn-primary {
+  --bs-btn-bg: #0a7a9e;
+  --bs-btn-border-color: #0a7a9e;
+  --bs-btn-hover-bg: #08637f;
+  --bs-btn-hover-border-color: #08637f;
+  --bs-btn-active-bg: #064b60;
+  --bs-btn-active-border-color: #064b60;
+  --bs-btn-disabled-bg: #0a7a9e;
+  --bs-btn-disabled-border-color: #0a7a9e;
+  --bs-btn-focus-shadow-rgb: 25, 180, 212;
+}
+.btn-outline-primary {
+  --bs-btn-color: #0a7a9e;
+  --bs-btn-border-color: #0a7a9e;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #0a7a9e;
+  --bs-btn-hover-border-color: #0a7a9e;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #08637f;
+  --bs-btn-active-border-color: #08637f;
+  --bs-btn-disabled-color: #0a7a9e;
+  --bs-btn-disabled-border-color: #0a7a9e;
+  --bs-btn-focus-shadow-rgb: 25, 180, 212;
+}
+.btn-secondary {
+  --bs-btn-color: #12313d;
+  --bs-btn-bg: #e4f6fa;
+  --bs-btn-border-color: #e4f6fa;
+  --bs-btn-hover-color: #12313d;
+  --bs-btn-hover-bg: #bfe9f4;
+  --bs-btn-hover-border-color: #bfe9f4;
+  --bs-btn-active-color: #12313d;
+  --bs-btn-active-bg: #8fd6ea;
+  --bs-btn-active-border-color: #8fd6ea;
+  --bs-btn-disabled-color: #5b7682;
+  --bs-btn-disabled-bg: #e4f6fa;
+  --bs-btn-disabled-border-color: #e4f6fa;
+}
+.btn-outline-secondary,
+.btn-light {
+  --bs-btn-color: #24434f;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #c3dbe4;
+  --bs-btn-hover-color: #12313d;
+  --bs-btn-hover-bg: #f3fbfd;
+  --bs-btn-hover-border-color: #8fc5d6;
+  --bs-btn-active-color: #12313d;
+  --bs-btn-active-bg: #e4f6fa;
+  --bs-btn-active-border-color: #8fc5d6;
+  --bs-btn-disabled-color: #8aa3ad;
+  --bs-btn-disabled-border-color: #d9e9ef;
+}
+.btn-warning {
+  --bs-btn-color: #4a3600;
+  --bs-btn-bg: #ffd24d;
+  --bs-btn-border-color: #ffd24d;
+  --bs-btn-hover-color: #4a3600;
+  --bs-btn-hover-bg: #ffc61a;
+  --bs-btn-hover-border-color: #ffc61a;
+  --bs-btn-active-color: #4a3600;
+  --bs-btn-active-bg: #f0b400;
+  --bs-btn-active-border-color: #f0b400;
+}
+.btn-success {
+  --bs-btn-bg: #16855c;
+  --bs-btn-border-color: #16855c;
+  --bs-btn-hover-bg: #116b4a;
+  --bs-btn-hover-border-color: #116b4a;
+  --bs-btn-active-bg: #0d563b;
+  --bs-btn-active-border-color: #0d563b;
+}
+.btn-danger {
+  --bs-btn-bg: #c62f3b;
+  --bs-btn-border-color: #c62f3b;
+  --bs-btn-hover-bg: #a92531;
+  --bs-btn-hover-border-color: #a92531;
+  --bs-btn-active-bg: #8d1f29;
+  --bs-btn-active-border-color: #8d1f29;
+}
+.btn-link {
+  --bs-btn-color: #0a7a9e;
+  --bs-btn-hover-color: #08637f;
+  --bs-btn-active-color: #064b60;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Form ---------------------------------------------------------------- */
+.form-control,
+.form-select {
+  border-color: var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-900);
+}
+.form-control::placeholder { color: var(--ink-300); }
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ramune-400);
+  box-shadow: var(--ring);
+}
+.form-label { color: var(--ink-700); font-weight: 600; }
+.form-text { color: var(--ink-500); }
+.form-check-input:checked {
+  background-color: #0a7a9e;
+  border-color: #0a7a9e;
+}
+.form-check-input:focus { border-color: var(--ramune-400); box-shadow: var(--ring); }
+.form-switch .form-check-input:focus:not(:checked) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2319b4d4'/%3e%3c/svg%3e");
+}
+.input-group-text {
+  border-color: var(--line-strong);
+  background: var(--ramune-50);
+  color: var(--ink-500);
+}
+
+/* Card, modal, bảng, nav ----------------------------------------------- */
+.card {
+  --bs-card-border-color: var(--line);
+  --bs-card-border-radius: var(--radius-md);
+  --bs-card-inner-border-radius: calc(var(--radius-md) - 1px);
+  --bs-card-cap-bg: var(--ramune-50);
+}
+.modal {
+  --bs-modal-border-radius: var(--radius-lg);
+  --bs-modal-header-border-color: var(--line);
+  --bs-modal-footer-border-color: var(--line);
+}
+.modal-backdrop { --bs-backdrop-bg: #0b2a35; --bs-backdrop-opacity: .45; }
+.table {
+  --bs-table-color: var(--ink-700);
+  --bs-table-border-color: var(--line);
+  --bs-table-hover-bg: var(--ramune-50);
+  --bs-table-striped-bg: #f8fcfd;
+}
+.table > thead th {
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--ramune-50);
+}
+.nav-pills { --bs-nav-pills-link-active-bg: #0a7a9e; }
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--line);
+  --bs-nav-tabs-link-active-color: #0a7a9e;
+  --bs-nav-tabs-link-active-border-color: var(--line) var(--line) #fff;
+}
+.nav-link { --bs-nav-link-color: #24434f; --bs-nav-link-hover-color: #0a7a9e; }
+.pagination {
+  --bs-pagination-color: #0a7a9e;
+  --bs-pagination-hover-color: #08637f;
+  --bs-pagination-hover-bg: var(--ramune-50);
+  --bs-pagination-active-bg: #0a7a9e;
+  --bs-pagination-active-border-color: #0a7a9e;
+  --bs-pagination-border-color: var(--line);
+  --bs-pagination-focus-box-shadow: var(--ring);
+}
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--line);
+  --bs-dropdown-border-radius: var(--radius-md);
+  --bs-dropdown-link-active-bg: #0a7a9e;
+  --bs-dropdown-link-hover-bg: var(--ramune-50);
+  box-shadow: var(--shadow-2);
+}
+.list-group {
+  --bs-list-group-border-color: var(--line);
+  --bs-list-group-active-bg: #0a7a9e;
+  --bs-list-group-active-border-color: #0a7a9e;
+}
+.progress {
+  --bs-progress-bg: var(--ramune-100);
+  --bs-progress-bar-bg: var(--ramune-400);
+  --bs-progress-border-radius: 999px;
+}
+.badge { font-weight: 600; letter-spacing: 0; }
+.badge.bg-warning, .badge.text-bg-warning { color: var(--yuzu-ink) !important; }
+.alert { --bs-alert-border-radius: var(--radius-md); }
+.alert-primary, .alert-info {
+  --bs-alert-color: #064b60;
+  --bs-alert-bg: #e4f6fa;
+  --bs-alert-border-color: #bfe9f4;
+}
+.spinner-border.text-primary, .text-primary { --bs-text-opacity: 1; }
+.toast { --bs-toast-border-radius: var(--radius-md); --bs-toast-border-color: var(--line); }

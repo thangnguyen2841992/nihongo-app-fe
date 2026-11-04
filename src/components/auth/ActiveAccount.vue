@@ -63,7 +63,7 @@ onMounted(async () => {
   width: 40px;
   height: 40px;
   border: 4px solid #ddd;
-  border-top: 4px solid #6366f1;
+  border-top: 4px solid #0088b1;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 10px;

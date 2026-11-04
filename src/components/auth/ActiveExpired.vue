@@ -129,11 +129,11 @@ const resendEmail = async () => {
 }
 
 .secondary {
-  background: #6b7280;
+  background: #64757d;
 }
 
 .secondary:hover {
-  background: #4b5563;
+  background: #455760;
 }
 
 .success {

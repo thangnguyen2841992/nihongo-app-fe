@@ -460,7 +460,7 @@ onMounted(async () => {
                 />
 
                 <path
-                  fill="#4285F4"
+                  fill="#0197c4"
                   d="M46.1 24.5c0-1.6-.15-3.1-.4-4.5H24v9h12.5c-.54 2.9-2.2 5.4-4.7 7.1l7.3 5.7c4.3-4 7-9.9 7-17.3z"
                 />
 
@@ -581,11 +581,11 @@ onMounted(async () => {
 
   background: rgba(255, 255, 255, 0.96);
 
-  border-radius: 20px;
+  border-radius: 16px;
 
   text-align: center;
 
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.20);
+  box-shadow: 0 2px 4px rgba(18, 49, 61, .06), 0 24px 60px rgba(18, 49, 61, .22);
 }
 
 
@@ -634,9 +634,9 @@ onMounted(async () => {
 
 
 .custom-input:focus-within {
-  border-color: #667eea;
+  border-color: #0296c2;
 
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.10);
+  box-shadow: 0 0 0 3px rgba(2, 150, 194, 0.10);
 }
 
 
@@ -676,7 +676,7 @@ onMounted(async () => {
 
   border: none;
 
-  border-radius: 12px;
+  border-radius: 10px;
 
   color: #fff;
 
@@ -687,28 +687,18 @@ onMounted(async () => {
 
 
 .btn-next {
-  background: linear-gradient(
-    135deg,
-    #4facfe,
-    #00c6ff
-  );
+  background: #0a7a9e;
 }
 
 
 .btn-login {
-  background: linear-gradient(
-    135deg,
-    #667eea,
-    #5a67d8
-  );
+  background: #0a7a9e;
 }
 
 
 .btn-next:hover:not(:disabled),
 .btn-login:hover:not(:disabled) {
-  transform: translateY(-1px);
-
-  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.15);
+  background: #08637f;
 }
 
 
@@ -842,15 +832,10 @@ onMounted(async () => {
 
   height: 48px;
 
-  border-radius: 12px;
-
-  background: linear-gradient(
-    135deg,
-    #22c55e,
-    #16a34a
-  );
-
-  color: #fff;
+  border: 1px solid #c3dbe4;
+  border-radius: 10px;
+  background: #fff;
+  color: #08637f;
 
   text-decoration: none;
 
@@ -861,9 +846,9 @@ onMounted(async () => {
 
 
 .btn-register:hover {
-  transform: translateY(-1px);
-
-  box-shadow: 0 7px 18px rgba(34, 197, 94, 0.25);
+  border-color: #8fc5d6;
+  background: #f3fbfd;
+  color: #064b60;
 }
 
 

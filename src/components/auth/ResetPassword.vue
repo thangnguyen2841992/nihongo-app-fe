@@ -192,7 +192,7 @@ onMounted(async () => {
 }
 
 .form-control:focus {
-  border-color: #0d6efd;
-  box-shadow: 0 0 5px rgba(13, 110, 253, 0.5);
+  border-color: #0286ae;
+  box-shadow: 0 0 5px rgba(2, 134, 174, 0.5);
 }
 </style>

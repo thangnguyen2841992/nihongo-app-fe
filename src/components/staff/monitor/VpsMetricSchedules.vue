@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
   max-width: 1280px;
   margin: 0 auto;
   padding: 30px;
-  color: #283951;
+  color: #1a3d4c;
 }
 .schedule-page.embedded {
   padding: 0;
@@ -347,21 +347,21 @@ h2 {
 .eyebrow {
   font-size: 11px;
   letter-spacing: 2px;
-  color: #6382a1;
+  color: #58869b;
   font-weight: 700;
 }
 header p,
 .scope-note,
 .hint {
   font-size: 13px;
-  color: #708198;
+  color: #668593;
   line-height: 1.6;
 }
 .link-button {
   padding: 11px 15px;
-  border: 1px solid #dce4ed;
+  border: 1px solid #d9e5eb;
   border-radius: 10px;
-  color: #42698d;
+  color: #046f91;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -370,7 +370,7 @@ header p,
   gap: 20px;
   padding: 20px;
   background: #fff;
-  border: 1px solid #e1e7ef;
+  border: 1px solid #dee8ed;
   border-radius: 14px;
 }
 .filters > div {
@@ -388,10 +388,10 @@ input[type='number'] {
   box-sizing: border-box;
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #dce3ed;
+  border: 1px solid #d8e5eb;
   border-radius: 9px;
   background: #f9fbfd;
-  color: #283951;
+  color: #1a3d4c;
   font: inherit;
   margin-top: 8px;
 }
@@ -402,18 +402,18 @@ input[type='number'] {
 .metric-card {
   padding: 22px;
   background: #fff;
-  border: 1px solid #e1e7ef;
+  border: 1px solid #dee8ed;
   border-radius: 14px;
 }
 .metric-heading small {
   display: block;
-  color: #738299;
+  color: #698694;
   font-size: 12px;
   margin-top: 8px;
 }
 .code {
   font-size: 11px;
-  color: #71859c;
+  color: #698897;
 }
 .badge {
   padding: 6px 10px;
@@ -447,7 +447,7 @@ input[type='number'] {
 .primary {
   border: 0;
   border-radius: 9px;
-  background: #527ca9;
+  background: #0884ab;
   color: #fff;
   padding: 11px 16px;
   cursor: pointer;
@@ -480,7 +480,7 @@ fieldset {
 .empty {
   text-align: center;
   padding: 40px;
-  color: #708198;
+  color: #668593;
   background: #fff;
   border-radius: 14px;
 }

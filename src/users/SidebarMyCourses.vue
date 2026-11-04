@@ -49,6 +49,8 @@ function sections(course: MyCourse) {
   return [
     { name: 'CourseBooks', label: 'Giáo trình sách', icon: 'bi-journal-bookmark', to: { name: 'CourseBooks', params } },
     { name: 'course-vocabulary-flashcards', label: 'Flashcard từ vựng', icon: 'bi-card-text', to: { name: 'course-vocabulary-flashcards', params } },
+    { name: 'course-vocabulary-quiz', label: 'Kiểm tra từ vựng', icon: 'bi-ui-checks', to: { name: 'course-vocabulary-quiz', params } },
+    { name: 'course-grammar-quiz', label: 'Kiểm tra ngữ pháp', icon: 'bi-spellcheck', to: { name: 'course-grammar-quiz', params } },
     { name: 'course-conversation-listening', label: 'Hội thoại', icon: 'bi-headphones', to: { name: 'course-conversation-listening', params } },
   ]
 }
@@ -207,7 +209,7 @@ onBeforeUnmount(() => {
 .sidebar-my-courses {
   margin: 0 0 10px 15px;
   padding-left: 9px;
-  border-left: 1px solid #ddd0e0;
+  border-left: 1px solid #c3d9e4;
   min-width: 0;
 }
 .quick-courses {
@@ -221,7 +223,7 @@ onBeforeUnmount(() => {
   gap: 7px;
   padding: 8px 6px;
   border-radius: 8px;
-  color: #84728e;
+  color: #5a8092;
   text-decoration: none;
   min-width: 0;
 }
@@ -229,7 +231,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   font-size: 14px;
   margin-top: 2px;
-  color: #a083ad;
+  color: #369cc4;
 }
 .quick-course > span {
   display: grid;
@@ -245,12 +247,12 @@ onBeforeUnmount(() => {
 }
 .quick-course small {
   font-size: var(--learn-text-sm);
-  color: #85768f;
+  color: #618292;
 }
 .quick-course:hover,
 .quick-course.selected {
-  background: #ece0f1;
-  color: #73538a;
+  background: #d3e9f4;
+  color: #046d8e;
 }
 .quick-course[aria-busy='true'] {
   opacity: 0.65;
@@ -259,14 +261,14 @@ onBeforeUnmount(() => {
 .quick-course:focus-visible,
 .course-section:focus-visible,
 .course-message button:focus-visible {
-  outline: 2px solid #b59ac7;
+  outline: 2px solid #4eb3dd;
   outline-offset: 2px;
 }
 .course-sections {
   list-style: none;
   margin: 2px 0 9px 12px;
   padding: 0 0 0 6px;
-  border-left: 1px solid #ddd0e0;
+  border-left: 1px solid #c3d9e4;
 }
 .course-section {
   display: flex;
@@ -275,7 +277,7 @@ onBeforeUnmount(() => {
   min-height: 34px;
   padding: 6px;
   border-radius: 7px;
-  color: #84728e;
+  color: #5a8092;
   font-size: var(--learn-text-sm);
   line-height: 1.5;
   text-decoration: none;
@@ -283,12 +285,12 @@ onBeforeUnmount(() => {
 .course-section i { flex-shrink: 0; font-size: 14px; }
 .course-section span { min-width: 0; overflow-wrap: anywhere; }
 .course-section:hover,
-.course-section.selected { color: #73538a; background: #ece0f1; }
+.course-section.selected { color: #046d8e; background: #d3e9f4; }
 .course-section.selected { font-weight: 650; }
 .course-message {
   padding: 7px 5px;
   margin: 0;
-  color: #a18dab;
+  color: #739daf;
   font-size: var(--learn-text-sm);
   line-height: 1.6;
 }
@@ -298,7 +300,7 @@ onBeforeUnmount(() => {
 .course-message button {
   border: 0;
   background: transparent;
-  color: #76588b;
+  color: #047092;
   text-decoration: underline;
   padding: 2px;
   font: inherit;

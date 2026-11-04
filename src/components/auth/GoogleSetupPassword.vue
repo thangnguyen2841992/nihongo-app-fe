@@ -17,7 +17,7 @@
               14.6 0 6.4 5.4 2.6 13.3l8 6.2C12.4 13.3 17.7 9.5 24 9.5z"
             />
             <path
-              fill="#4285F4"
+              fill="#0197c4"
               d="M46.1 24.5c0-1.6-.15-3.1-.4-4.5H24v9h12.5
               c-.54 2.9-2.2 5.4-4.7 7.1l7.3 5.7c4.3-4 7-9.9 7-17.3z"
             />
@@ -385,7 +385,7 @@ const setupPassword = async (): Promise<void> => {
 
   background: white;
 
-  color: #4285f4;
+  color: #0197c4;
 
   box-shadow:
     0 2px 8px rgba(0, 0, 0, 0.08);

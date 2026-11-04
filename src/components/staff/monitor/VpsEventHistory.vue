@@ -139,7 +139,7 @@ const value = (n: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDig
   background: white;
   border: 1px solid #e3e8ef;
   border-radius: 17px;
-  color: #304760;
+  color: #244b5b;
 }
 .heading {
   display: flex;
@@ -155,7 +155,7 @@ p,
 small,
 .heading > span {
   font-size: 12px;
-  color: #7a879a;
+  color: #728a96;
   line-height: 1.6;
 }
 .table-scroll {
@@ -170,7 +170,7 @@ table {
 }
 th {
   text-align: left;
-  color: #70839b;
+  color: #668796;
   font-weight: 600;
   background: #f5f8fc;
   position: sticky;
@@ -195,12 +195,12 @@ small {
 .badge {
   border-radius: 6px;
   padding: 5px 8px;
-  background: #edf3fb;
-  color: #51729c;
+  background: #eaf4f9;
+  color: #097ba0;
 }
 .minor {
-  background: #edf3fb;
-  color: #51729c;
+  background: #eaf4f9;
+  color: #097ba0;
 }
 .warning {
   background: #fff4df;
@@ -211,7 +211,7 @@ small {
   color: #a84e49;
 }
 .fatal {
-  background: #f6e3ed;
+  background: #d8edf7;
   color: #8c2453;
   border: 1px solid #e5b8ce;
   font-weight: 700;
@@ -229,17 +229,17 @@ small {
 button {
   margin-top: 15px;
   padding: 9px 13px;
-  border: 1px solid #dce4ef;
+  border: 1px solid #d8e6ec;
   border-radius: 8px;
   background: #f7f9fc;
-  color: #526c8b;
+  color: #447184;
   cursor: pointer;
 }
 button:disabled {
   opacity: 0.5;
 }
 button:focus-visible {
-  outline: 3px solid #b4cbe3;
+  outline: 3px solid #adcede;
   outline-offset: 2px;
 }
 .error {

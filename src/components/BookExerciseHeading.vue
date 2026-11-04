@@ -33,7 +33,7 @@ h3 { font-size: 20px; font-weight: 700; margin: 0; color: var(--learn-text); }
 .pending-answers { color: #805b20; font-size: 14px; margin: 12px 0; }
 .ai-answers { color: var(--learn-heading); font-size: 14px; margin: 12px 0; }
 .source-pages { margin: 12px 0; }.source-pages summary { cursor: pointer; }.source-pages img { display: block; max-width: 100%; height: auto; margin: 12px auto; }
-.shared-reading { border: 1px dashed #9584a6; padding: 24px; margin-top: 24px; font-size: 18px; line-height: 2.2; white-space: pre-line; overflow-wrap: anywhere; background: #fff; }
+.shared-reading { border: 1px dashed #6694a8; padding: 24px; margin-top: 24px; font-size: 18px; line-height: 2.2; white-space: pre-line; overflow-wrap: anywhere; background: #fff; }
 .generic-heading { background: var(--learn-primary-soft); border-radius: 10px; padding: 16px; font-size: 19px; line-height: 1.8; margin-bottom: 20px; }
 @media (max-width: 600px) { .shared-reading { padding: 18px; font-size: 16px; }.instruction { font-size: 16px; } }
 </style>

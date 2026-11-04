@@ -132,7 +132,7 @@ onMounted(() => {
 }
 
 .email {
-  color: #4f46e5;
+  color: #047092;
   font-weight: bold;
 }
 
@@ -144,7 +144,7 @@ onMounted(() => {
 }
 
 .btn-primary {
-  background: #4f46e5;
+  background: #047092;
   color: white;
 }
 
@@ -172,7 +172,7 @@ onMounted(() => {
   border: none;
   border-radius: 20px;
 
-  background: #4f46e5;
+  background: #047092;
   color: #fff;
 
   font-size: 12px;
@@ -188,7 +188,7 @@ onMounted(() => {
 
 /* nhỏ + nhẹ hơn */
 .btn-resend:hover:not(:disabled) {
-  background: #4338ca;
+  background: #00607e;
 }
 
 /* disabled */

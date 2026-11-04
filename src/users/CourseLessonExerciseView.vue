@@ -1079,12 +1079,12 @@ const scrollToGroup =
 </template>
 
 <style scoped>
-.exercise-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid #ded6e6; border-radius: 10px; background: var(--learn-primary-softer); color: var(--learn-heading); font-size: 14px; }
+.exercise-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid #cadee7; border-radius: 10px; background: var(--learn-primary-softer); color: var(--learn-heading); font-size: 14px; }
 .exercise-notice.warning { border-color: #f3d19c; background: #fff8eb; color: #7a4b00; }
 .exercise-notice.error { border-color: #f1b4b4; background: #fff1f1; color: #9b1c1c; }
 .notice-actions { display: flex; gap: 8px; }
-.notice-actions button, .practice-btn { padding: 7px 12px; border: 1px solid #c9b8d6; border-radius: 9px; background: #fff; color: #5b4370; font-weight: 600; cursor: pointer; }
-.confirm-submit-btn { background: #6b4f86 !important; border-color: #6b4f86 !important; color: #fff !important; }
+.notice-actions button, .practice-btn { padding: 7px 12px; border: 1px solid #9fc7d9; border-radius: 9px; background: #fff; color: #015772; font-weight: 600; cursor: pointer; }
+.confirm-submit-btn { background: #036786 !important; border-color: #036786 !important; color: #fff !important; }
 .practice-btn:disabled { opacity: .5; cursor: not-allowed; }
 .start-btn:disabled, .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -1113,10 +1113,10 @@ const scrollToGroup =
 
   border-radius: 22px;
 
-  border: 1px solid rgba(107, 79, 134, .15);
+  border: 1px solid rgba(3, 103, 134, .15);
 
-  box-shadow: 0 12px 40px rgba(63, 53, 72, .12),
-  0 2px 8px rgba(63, 53, 72, .08);
+  box-shadow: 0 12px 40px rgba(36, 62, 73, .12),
+  0 2px 8px rgba(36, 62, 73, .08);
 
   margin-bottom: 30px;
 }
@@ -1204,10 +1204,9 @@ const scrollToGroup =
 
   border: 2px solid var(--learn-primary);
 
-  box-shadow: 0 0 0 6px rgba(
-    79,
-    140,
-    255,
+  box-shadow: 0 0 0 6px rgba(6,
+    159,
+    205,
     .15
   );
 
@@ -1397,10 +1396,9 @@ const scrollToGroup =
   font-size: 22px;
   font-weight: 700;
 
-  box-shadow: 0 8px 24px rgba(
-    79,
-    140,
-    255,
+  box-shadow: 0 8px 24px rgba(6,
+    159,
+    205,
     .25
   );
 }
@@ -1621,7 +1619,7 @@ const scrollToGroup =
 
   transform: translateY(-2px);
 
-  box-shadow: 0 10px 20px rgba(107, 79, 134, .35);
+  box-shadow: 0 10px 20px rgba(3, 103, 134, .35);
 
 }
 
@@ -1902,7 +1900,7 @@ const scrollToGroup =
 
   font-weight: 800;
 
-  box-shadow: 0 18px 40px rgba(107, 79, 134, .35);
+  box-shadow: 0 18px 40px rgba(3, 103, 134, .35);
 
   animation: zoom .5s ease;
 
@@ -2145,7 +2143,7 @@ const scrollToGroup =
   .exercise-group { margin-bottom: 24px; scroll-margin-top: 200px; }
   .exercise-list { gap: 12px; }
   .exercise-card { min-width: 0; padding: 14px; border-radius: 14px; }
-  .exercise-card.highlight { transform: none; box-shadow: 0 0 0 3px #4f8cff20; }
+  .exercise-card.highlight { transform: none; box-shadow: 0 0 0 3px #069fcd20; }
   .exercise-title-wrapper { width: 100%; gap: 8px; }
   .question-number { flex-shrink: 0; min-width: 48px; padding: 6px 8px; font-size: 12px; }
   .exercise-title { min-width: 0; font-size: 16px; line-height: 1.9; }

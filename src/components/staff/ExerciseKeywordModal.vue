@@ -334,7 +334,7 @@ const save = async () => {
 .modal-backdrop-custom {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(0, 27, 38, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -378,8 +378,8 @@ const save = async () => {
 }
 
 .answer-card.active {
-  border-color: #4f8cff;
-  background: #eef4ff;
+  border-color: #069fcd;
+  background: #e9f6fc;
 }
 
 .answer-label {
@@ -394,7 +394,7 @@ const save = async () => {
 }
 
 .answer-card.active .answer-label {
-  background: #4f8cff;
+  background: #069fcd;
   color: white;
 }
 
@@ -418,7 +418,7 @@ const save = async () => {
 
   font-weight: 500;
 
-  color: #1e293b;
+  color: #132c37;
 
   background-color: #fff;
 
@@ -426,14 +426,13 @@ const save = async () => {
 }
 
 .exercise-type-select:focus {
-  border-color: #4f8cff;
+  border-color: #069fcd;
 
   box-shadow:
     0 0 0 4px
-    rgba(
-      79,
-      140,
-      255,
+    rgba(6,
+      159,
+      205,
       .12
     );
 
@@ -448,6 +447,6 @@ const save = async () => {
 
   font-weight: 700;
 
-  color: #334155;
+  color: #294451;
 }
 </style>

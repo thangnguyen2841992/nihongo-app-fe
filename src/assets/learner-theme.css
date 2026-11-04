@@ -3,27 +3,27 @@
  * instead of hard-coded colours, so the whole learning space shares one palette and one type scale.
  */
 :root {
-  --learn-primary: #6b4f86;
-  --learn-primary-strong: #563d6e;
-  --learn-primary-soft: #f1eaf5;
-  --learn-primary-softer: #faf7fb;
-  --learn-accent: #a77faf;
-  --learn-heading: #4a3d58;
-  --learn-text: #3f3548;
-  --learn-muted: #75687e;
-  --learn-subtle: #a092a8;
-  --learn-border: #e6dde9;
+  --learn-primary: #0a7a9e;
+  --learn-primary-strong: #08637f;
+  --learn-primary-soft: #e4f6fa;
+  --learn-primary-softer: #f3fbfd;
+  --learn-accent: #19b4d4;
+  --learn-heading: #12313d;
+  --learn-text: #24434f;
+  --learn-muted: #5b7682;
+  --learn-subtle: #8aa3ad;
+  --learn-border: #d9e9ef;
   --learn-surface: #ffffff;
-  --learn-surface-muted: #f8f5f9;
-  --learn-success: #2f7d55;
-  --learn-success-soft: #e8f5ee;
-  --learn-danger: #b42318;
-  --learn-danger-soft: #fdecec;
-  --learn-warning: #8a5a00;
-  --learn-warning-soft: #fff6e5;
-  --learn-focus: rgba(107, 79, 134, .35);
-  --learn-shadow: 0 8px 24px rgba(63, 53, 72, .07);
-  --learn-radius: 14px;
+  --learn-surface-muted: #f4fafc;
+  --learn-success: #16855c;
+  --learn-success-soft: #e3f6ee;
+  --learn-danger: #c62f3b;
+  --learn-danger-soft: #fdeced;
+  --learn-warning: #9a6400;
+  --learn-warning-soft: #fff3d6;
+  --learn-focus: rgba(10, 122, 158, .38);
+  --learn-shadow: 0 1px 2px rgba(18, 49, 61, .05), 0 6px 18px rgba(18, 49, 61, .06);
+  --learn-radius: 12px;
   /* Type scale: nothing a learner must read is smaller than 12px. */
   --learn-text-xs: 12px;
   --learn-text-sm: 13px;
@@ -31,7 +31,7 @@
   /* Japanese text: Yu Gothic (Windows) is thin at 400, so Japanese uses 500 and a darker ink. */
   --learn-jp-font: "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", YuGothic, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
   --learn-jp-weight: 500;
-  --learn-jp-ink: #2b2236;
+  --learn-jp-ink: #10262f;
   /* Japanese text sizes (kanji need more size than Latin text to stay readable). Change here only. */
   --learn-jp-size-reading: 20px;      /* reading passages */
   --learn-jp-size-example: 20px;      /* grammar example sentences on the book page */
@@ -62,16 +62,16 @@ strong, b { font-weight: 650; }
 :where(.learner-workspace, .user-background) :focus-visible { outline: 3px solid var(--learn-focus); outline-offset: 2px; }
 
 /* Furigana / Hán Việt added to Japanese text by v-japanese-readings (services/japaneseReadings.ts). */
-.jr-word.has-hv { position: relative; border-radius: 3px; cursor: help; text-decoration: underline dotted rgba(107, 79, 134, .35); text-decoration-thickness: 1px; text-underline-offset: 0.28em; outline: none; }
+.jr-word.has-hv { position: relative; border-radius: 3px; cursor: help; text-decoration: underline dotted rgba(3, 103, 134, .35); text-decoration-thickness: 1px; text-underline-offset: 0.28em; outline: none; }
 .jr-word.has-hv:hover, .jr-word.has-hv:focus-visible { background: var(--learn-primary-soft); }
 .jr-popover {
   position: fixed; z-index: 2000; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 92px;
-  padding: 10px 16px 9px; border: 1px solid #d9cfe2; border-radius: 12px; background: #fff; color: #1f1a26;
-  box-shadow: 0 10px 28px rgba(63, 53, 72, .22); pointer-events: none; text-align: center;
+  padding: 10px 16px 9px; border: 1px solid #c0d8e4; border-radius: 12px; background: #fff; color: #0f1f26;
+  box-shadow: 0 10px 28px rgba(36, 62, 73, .22); pointer-events: none; text-align: center;
 }
 .jr-popover[hidden] { display: none; }
-.jr-popover-word { font-family: var(--learn-jp-font); font-size: 26px; font-weight: 600; line-height: 1.25; color: #1f1a26; }
-.jr-popover-reading { font-family: var(--learn-jp-font); font-size: 16px; font-weight: 500; line-height: 1.4; color: #4a3d58; }
+.jr-popover-word { font-family: var(--learn-jp-font); font-size: 26px; font-weight: 600; line-height: 1.25; color: #0f1f26; }
+.jr-popover-reading { font-family: var(--learn-jp-font); font-size: 16px; font-weight: 500; line-height: 1.4; color: #234959; }
 .jr-popover-hv { margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: var(--learn-primary-soft); color: var(--learn-primary-strong); font: 700 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .04em; white-space: nowrap; }
 /* Japanese runs inside Vietnamese notes (v-japanese-readings="'mixed'"): same font, weight and ink as Japanese text. */
 .jr-ja, .jr-mixed ruby { font-family: var(--learn-jp-font); font-weight: var(--learn-jp-weight); color: var(--learn-jp-ink); }
@@ -81,6 +81,6 @@ strong .jr-ja, b .jr-ja, strong.jr-ja { font-weight: 700; }
 /* Show / hide buttons for the Vietnamese meaning of examples. */
 .meaning-toggle-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 12px; border: 1px dashed #e3b7ba; border-radius: 999px; background: #fff7f7; color: var(--learn-vn-ink); font-size: 13px; font-weight: 650; line-height: 1.5; cursor: pointer; }
 .meaning-toggle-btn:hover { border-style: solid; background: #fdecec; }
-.meaning-toggle-btn.hide { margin-top: 2px; padding: 2px 10px; border-color: transparent; background: transparent; color: #8a7d93; font-weight: 600; }
+.meaning-toggle-btn.hide { margin-top: 2px; padding: 2px 10px; border-color: transparent; background: transparent; color: #6b8895; font-weight: 600; }
 .meaning-toggle-btn.hide:hover { color: var(--learn-vn-ink); background: #fff3f3; }
 .meaning-toggle-btn:focus-visible { outline: 3px solid var(--learn-focus); outline-offset: 2px; }

@@ -677,7 +677,7 @@ const scrollToGroup =
 
 .page-subtitle {
 
-  color: #64748b;
+  color: #5a7886;
 
   margin-top: 4px;
 }
@@ -738,9 +738,9 @@ const scrollToGroup =
   cursor: pointer;
 }
 .exercise-tab:hover {
-  background: #eef4ff;
+  background: #e9f6fc;
 
-  color: #2563eb;
+  color: #037ca1;
 
   transform: translateY(-1px);
 }
@@ -748,8 +748,8 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   color: white;
@@ -792,8 +792,8 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   color: white;
@@ -807,7 +807,7 @@ const scrollToGroup =
 
   text-align: center;
 
-  color: #94a3b8;
+  color: #8ca7b3;
 }
 
 .page-title {
@@ -818,14 +818,14 @@ const scrollToGroup =
 
   margin: 0;
 
-  color: #1e293b;
+  color: #132c37;
 }
 
 .page-subtitle {
 
   margin-top: 6px;
 
-  color: #64748b;
+  color: #5a7886;
 
   font-size: 15px;
 }
@@ -843,7 +843,7 @@ const scrollToGroup =
 
   background: white;
 
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dfe9ee;
 
   border-radius: 18px;
 
@@ -854,14 +854,13 @@ const scrollToGroup =
 
 .exercise-card.highlight {
 
-  border: 2px solid #4f8cff;
+  border: 2px solid #069fcd;
 
   box-shadow:
     0 0 0 6px
-    rgba(
-      79,
-      140,
-      255,
+    rgba(6,
+      159,
+      205,
       .15
     );
 
@@ -900,16 +899,16 @@ const scrollToGroup =
 
   font-weight: 700;
 
-  color: #64748b;
+  color: #5a7886;
 }
 
 .edit-btn {
 
   border: none;
 
-  background: #eef4ff;
+  background: #e9f6fc;
 
-  color: #2563eb;
+  color: #037ca1;
 
   border-radius: 10px;
 
@@ -921,7 +920,7 @@ const scrollToGroup =
 }
 .edit-btn:hover {
 
-  background: #dbeafe;
+  background: #d4edf9;
 }
 .exercise-question {
 
@@ -986,7 +985,7 @@ const scrollToGroup =
 
 .answer-item {
 
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dfe9ee;
 
   border-radius: 12px;
 
@@ -1012,7 +1011,7 @@ const scrollToGroup =
 
   font-weight: 700;
 
-  color: #1e293b;
+  color: #132c37;
 }
 
 .action-group {
@@ -1040,8 +1039,8 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   color: white;
@@ -1051,10 +1050,9 @@ const scrollToGroup =
 
   box-shadow:
     0 8px 24px
-    rgba(
-      79,
-      140,
-      255,
+    rgba(6,
+      159,
+      205,
       .25
     );
 }
@@ -1073,9 +1071,9 @@ const scrollToGroup =
 
   border-radius: 999px;
 
-  background: #eef4ff;
+  background: #e9f6fc;
 
-  color: #2563eb;
+  color: #037ca1;
 
   font-size: 14px;
   font-weight: 700;
@@ -1109,8 +1107,8 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   color: white;
@@ -1123,10 +1121,9 @@ const scrollToGroup =
 
   box-shadow:
     0 8px 20px
-    rgba(
-      79,
-      140,
-      255,
+    rgba(6,
+      159,
+      205,
       .35
     );
 
@@ -1140,10 +1137,9 @@ const scrollToGroup =
 
   box-shadow:
     0 12px 28px
-    rgba(
-      79,
-      140,
-      255,
+    rgba(6,
+      159,
+      205,
       .45
     );
 }
@@ -1164,7 +1160,7 @@ const scrollToGroup =
 }
 
 .tabs-left::-webkit-scrollbar-thumb {
-  background: #d7dfeb;
+  background: #d2e1e8;
   border-radius: 999px;
 }
 
@@ -1228,17 +1224,17 @@ const scrollToGroup =
     rgba(0,0,0,.06);
 }
 
-.book-review .exercise-list { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; }
+.book-review .exercise-list { background: #fff; border: 1px solid #dfe9ee; border-radius: 12px; padding: 28px; }
 .book-review .exercise-group { margin-bottom: 36px; }
 .book-review .exercise-card { border: 0; border-radius: 0; box-shadow: none; padding: 20px 0; margin: 0; border-bottom: 1px solid #edf0f5; background: #fff; }
 .book-review .exercise-header { gap: 16px; }
-.book-review .question-number { min-width: 34px; width: 34px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid #94a3b8; border-radius: 0; background: #fff; color: #24334b; font-size: 16px; flex-shrink: 0; }
+.book-review .question-number { min-width: 34px; width: 34px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid #8ca7b3; border-radius: 0; background: #fff; color: #143746; font-size: 16px; flex-shrink: 0; }
 .book-review .exercise-title { font-size: 18px; font-weight: 400; line-height: 1.9; }
 .book-review .answer-grid { grid-template-columns: repeat(var(--choice-columns, 2), minmax(0, 1fr)); margin-top: 16px; gap: 12px; }
 .book-review .answer-item { font-size: 16px; line-height: 1.8; padding: 8px 12px; overflow-wrap: anywhere; }
 .book-review .page-header { flex-wrap: wrap; gap: 16px; }
 .book-review .exercise-card:hover { transform: none; }
 @media (max-width: 800px) { .book-review .exercise-list { padding: 20px; }.book-review .answer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.book-review .exercise-title { font-size: 16px; } }
-.book-review-title { font-size: 24px; font-weight: 700; color: #24334b; margin: 0 0 30px; }.book-review-title small { font-size: 16px; font-weight: 400; color: #64748b; margin-left: 12px; }
-.listening-instruction { margin: 0 0 24px; font-size: 17px; line-height: 1.9; color: #24334b; }
+.book-review-title { font-size: 24px; font-weight: 700; color: #143746; margin: 0 0 30px; }.book-review-title small { font-size: 16px; font-weight: 400; color: #5a7886; margin-left: 12px; }
+.listening-instruction { margin: 0 0 24px; font-size: 17px; line-height: 1.9; color: #143746; }
 </style>

@@ -427,7 +427,7 @@ const goToWallet = () => {
 
   box-shadow: 0 2px 12px rgba(0, 0, 0, .04);
 }
-.mobile-menu-btn { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; border: 1px solid #e2d7df; border-radius: 11px; background: #ffffff90; color: #665b73; font-size: 22px; }
+.mobile-menu-btn { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; border: 1px solid #d0dde4; border-radius: 11px; background: #ffffff90; color: #466674; font-size: 22px; }
 .mobile-menu-btn:hover { background: #eee7ee; }
 .ai-search,.ai-search input{min-width:0}
 .navbar-custom>.ms-auto{flex-shrink:0}
@@ -441,7 +441,7 @@ const goToWallet = () => {
 
   font-weight: 700;
 
-  color: #2563eb;
+  color: #037ca1;
 
   cursor: pointer;
 
@@ -458,8 +458,8 @@ const goToWallet = () => {
   gap: 18px;
 }
 
-.workspace-switch { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid #dfd5e4; border-radius: 10px; background: #f9f5fa; color: #685778; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.workspace-switch:hover, .workspace-switch.router-link-active { background: #eee5f0; color: #4d3b5d; }
+.workspace-switch { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid #c9dde6; border-radius: 10px; background: #f9f5fa; color: #38667a; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.workspace-switch:hover, .workspace-switch.router-link-active { background: #dcebf3; color: #144b5f; }
 @media (max-width: 1000px) { .workspace-switch span { display: none; } .workspace-switch { padding: 8px 10px; } }
 
 
@@ -496,7 +496,7 @@ const goToWallet = () => {
 
 .notification-btn:hover {
 
-  background: #e2e8f0;
+  background: #dfe9ee;
 
 }
 
@@ -585,7 +585,7 @@ const goToWallet = () => {
 
   gap: 9px;
 
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dfe9ee;
 
   background: #f8fafc;
 
@@ -603,9 +603,9 @@ const goToWallet = () => {
 
 .wallet-btn:hover {
 
-  background: #eff6ff;
+  background: #ecf7fd;
 
-  border-color: #bfdbfe;
+  border-color: #b2e0f6;
 
 }
 
@@ -623,7 +623,7 @@ const goToWallet = () => {
 
   border-radius: 9px;
 
-  background: #dbeafe;
+  background: #d4edf9;
 
   font-size: 18px;
 }
@@ -645,7 +645,7 @@ const goToWallet = () => {
 
   font-weight: 700;
 
-  color: #1e293b;
+  color: #132c37;
 }
 
 
@@ -653,7 +653,7 @@ const goToWallet = () => {
 
   font-size: var(--learn-text-xs);
 
-  color: #64748b;
+  color: #5a7886;
 
 }
 
@@ -672,13 +672,13 @@ const goToWallet = () => {
   border: 1px solid transparent;
   border-radius: 14px;
   background: transparent;
-  color: #53495f;
+  color: #365360;
   cursor: pointer;
   text-align: left;
 }
-.account-trigger:hover, .account-trigger[aria-expanded="true"] { background: #ffffffa8; border-color: #e2d7df; }
-.account-trigger:focus-visible, .account-panel button:focus-visible { outline: 2px solid #8e7999; outline-offset: 2px; }
-.account-chevron { font-size: 12px; color: #786c82; transition: transform .18s; }
+.account-trigger:hover, .account-trigger[aria-expanded="true"] { background: #ffffffa8; border-color: #d0dde4; }
+.account-trigger:focus-visible, .account-panel button:focus-visible { outline: 2px solid #5d899e; outline-offset: 2px; }
+.account-chevron { font-size: 12px; color: #5a7784; transition: transform .18s; }
 .account-trigger[aria-expanded="true"] .account-chevron { transform: rotate(180deg); }
 
 
@@ -691,8 +691,8 @@ const goToWallet = () => {
 
   background: linear-gradient(
     135deg,
-    #4f8cff,
-    #7b61ff
+    #069fcd,
+    #008fb9
   );
 
   color: white;
@@ -725,7 +725,7 @@ const goToWallet = () => {
 
   font-size: 12px;
 
-  color: #64748b;
+  color: #5a7886;
 }
 
 
@@ -737,28 +737,28 @@ const goToWallet = () => {
   max-height: calc(100dvh - 80px);
   overflow-y: auto;
   padding: 16px;
-  border: 1px solid #e8dce5;
+  border: 1px solid #d4e3ea;
   border-radius: 18px;
   background: #fffdfd;
-  box-shadow: 0 18px 48px #53495f2b;
-  color: #403648;
+  box-shadow: 0 18px 48px #3653602b;
+  color: #263f4a;
   z-index: 1010;
 }
 .account-panel-header { display: flex; align-items: center; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid #eee7ed; }
 .account-panel-header > div { display: flex; flex-direction: column; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
 .account-panel-header strong { font-size: 15px; }
-.account-panel-header span { font-size: 12px; color: #786c82; }
-.account-panel-avatar { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #c59aaa, #9d87ae); color: white; font-weight: 700; }
+.account-panel-header span { font-size: 12px; color: #5a7784; }
+.account-panel-avatar { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 50%; background: #0a7a9e; color: white; font-weight: 700; }
 .account-details { margin: 15px 0 0; }
 .account-details > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px; margin: 0 0 12px; font-size: 13px; }
-.account-details dt { color: #786c82; font-weight: 500; }
+.account-details dt { color: #5a7784; font-weight: 500; }
 .account-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.account-status { margin: 8px 0; color: #786c82; font-size: 12px; }
+.account-status { margin: 8px 0; color: #5a7784; font-size: 12px; }
 .account-error { color: #a34a5f; }
-.account-error button { padding: 0; border: 0; background: none; color: #7d5f94; font-weight: 700; cursor: pointer; }
-.account-actions { padding-top: 12px; border-top: 1px solid #eee7ed; }
-.account-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px 12px; border: 1px solid #e8d4dd; border-radius: 10px; background: #f2e5e9; color: #8c586d; font-weight: 700; cursor: pointer; }
-.account-logout:hover { background: #e8d4dd; color: #71445b; }
+.account-error button { padding: 0; border: 0; background: none; color: #04799d; font-weight: 700; cursor: pointer; }
+.account-actions { padding-top: 12px; border-top: 1px solid #e3eff3; }
+.account-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px 12px; border: 1px solid #c3dbe4; border-radius: 8px; background: #fff; color: #24434f; font-weight: 700; cursor: pointer; }
+.account-logout:hover { border-color: #f6c9cd; background: #fdeced; color: #a92531; }
 
 
 /* =========================
@@ -805,9 +805,9 @@ const goToWallet = () => {
 
   background: white;
 
-  border-color: #86b7fe;
+  border-color: #16c6fe;
 
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, .1);
+  box-shadow: 0 0 0 3px rgba(2, 134, 174, .1);
 }
 
 
@@ -838,7 +838,7 @@ const goToWallet = () => {
 
   background: transparent;
 
-  color: #64748b;
+  color: #5a7886;
 
   cursor: pointer;
 }
@@ -858,7 +858,7 @@ const goToWallet = () => {
 
   border-radius: 8px;
 
-  background: #2563eb;
+  background: #037ca1;
 
   color: white;
 

@@ -54,7 +54,7 @@ onUnmounted(() => timers.forEach(timer => clearTimeout(timer)))
 .alert-text span { font-size: 12px; text-decoration: underline; opacity: .8; }
 .alert-close { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 9px; background: transparent; color: inherit; opacity: .7; cursor: pointer; }
 .alert-close:hover { opacity: 1; background: #0000000d; }
-.alert-text:focus-visible, .alert-close:focus-visible { outline: 2px solid #8d6c9b; outline-offset: 2px; }
+.alert-text:focus-visible, .alert-close:focus-visible { outline: 2px solid #0a87af; outline-offset: 2px; }
 .expense-alert-enter-active, .expense-alert-leave-active { transition: opacity .18s, transform .18s; }
 .expense-alert-enter-from, .expense-alert-leave-to { opacity: 0; transform: translateY(-8px); }
 @media (prefers-reduced-motion: reduce) { .expense-alert-enter-active, .expense-alert-leave-active { transition: none; } }

@@ -377,10 +377,9 @@ const submit = async () => {
 
   padding: 20px;
 
-  background: rgba(
-    15,
-    23,
-    42,
+  background: rgba(0,
+    27,
+    38,
     0.45
   );
 
@@ -472,7 +471,7 @@ const submit = async () => {
 
   font-weight: 700;
 
-  color: #334155;
+  color: #294451;
 }
 
 .form-control {
@@ -481,20 +480,19 @@ const submit = async () => {
 
   padding: 12px 16px;
 
-  border: 1px solid #dbe3ef;
+  border: 1px solid #d6e5ec;
 
   transition: all .2s ease;
 }
 
 .form-control:focus {
 
-  border-color: #4f8cff;
+  border-color: #069fcd;
 
   box-shadow:
-    0 0 0 4px rgba(
-      79,
-      140,
-      255,
+    0 0 0 4px rgba(6,
+      159,
+      205,
       0.12
     );
 }
@@ -530,9 +528,9 @@ textarea.form-control {
 
   border-radius: 999px;
 
-  background: #eef4ff;
+  background: #e9f6fc;
 
-  color: #0d6efd;
+  color: #0286ae;
 
   font-size: 13px;
 
