@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
 import {gatewayUrl} from '@/api/authApi'
 
-const route = useRoute()
 
 const email = ref(sessionStorage.getItem('email-register') || '')
 const userId = ref(sessionStorage.getItem('userId-register') || '')
@@ -12,7 +10,7 @@ const timeLeft = ref(60)
 const showButton = ref(false)
 const message = ref('')
 const loading = ref(false)
-let timer: any = null
+let timer: ReturnType<typeof setInterval> | undefined
 
 const startCountdown = () => {
   showButton.value = false

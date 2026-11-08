@@ -166,6 +166,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { publicClient } from '@/api/authApi'
 import { setAuth } from '@/services/authState'
 import { validPassword, passwordHint } from '@/services/passwordPolicy'
+import { apiErrorMessage } from '@/services/apiError'
 
 const router = useRouter()
 const route = useRoute()
@@ -240,11 +241,8 @@ const setupPassword = async (): Promise<void> => {
     await setAuth()
     await router.replace('/user/my-courses')
 
-  } catch (e: any) {
-    error.value =
-      e.response?.data?.message ||
-      e.response?.data ||
-      'Tạo tài khoản thất bại'
+  } catch (e) {
+    error.value = apiErrorMessage(e, 'Tạo tài khoản thất bại', true)
   } finally {
     loading.value = false
   }

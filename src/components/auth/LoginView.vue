@@ -3,6 +3,7 @@ import {ref, nextTick, onMounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {gatewayUrl} from '@/api/authApi'
 import {beginLogin, initAuth, setAuth, useAuthState} from '@/services/authState.ts'
+import { apiErrorMessage, apiErrorResponse } from '@/services/apiError'
 
 type LoginType = 'LOCAL' | 'GOOGLE' | null
 const router = useRouter()
@@ -12,7 +13,7 @@ const verifyMfa = async () => {
   if (loading.value) return
   loading.value = true; error.value = ''
   try { beginLogin(); await gatewayUrl.post('/api/auth/mfa/verify', { code: mfaCode.value }); mfaCode.value = ''; const session = await gatewayUrl.get('/api/auth/checkLogin'); await setAuth(); await redirectByRole(session.data.role) }
-  catch (cause: any) { error.value = cause.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.' }
+  catch (cause) { error.value = apiErrorMessage(cause, 'Mã xác thực không hợp lệ hoặc đã hết hạn.') }
   finally { loading.value = false }
 }
 const cancelMfa = async () => { try { await gatewayUrl.post('/api/auth/mfa/cancel'); mfaRequired.value = false; mfaCode.value = ''; await resetLogin() } catch { error.value = 'Chưa hủy được phiên xác minh.' } }
@@ -127,34 +128,13 @@ const login = async () => {
       response.data.role
     )
 
-  } catch (e: any) {
-
-
-
-    if (e.response?.status === 401) {
-
-      error.value =
-        e.response?.data?.message ||
-        'Sai tài khoản hoặc mật khẩu'
-
-    } else if (e.response?.status === 403) {
-
-      error.value =
-        e.response?.data?.message ||
-        'Tài khoản chưa được phép đăng nhập'
-
-    } else if (e.response?.status === 404) {
-
-      error.value =
-        e.response?.data?.message ||
-        'Tài khoản không tồn tại'
-
-    } else {
-
-      error.value =
-        e.response?.data?.message ||
-        'Đăng nhập thất bại'
+  } catch (e) {
+    const fallback: Record<number, string> = {
+      401: 'Sai tài khoản hoặc mật khẩu',
+      403: 'Tài khoản chưa được phép đăng nhập',
+      404: 'Tài khoản không tồn tại',
     }
+    error.value = apiErrorMessage(e, fallback[apiErrorResponse(e)?.status ?? 0] ?? 'Đăng nhập thất bại')
 
   } finally {
     loading.value = false

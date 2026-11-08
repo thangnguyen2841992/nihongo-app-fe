@@ -80,7 +80,7 @@ export interface LocalStudyMedia {
 
 export function emptyEnglishStudy(): EnglishStudyRecord {
   return Object.fromEntries(
-    englishBooks.map((book) => [
+    englishBooks.map((book): [EnglishBookId, EnglishStudyEntry] => [
       book.id,
       {
         page: 1,

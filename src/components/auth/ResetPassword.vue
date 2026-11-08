@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { ref, watch, nextTick, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import {gatewayUrl} from '@/api/authApi'
 import { validPassword, passwordHint } from '@/services/passwordPolicy'
 
-const route = useRoute()
 const router = useRouter()
 
 let setup: { userId?: string; token?: string; email?: string } = {}

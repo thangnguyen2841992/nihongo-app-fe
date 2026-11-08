@@ -1,3 +1,4 @@
+import { apiErrorMessage } from './apiError'
 import { gatewayUrl } from '@/api/authApi'
 export interface Page<T> { content: T[]; number: number; totalPages: number; totalElements: number }
 export interface Profile { firstName: string; lastName: string; email: string; phone: string | null; address: string | null; birthday: string | null }
@@ -10,7 +11,7 @@ export interface Refund { id: number; purchaseId: number; userId: string; amount
 export interface Job { id: string; userId?: string; depositId?: number; attempts: number; nextAttempt: string | number; expiresAt?: number; leased: boolean }
 export const readFeature = async <T>(path: string, params?: Record<string, unknown>, signal?: AbortSignal) => (await gatewayUrl.get<T>(path, { params, signal })).data
 export const writeFeature = async <T>(path: string, body?: unknown) => (await gatewayUrl.post<T>(path, body)).data
-export function featureError(error: unknown) { return (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Chưa thực hiện được. Hãy thử lại.' }
+export function featureError(error: unknown) { return apiErrorMessage(error, 'Chưa thực hiện được. Hãy thử lại.') }
 export async function downloadCsv(path: string, name: string, params?: Record<string, unknown>) {
  const response = await gatewayUrl.get<Blob>(path, { params, responseType: 'blob' })
  const url = URL.createObjectURL(response.data), anchor = document.createElement('a')

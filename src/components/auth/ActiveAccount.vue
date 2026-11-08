@@ -36,7 +36,7 @@ onMounted(async () => {
       await router.push('/active-failed')
     }
 
-  } catch (e) {
+  } catch {
     await router.push('/active-failed')
   }
 })

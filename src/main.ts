@@ -1,5 +1,5 @@
 // 🔥 PHẢI nằm trên cùng file, trước mọi import
-;(window as any).global = window
+;(window as unknown as { global: Window }).global = window
 
 import { createApp } from 'vue'
 import 'bootstrap/dist/css/bootstrap.min.css'

@@ -43,7 +43,7 @@ const resendEmail = async () => {
       }
     }, 1000)
 
-  } catch (e) {
+  } catch {
     error.value = 'Gửi lại email thất bại'
   } finally {
     loading.value = false

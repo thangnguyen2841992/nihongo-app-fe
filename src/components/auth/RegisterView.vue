@@ -3,6 +3,7 @@ import { ref, onMounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { gatewayUrl } from "@/api/authApi.ts"
 import { validPassword, passwordHint } from '@/services/passwordPolicy'
+import { apiErrorMessage } from '@/services/apiError'
 
 const router = useRouter()
 
@@ -64,12 +65,9 @@ const register = async () => {
       path: '/check-email'
     })
 
-  } catch (e: any) {
+  } catch (e) {
 
-    error.value =
-      e.response?.data?.message ||
-      e.response?.data ||
-      'Đăng ký thất bại'
+    error.value = apiErrorMessage(e, 'Đăng ký thất bại', true)
 
   } finally {
 

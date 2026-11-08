@@ -8,6 +8,7 @@ import BookListeningPreview from '@/components/BookListeningPreview.vue'
 import BookAudioPlayer from '@/components/BookAudioPlayer.vue'
 import { bookReadingAudioTrack } from '@/services/bookReadingAudio'
 import { bookAudioTrack, tryN3Listening } from '@/services/exerciseBookLayout'
+import { apiErrorMessage } from '@/services/apiError'
 
 interface Example { nihongo: string; vietnamese: string }
 interface Grammar { number: number; title: string; sourcePrintedPage: number; description: string; examples: Example[] }
@@ -48,9 +49,7 @@ let sourceRequest = 0
 let disposed = false
 let controller: AbortController | null = null
 
-function message(e: any, fallback: string) {
-  return typeof e.response?.data?.message === 'string' ? e.response.data.message : fallback
-}
+const message = apiErrorMessage
 async function load() {
   if (loading.value) return
   loading.value = true
@@ -97,7 +96,7 @@ async function loadSource() {
     if (disposed || request !== sourceRequest) return
     if (sourceImage.value) URL.revokeObjectURL(sourceImage.value)
     sourceImage.value = URL.createObjectURL(data)
-  } catch (e) {
+  } catch {
     if (!disposed && request === sourceRequest && !controller.signal.aborted) sourceError.value = 'Chưa tải được trang sách gốc. Vui lòng thử lại.'
   } finally { if (request === sourceRequest) sourceLoading.value = false }
 }

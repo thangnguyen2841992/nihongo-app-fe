@@ -106,7 +106,7 @@ const BASE64_CHUNK = 1 << 20
 export function grammarPackPdf(pack: EnglishGrammarPack): Blob {
   let data = pack.source.dataBase64
   if (/\s/.test(data)) data = data.replace(/\s+/g, '')
-  const parts: Uint8Array[] = []
+  const parts: Uint8Array<ArrayBuffer>[] = []
   try {
     for (let offset = 0; offset < data.length; offset += BASE64_CHUNK) {
       const decoded = atob(data.slice(offset, offset + BASE64_CHUNK))

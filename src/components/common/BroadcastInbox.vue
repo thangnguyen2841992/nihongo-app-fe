@@ -25,7 +25,6 @@ watch(() => [isAuthenticated.value, userEmail.value, userRole.value] as const, (
   let lastRefresh = 0
   let pageQueued: number | undefined
   const requests = new AbortController()
-  let stopRealtime: (() => void) | undefined
   const updateRows = (notices: BroadcastNotice[]) => {
     rows.value = [...new Map(notices.map(row => [row.id, row])).values()].sort((left, right) => {
       const byTime = Date.parse(right.createdAt) - Date.parse(left.createdAt)
@@ -66,7 +65,7 @@ watch(() => [isAuthenticated.value, userEmail.value, userRole.value] as const, (
   refresh = () => { void load(0) }
   loadMore = () => { void load(page.value + 1, true) }
   void load()
-  stopRealtime = connectBroadcastRealtime(role, notice => {
+  const stopRealtime = connectBroadcastRealtime(role, notice => {
     if (disposed) return
     if (notice) updateRows([notice, ...rows.value])
     else void load()
@@ -80,7 +79,7 @@ watch(() => [isAuthenticated.value, userEmail.value, userRole.value] as const, (
   window.addEventListener('focus', refreshOnReturn); window.addEventListener('broadcast:changed', refresh)
   document.addEventListener('visibilitychange', refreshOnReturn)
   window.addEventListener(BROADCAST_READ_EVENT, markFromSpotlight)
-  cleanup(() => { disposed = true; requests.abort(); stopRealtime?.(); clearInterval(timer); window.removeEventListener('focus', refreshOnReturn); window.removeEventListener('broadcast:changed', refresh!); document.removeEventListener('visibilitychange', refreshOnReturn); window.removeEventListener(BROADCAST_READ_EVENT, markFromSpotlight); if (broadcastFeed.value.owner === owner) broadcastFeed.value = { owner: '', notices: [] }; refresh = undefined; loadMore = undefined; broadcastUnread.value = 0; broadcastConnectionStatus.value = 'offline' })
+  cleanup(() => { disposed = true; requests.abort(); stopRealtime(); clearInterval(timer); window.removeEventListener('focus', refreshOnReturn); window.removeEventListener('broadcast:changed', refresh!); document.removeEventListener('visibilitychange', refreshOnReturn); window.removeEventListener(BROADCAST_READ_EVENT, markFromSpotlight); if (broadcastFeed.value.owner === owner) broadcastFeed.value = { owner: '', notices: [] }; refresh = undefined; loadMore = undefined; broadcastUnread.value = 0; broadcastConnectionStatus.value = 'offline' })
 }, { immediate: true })
 function markRead(id: number) {
   read.value = [...new Set([...read.value, id])]

@@ -330,7 +330,7 @@ async function refresh() {
       fit()
       fitted = true
     }
-  } catch (cause) {
+  } catch {
     if (!controller.signal.aborted && !disposed)
       error.value = 'Chưa tải được trạng thái target. Vui lòng thử lại.'
   } finally {

@@ -146,120 +146,118 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <transition name="fade">
-    <div
-      class="image-modal-overlay"
-      @click.self="emit('close')"
-    >
+  <div
+    class="image-modal-overlay"
+    @click.self="emit('close')"
+  >
 
-      <div class="image-modal">
+    <div class="image-modal">
 
-        <!-- TOP BAR -->
-        <div class="top-bar">
+      <!-- TOP BAR -->
+      <div class="top-bar">
 
-          <div class="counter-badge">
-            {{ currentIndex + 1 }} / {{ images.length }}
-          </div>
-
-          <div class="top-actions">
-
-            <button
-              class="icon-btn"
-              @click="zoomOut"
-            >
-              ➖
-            </button>
-
-            <button
-              class="icon-btn"
-              @click="zoomIn"
-            >
-              ➕
-            </button>
-
-            <button
-              class="icon-btn"
-              @click="toggleFullscreen"
-            >
-              ⛶
-            </button>
-
-            <button
-              class="close-btn"
-              @click="handleCloseModalImage"
-            >
-              ✕
-            </button>
-
-          </div>
-
+        <div class="counter-badge">
+          {{ currentIndex + 1 }} / {{ images.length }}
         </div>
 
-        <!-- IMAGE AREA -->
-        <div
-          class="image-wrapper"
-          @wheel="handleWheel"
-        >
+        <div class="top-actions">
 
-          <!-- PREV -->
           <button
-            class="side-btn left-btn"
-            :disabled="currentIndex === 0"
-            @click="prevImage"
+            class="icon-btn"
+            @click="zoomOut"
           >
-            ❮
+            ➖
           </button>
 
-          <!-- IMAGE -->
-          <transition name="slide-fade" mode="out-in">
-
-            <img
-              v-if="currentImage"
-              :key="currentImage.imageId"
-              :src="currentImage.imgUrl"
-              class="preview-image"
-              :style="{
-                transform: `scale(${scale})`
-              }"
-              alt="preview"
-            />
-
-          </transition>
-
-          <!-- NEXT -->
           <button
-            class="side-btn right-btn"
-            :disabled="currentIndex === images.length - 1"
-            @click="nextImage"
+            class="icon-btn"
+            @click="zoomIn"
           >
-            ❯
+            ➕
           </button>
 
-        </div>
+          <button
+            class="icon-btn"
+            @click="toggleFullscreen"
+          >
+            ⛶
+          </button>
 
-        <!-- THUMBNAILS -->
-        <div class="thumbnail-list">
+          <button
+            class="close-btn"
+            @click="handleCloseModalImage"
+          >
+            ✕
+          </button>
 
-          <img
-            v-for="(img, i) in images"
-            :key="img.imageId"
-            :src="img.imgUrl"
-            class="mini-thumbnail"
-            :class="{ active: i === currentIndex }"
-            @click="emit('update:currentIndex', i)"
-          />
-
-        </div>
-
-        <!-- HELP -->
-        <div class="helper-text">
-          ← → chuyển ảnh • Scroll để zoom • F fullscreen • ESC để đóng
         </div>
 
       </div>
 
+      <!-- IMAGE AREA -->
+      <div
+        class="image-wrapper"
+        @wheel="handleWheel"
+      >
+
+        <!-- PREV -->
+        <button
+          class="side-btn left-btn"
+          :disabled="currentIndex === 0"
+          @click="prevImage"
+        >
+          ❮
+        </button>
+
+        <!-- IMAGE -->
+        <transition name="slide-fade" mode="out-in">
+
+          <img
+            v-if="currentImage"
+            :key="currentImage.imageId"
+            :src="currentImage.imgUrl"
+            class="preview-image"
+            :style="{
+              transform: `scale(${scale})`
+            }"
+            alt="preview"
+          />
+
+        </transition>
+
+        <!-- NEXT -->
+        <button
+          class="side-btn right-btn"
+          :disabled="currentIndex === images.length - 1"
+          @click="nextImage"
+        >
+          ❯
+        </button>
+
+      </div>
+
+      <!-- THUMBNAILS -->
+      <div class="thumbnail-list">
+
+        <img
+          v-for="(img, i) in images"
+          :key="img.imageId"
+          :src="img.imgUrl"
+          class="mini-thumbnail"
+          :class="{ active: i === currentIndex }"
+          @click="emit('update:currentIndex', i)"
+        />
+
+      </div>
+
+      <!-- HELP -->
+      <div class="helper-text">
+        ← → chuyển ảnh • Scroll để zoom • F fullscreen • ESC để đóng
+      </div>
+
     </div>
-  </transition>
+
+  </div>
 </template>
 
 <style scoped>

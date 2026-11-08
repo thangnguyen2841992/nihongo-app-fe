@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import { gatewayUrl } from '@/api/authApi'
 import BookAudioPlayer from '@/components/BookAudioPlayer.vue'
 import { importedAudioUrl, importStateLabel, type ImportContent, type ImportDetail, type ImportLesson, type ImportSummary, type ImportQuestion, type QuestionSuggestion } from '@/services/bookImport'
+import { apiErrorMessage } from '@/services/apiError'
 
 const endpoint = '/api/staff/book-imports'
 const route = useRoute(), router = useRouter()
@@ -48,7 +49,7 @@ function readable(text: string) {
 function editPart(index: number, section = 'reading') { selectedPart.value=index; tab.value=section; editing.value=true; if(content.value?.lessons[index]) {pageNumber.value=content.value.lessons[index]!.firstPage; assistantSourcePage.value=pageNumber.value; void loadImage()} }
 const pageText = computed(() => detail.value?.pages.find(p => p.number === pageNumber.value)?.text ?? '')
 let disposed = false, openRequest = 0, imageRequest = 0, timer: ReturnType<typeof setTimeout> | undefined, imageAbort: AbortController | undefined
-const message = (e: any, fallback: string) => typeof e.response?.data?.message === 'string' ? e.response.data.message : fallback
+const message = apiErrorMessage
 function changed(event?: Event) {
   if (event?.target instanceof HTMLElement && event.target.closest('.book-audio')) return
   dirty.value = true; reviewed.value = false; notice.value = ''

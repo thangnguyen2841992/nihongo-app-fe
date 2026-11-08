@@ -6,6 +6,7 @@ import { purchaseCourse } from "@/services/coursePurchase"
 import { useAuthState } from "@/services/authState"
 import {gatewayUrl, publicClient} from "@/api/authApi"
 import { saveLearningPosition } from '@/api/learningPosition'
+import { apiErrorMessage } from '@/services/apiError'
 
 const router = useRouter()
 const route = useRoute()
@@ -102,8 +103,8 @@ const openPackageModal = (course: Course, renew = false) => {
   balance.value = null
   void getWallet().then(wallet => { if (showPackageModal.value) balance.value = wallet.balance }).catch(() => { balance.value = null })
 }
-function purchaseFailed(e: any, fallback: string) {
-  const message: string = e?.response?.data?.message || fallback
+function purchaseFailed(e: unknown, fallback: string) {
+  const message = apiErrorMessage(e, fallback)
   insufficientFunds.value = /số dư không đủ/i.test(message)
   purchaseError.value = message
 }
@@ -123,7 +124,7 @@ const subscribe = async (packageId: number) => {
     showPackageModal.value = false
     selectedCourse.value = null
 
-  } catch (e: any) {
+  } catch (e) {
     console.error(e)
     purchaseFailed(e, "Đăng ký thất bại. Có thể thử lại cùng yêu cầu.")
   } finally {
@@ -191,7 +192,7 @@ const renewSubscription = async (packageId: number) => {
     await loadMyCourses().catch(() => {})
     purchased.value = { courseId: course.courseId, courseName: course.courseName, renewal: true, expiredAt: subscriptionsByCourse.value.get(course.courseId)?.expiredAt }
 
-  } catch (e: any) {
+  } catch (e) {
 
     console.error(e)
     purchaseFailed(e, "Gia hạn thất bại. Có thể thử lại cùng yêu cầu.")

@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { gatewayUrl } from '@/api/authApi'
 import BookAudioPlayer from '@/components/BookAudioPlayer.vue'
 import GrammarNotes from '@/components/GrammarNotes.vue'
+import { apiErrorMessage } from '@/services/apiError'
 interface Chapter { number: number; title: string; lessonCount: number; grammarCount: number; sourcePdfPages: number[]; reviewed: boolean; imported: boolean }
 interface Progress { bookName: string; bookId: number | null; complete: boolean; chapters: Chapter[]; answerPdfPages?: number[] }
 interface Draft { pages?: { page: number; text: string }[]; warnings?: string[] }
@@ -32,7 +33,7 @@ const ocrText = computed(() => draft.value?.pages?.find(p => p.page === pageNumb
 let disposed = false
 let sourceRequest = 0
 let controller: AbortController | null = null
-const failure = (e: any, fallback: string) => typeof e.response?.data?.message === 'string' ? e.response.data.message : fallback
+const failure = apiErrorMessage
 async function load() {
   error.value = ''
   try { const { data } = await gatewayUrl.get<Progress>(endpoint); if (!disposed) progress.value = data }
@@ -58,7 +59,7 @@ async function loadSource() {
   try {
     const { data } = await gatewayUrl.get<Blob>(`${endpoint}/pages/${pageNumber.value}`, { responseType: 'blob', signal: controller.signal })
     if (!disposed && request === sourceRequest) image.value = URL.createObjectURL(data)
-  } catch (e) { if (!disposed && request === sourceRequest && !controller.signal.aborted) sourceError.value = 'Chưa tải được trang sách gốc. Hãy thử lại.' }
+  } catch { if (!disposed && request === sourceRequest && !controller.signal.aborted) sourceError.value = 'Chưa tải được trang sách gốc. Hãy thử lại.' }
   finally { if (request === sourceRequest) sourceLoading.value = false }
 }
 function downloadDraft() {

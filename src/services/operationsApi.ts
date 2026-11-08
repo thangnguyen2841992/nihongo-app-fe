@@ -1,3 +1,4 @@
+import { apiErrorMessage } from './apiError'
 import { gatewayUrl } from '@/api/authApi'
 export interface OpsPage<T> { content: T[]; totalElements: number; number: number; totalPages: number }
 export interface Member { userId: string; name: string; role: string }
@@ -18,7 +19,7 @@ export const contentBase = '/api/staff/content'
 export const commerceBase = '/api/nihongo-user/admin/commerce'
 export const getOps = async <T>(path: string, params?: Record<string, unknown>, signal?: AbortSignal) => (await gatewayUrl.get<T>(path, { params, signal })).data
 export const sendOps = async <T = unknown>(method: 'post' | 'put', path: string, body: unknown) => (await gatewayUrl[method]<T>(path, body)).data
-export function opsError(error: unknown, fallback = 'Không thực hiện được. Hãy thử lại.') { return (error as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback }
+export function opsError(error: unknown, fallback = 'Không thực hiện được. Hãy thử lại.') { return apiErrorMessage(error, fallback) }
 const moneyFormatter = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
 export function money(value: number) { return moneyFormatter.format(value) }
 export function dateTime(value: string | null) { return value ? new Date(value).toLocaleString('vi-VN') : 'Chưa có' }
