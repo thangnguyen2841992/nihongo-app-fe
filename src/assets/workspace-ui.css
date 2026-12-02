@@ -1,5 +1,5 @@
 :root {
-  --workspace-sidebar: 272px;
+  --workspace-sidebar: 288px; /* default; useSidebarWidth sets the user's chosen width */
   --workspace-navbar: 64px;
   --workspace-bg: #f4fafc;
   --workspace-card: #ffffff;

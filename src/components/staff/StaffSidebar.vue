@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AccountMenu from '@/components/common/AccountMenu.vue'
+import SidebarResizer from '@/components/common/SidebarResizer.vue'
 import { gatewayUrl } from '@/api/authApi.ts'
 
 interface Lesson { lessonId: number; lessonName: string }
@@ -79,7 +80,7 @@ const toggleType = async (levelId: number, typeId: number) => {
 
 <template>
   <aside id="staff-sidebar" class="staff-sidebar" :class="{ open: isOpen }" aria-label="Điều hướng nhân viên" @keydown.esc="emit('close')">
-    <header class="sidebar-brand"><span class="brand-mark"><i class="bi bi-person-badge"></i></span><span><strong>Nihongo Staff</strong><small>Không gian vận hành</small></span><button type="button" class="sidebar-close" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-x-lg"></i></button></header>
+    <header class="sidebar-brand"><span class="brand-mark"><i class="bi bi-person-badge"></i></span><span><strong>Nihongo Staff</strong><small>Không gian vận hành</small></span><button type="button" class="sidebar-close" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button></header>
     <nav class="sidebar-nav">
       <button type="button" class="top-link" :class="{ active: route.path === '/staff' }" @click="go('/staff')"><i class="bi bi-grid-1x2"></i><span>Trang chủ</span></button>
       <section v-for="group in groups" :key="group.id" class="nav-group">
@@ -106,6 +107,7 @@ const toggleType = async (levelId: number, typeId: number) => {
       </section>
       <div class="account-wrap"><AccountMenu @navigate="emit('navigate')" /></div>
     </nav>
+    <SidebarResizer controls="staff-sidebar" />
   </aside>
   <button v-if="isOpen" type="button" class="sidebar-backdrop" aria-label="Đóng menu" @click="emit('close')"></button>
 </template>

@@ -1,4 +1,4 @@
-.learning-sidebar { position: fixed; top: 64px; bottom: 0; left: 0; width: 236px; z-index: 999; padding: 22px 14px; overflow-y: auto; background: #fff; border-right: 1px solid #d9e9ef; }
+.learning-sidebar { position: fixed; top: 64px; bottom: 0; left: 0; width: var(--workspace-sidebar); z-index: 999; padding: 22px 14px; overflow-y: auto; background: #fff; border-right: 1px solid #d9e9ef; }
 .sidebar-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; margin-bottom: 18px; color: #5b7682; font-size: var(--learn-text-sm); font-weight: 600; }
 .learning-link { position: relative; display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 9px 11px; margin: 4px 0; border: 1px solid transparent; border-radius: 8px; color: #24434f; text-decoration: none; font-size: 15px; font-weight: 600; transition: background .15s, color .15s; }
 .learning-link > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #e4f6fa; font-size: 17px; color: #0a7a9e; flex-shrink: 0; }

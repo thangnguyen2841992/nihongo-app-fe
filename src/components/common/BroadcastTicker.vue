@@ -81,7 +81,7 @@ watch(() => activeNotice.value?.id, async (_, __, cleanup) => {
   position: fixed;
   top: 72px;
   right: 0;
-  left: 236px;
+  left: var(--workspace-sidebar);
   z-index: 990;
   height: 34px;
   overflow: hidden;

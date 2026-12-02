@@ -2,6 +2,7 @@
 import { reactive, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AccountMenu from '@/components/common/AccountMenu.vue'
+import SidebarResizer from '@/components/common/SidebarResizer.vue'
 
 defineProps<{ isOpen?: boolean }>()
 const emit = defineEmits<{ close: []; navigate: [] }>()
@@ -41,7 +42,7 @@ watch(() => route.path, () => groups.forEach(group => { if (groupActive(group)) 
     <header class="sidebar-brand">
       <span class="brand-mark"><i class="bi bi-torii-gate"></i></span>
       <span><strong>Nihongo</strong><small>Quản trị hệ thống</small></span>
-      <button type="button" class="sidebar-close" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-x-lg"></i></button>
+      <button type="button" class="sidebar-close" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button>
     </header>
     <nav class="sidebar-nav">
       <RouterLink to="/admin/dashboard" class="overview-link" @click="emit('navigate')"><i class="bi bi-grid-1x2"></i><span>Tổng quan</span></RouterLink>
@@ -56,6 +57,7 @@ watch(() => route.path, () => groups.forEach(group => { if (groupActive(group)) 
       <div class="account-wrap"><AccountMenu @navigate="emit('navigate')" /></div>
     </nav>
     <footer class="sidebar-footer"><i class="bi bi-shield-check"></i><span>Không gian quản trị an toàn</span></footer>
+    <SidebarResizer controls="admin-sidebar" />
   </aside>
   <button v-if="isOpen" type="button" class="sidebar-backdrop" aria-label="Đóng menu" @click="emit('close')"></button>
 </template>

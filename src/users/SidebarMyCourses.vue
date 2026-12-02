@@ -180,11 +180,11 @@ onBeforeUnmount(() => {
           @click="openCourse($event, course)"
           ><i class="bi bi-book" aria-hidden="true"></i
           ><span
-            ><strong>{{ course.courseName }}</strong
+            ><span class="course-title"
+              ><strong>{{ course.courseName }}</strong>
+              <span class="course-progress">({{ progress(course) }}%)</span></span
             ><small>{{
-              opening === course.courseId
-                ? 'Đang mở…'
-                : `${progress(course)}% · ${course.startedAt ? 'Học tiếp' : 'Bắt đầu học'}`
+              opening === course.courseId ? 'Đang mở…' : course.startedAt ? 'Học tiếp' : 'Bắt đầu học'
             }}</small></span
           ></a
         >
@@ -239,11 +239,17 @@ onBeforeUnmount(() => {
   min-width: 0;
   flex: 1;
 }
-.quick-course strong {
+.quick-course .course-title {
   font-size: 14px;
-  font-weight: 600;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+.quick-course strong {
+  font-weight: 600;
+}
+.quick-course .course-progress {
+  font-weight: 500;
+  white-space: nowrap;
 }
 .quick-course small {
   font-size: var(--learn-text-sm);

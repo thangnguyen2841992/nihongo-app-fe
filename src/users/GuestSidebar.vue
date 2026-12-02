@@ -7,7 +7,7 @@ const emit = defineEmits<{ close: [] }>()
   <aside id="guest-sidebar" class="learning-sidebar guest-sidebar" :class="{ open: isOpen }" aria-label="Menu học tập" @keydown.esc="emit('close')">
     <div class="sidebar-heading">
       <span>Học tập</span>
-      <button class="close-menu" type="button" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      <button class="close-menu" type="button" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button>
     </div>
     <nav aria-label="Điều hướng học tập">
       <RouterLink to="/courses" class="learning-link" @click="emit('close')">

@@ -1,5 +1,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+// Applies the saved sidebar width (--workspace-sidebar) as soon as any workspace layout loads.
+import './useSidebarWidth'
 
 export function useWorkspaceSidebar() {
   const route = useRoute()

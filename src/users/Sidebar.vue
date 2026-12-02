@@ -2,6 +2,7 @@
 import { reactive, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AccountMenu from '@/components/common/AccountMenu.vue'
+import SidebarResizer from '@/components/common/SidebarResizer.vue'
 import SidebarMyCourses from './SidebarMyCourses.vue'
 import { navigationItemActive, userNavigationGroups } from '@/services/userNavigation'
 defineProps<{ isOpen: boolean }>()
@@ -16,7 +17,7 @@ watch(() => route.path, () => {
 
 <template>
   <aside id="user-sidebar" class="learning-sidebar user-sidebar" :class="{ open: isOpen }" aria-label="Menu học tập" @keydown.esc="emit('close')">
-    <div class="sidebar-heading"><span>Không gian học tập</span><button type="button" class="close-menu" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+    <div class="sidebar-heading"><span>Không gian học tập</span><button type="button" class="close-menu" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button></div>
     <nav aria-label="Điều hướng học tập">
       <RouterLink to="/" class="learning-link home-link" active-class="" exact-active-class="selected" @click="emit('navigate')"><i class="bi bi-house-heart" aria-hidden="true"></i><span>Học hôm nay</span></RouterLink>
       <div class="sidebar-groups">
@@ -32,6 +33,7 @@ watch(() => route.path, () => {
       </div>
       <div class="sidebar-support"><RouterLink to="/user/content-reports" class="support-link" @click="emit('navigate')"><i class="bi bi-flag" aria-hidden="true"></i><span>Báo lỗi của tôi</span></RouterLink><p>Học đều mỗi ngày, tiến bộ từng chút.</p></div>
     </nav>
+    <SidebarResizer controls="user-sidebar" top="64px" />
   </aside>
   <button v-if="isOpen" type="button" class="sidebar-overlay" aria-label="Đóng menu" @click="emit('close')"></button>
 </template>

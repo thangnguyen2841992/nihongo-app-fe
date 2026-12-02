@@ -29,7 +29,7 @@ const handleLogout = async () => { accountMenuOpen.value = false; await logout()
 
 <template>
   <nav class="admin-navbar" aria-label="Thanh công cụ quản trị">
-    <button type="button" class="mobile-menu" :aria-label="sidebarOpen ? 'Đóng menu quản trị' : 'Mở menu quản trị'" :aria-expanded="sidebarOpen" aria-controls="admin-sidebar" @click="emit('toggleMenu')"><i class="bi bi-list" aria-hidden="true"></i></button>
+    <button type="button" class="mobile-menu" :aria-label="sidebarOpen ? 'Đóng menu quản trị' : 'Mở menu quản trị'" :aria-expanded="sidebarOpen" aria-controls="admin-sidebar" @click="emit('toggleMenu')"><i class="bi" :class="sidebarOpen ? 'bi-chevron-double-left' : 'bi-list'" aria-hidden="true"></i></button>
     <div class="page-identity"><strong>Quản trị hệ thống</strong><span>Điều hành và theo dõi Nihongo</span></div>
     <div class="navbar-actions">
       <div class="workspace-switcher">

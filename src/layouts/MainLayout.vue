@@ -52,7 +52,7 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
 .layout.user-background::before {
   content: '';
   position: fixed;
-  inset: 64px 0 0 236px;
+  inset: 64px 0 0 var(--workspace-sidebar);
   z-index: -1;
   pointer-events: none;
   background:
@@ -62,7 +62,7 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
 .layout.user-background::after {
   content: '';
   position: fixed;
-  inset: 64px 0 0 236px;
+  inset: 64px 0 0 var(--workspace-sidebar);
   z-index: -1;
   pointer-events: none;
   background:
@@ -73,7 +73,7 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
 .user-background .main-content > :deep(.page) { background: transparent; }
 .main-content { flex: 1; min-width: 0; }
 .main-content.signed-in { margin-top: 64px; padding: 0 20px 20px; }
-.main-content.with-sidebar { margin-left: 236px; }
+.main-content.with-sidebar { margin-left: var(--workspace-sidebar); }
 .staff-workspace .main-content.with-sidebar { margin-left: var(--workspace-sidebar); padding-top: 20px; }
 .main-content.with-sidebar:not(.signed-in) { margin-top: 64px; background: #f4fafc; }
 @media(min-width:769px){.layout.user-background.sidebar-collapsed::before,.layout.user-background.sidebar-collapsed::after{left:0}}

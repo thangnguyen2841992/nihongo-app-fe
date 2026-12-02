@@ -197,7 +197,7 @@ const goToWallet = () => {
       aria-controls="user-sidebar"
       @click="emit('toggle')"
     >
-      <i class="bi bi-list" aria-hidden="true"></i>
+      <i class="bi" :class="sidebarOpen ? 'bi-chevron-double-left' : 'bi-list'" aria-hidden="true"></i>
     </button>
 
 
