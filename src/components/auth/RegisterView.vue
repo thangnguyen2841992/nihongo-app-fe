@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { gatewayUrl } from "@/api/authApi.ts"
 import { validPassword, passwordHint } from '@/services/passwordPolicy'
 import { apiErrorMessage } from '@/services/apiError'
+import { normalizeUsername, usernameFromEmail, usernameHint, validUsername } from '@/services/usernamePolicy'
 
 const router = useRouter()
 
@@ -11,6 +12,15 @@ const googleLoading = ref(false)
 const loading = ref(false)
 
 const email = ref('')
+const username = ref('')
+// Điền sẵn từ email cho đến khi người dùng tự sửa ô tên đăng nhập.
+const usernameEdited = ref(false)
+const onEmailInput = () => {
+  if (!usernameEdited.value) username.value = usernameFromEmail(email.value)
+}
+const onUsernameInput = () => {
+  usernameEdited.value = username.value !== ''
+}
 const password = ref('')
 const confirmPassword = ref('')
 
@@ -39,6 +49,8 @@ const register = async () => {
 
   error.value = ''
   message.value = ''
+  username.value = normalizeUsername(username.value)
+  if (!validUsername(username.value)) { error.value = usernameHint; return }
   if (!validPassword(password.value)) { error.value = passwordHint; return }
   if (password.value !== confirmPassword.value) { error.value = 'Mật khẩu không khớp'; return }
   loading.value = true
@@ -47,6 +59,7 @@ const register = async () => {
 
     const res = await gatewayUrl.post('/api/auth/register', {
       email: email.value,
+      username: username.value,
       password: password.value,
       confirmPassword: confirmPassword.value,
       firstName: firstName.value,
@@ -61,6 +74,7 @@ const register = async () => {
       res.data.email
     )
     sessionStorage.setItem( 'userId-register', res.data.userId )
+    sessionStorage.setItem('username-register', res.data.username ?? username.value)
     await router.push({
       path: '/check-email'
     })
@@ -98,7 +112,25 @@ onMounted(async () => {
         <!-- Email -->
         <div class="mb-3 input-group">
           <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-          <input v-model="email" type="email" class="form-control" placeholder="Email" required ref="emailRef">
+          <input v-model="email" type="email" class="form-control" placeholder="Email" required ref="emailRef" @input="onEmailInput">
+        </div>
+        <!-- Username -->
+        <div class="mb-3 input-group">
+          <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+          <input
+            v-model="username"
+            type="text"
+            class="form-control"
+            placeholder="Tên đăng nhập"
+            required
+            minlength="3"
+            maxlength="30"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            :title="usernameHint"
+            @input="onUsernameInput"
+          >
         </div>
         <!-- Password -->
         <div class="mb-3 input-group">

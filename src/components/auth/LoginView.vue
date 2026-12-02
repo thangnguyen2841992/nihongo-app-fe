@@ -4,6 +4,7 @@ import {useRoute,useRouter} from 'vue-router'
 import {gatewayUrl} from '@/api/authApi'
 import {beginLogin, initAuth, setAuth, useAuthState} from '@/services/authState.ts'
 import { apiErrorMessage, apiErrorResponse } from '@/services/apiError'
+import { normalizeUsername, validUsername } from '@/services/usernamePolicy'
 
 type LoginType = 'LOCAL' | 'GOOGLE' | null
 const router = useRouter()
@@ -67,15 +68,25 @@ const checkEmail = async () => {
   const emailValue = email.value.trim()
 
   if (!emailValue) {
-    error.value = 'Vui lòng nhập email'
+    error.value = 'Vui lòng nhập email hoặc tên đăng nhập'
     return
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
-    error.value = 'Email không hợp lệ'
-    return
+  // Có '@' là email, không có là tên đăng nhập (tên đăng nhập không bao giờ chứa '@').
+  if (emailValue.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      error.value = 'Email không hợp lệ'
+      return
+    }
+    email.value = emailValue
+  } else {
+    const username = normalizeUsername(emailValue)
+    if (!validUsername(username)) {
+      error.value = 'Tên đăng nhập không hợp lệ'
+      return
+    }
+    email.value = username
   }
-  email.value = emailValue
   loginType.value = 'LOCAL'
   await nextTick()
   passwordRef.value?.focus()
@@ -88,7 +99,7 @@ const login = async () => {
   resetError()
   const emailValue = email.value.trim()
   if (!emailValue) {
-    error.value = 'Vui lòng nhập email'
+    error.value = 'Vui lòng nhập email hoặc tên đăng nhập'
     return
   }
   if (!password.value) {
@@ -262,24 +273,26 @@ onMounted(async () => {
         autocomplete="off"
       >
 
-        <!-- EMAIL -->
+        <!-- EMAIL HOẶC TÊN ĐĂNG NHẬP -->
 
         <div class="input-group custom-input">
 
           <span class="input-group-text">
 
-            <i class="bi bi-envelope"></i>
+            <i class="bi bi-person"></i>
 
           </span>
 
           <input
             ref="emailRef"
             v-model="email"
-            type="email"
+            type="text"
             class="form-control"
-            placeholder="Email"
+            placeholder="Email hoặc tên đăng nhập"
             :disabled="!!loginType || loading"
-            autocomplete="email"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
             required
             @input="resetError"
           />
@@ -400,7 +413,7 @@ onMounted(async () => {
 
             <i class="bi bi-arrow-left"></i>
 
-            Đổi email
+            Đổi tài khoản
 
           </button>
 
@@ -482,7 +495,7 @@ onMounted(async () => {
 
             <i class="bi bi-arrow-left"></i>
 
-            Đổi email
+            Đổi tài khoản
 
           </button>
 

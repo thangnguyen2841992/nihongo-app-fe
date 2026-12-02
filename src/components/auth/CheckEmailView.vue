@@ -5,6 +5,7 @@ import {gatewayUrl} from '@/api/authApi'
 
 const email = ref(sessionStorage.getItem('email-register') || '')
 const userId = ref(sessionStorage.getItem('userId-register') || '')
+const username = ref(sessionStorage.getItem('username-register') || '')
 
 const timeLeft = ref(60)
 const showButton = ref(false)
@@ -72,6 +73,7 @@ onMounted(() => {
       </p>
 
       <p>Vui lòng kiểm tra email để kích hoạt tài khoản.</p>
+      <p v-if="username">Tên đăng nhập của bạn: <strong>{{ username }}</strong></p>
 
       <div class="btn-group">
         <a href="https://mail.google.com" target="_blank" class="btn btn-primary">
