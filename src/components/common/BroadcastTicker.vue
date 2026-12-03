@@ -2,7 +2,7 @@
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useAuthState } from '@/services/authState'
 import type { BroadcastNotice } from '@/services/broadcastApi'
-import { broadcastFeed, broadcastOwner } from '@/services/notificationState'
+import { broadcastFeed, broadcastOwner, broadcastVisible } from '@/services/notificationState'
 
 const { isAuthenticated, userEmail, userRole } = useAuthState()
 const activeNotice = ref<BroadcastNotice | null>(null)
@@ -40,7 +40,8 @@ watch(
   { immediate: true },
 )
 
-onUnmounted(() => clearTimeout(hideTimer))
+watch(activeNotice, (notice) => { broadcastVisible.value = !!notice }, { immediate: true })
+onUnmounted(() => { clearTimeout(hideTimer); broadcastVisible.value = false })
 
 watch(() => activeNotice.value?.id, async (_, __, cleanup) => {
   let disposed = false

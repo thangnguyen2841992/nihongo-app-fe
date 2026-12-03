@@ -111,7 +111,8 @@ async function load() {
   try {
     const response = await gatewayUrl.get<Bank>(base.value)
     bank.value = response.data
-    unit.value ??= response.data.questions[0]?.unit ?? null
+    const asked = Number(route.query.unit)
+    unit.value ??= response.data.questions.some((question) => question.unit === asked) ? asked : response.data.questions[0]?.unit ?? null
   } catch (e) {
     const status = (e as { response?: { status?: number } }).response?.status
     loadError.value =

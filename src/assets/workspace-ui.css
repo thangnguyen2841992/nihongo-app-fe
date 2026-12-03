@@ -25,6 +25,7 @@ button, input, select, textarea { font: inherit; }
   .workspace-shell.staff-workspace.sidebar-collapsed .main-content.with-sidebar { margin-left:0; }
   .workspace-shell.learner-workspace.sidebar-collapsed .main-content.with-sidebar { margin-left:0; }
   body:has(.learner-workspace.sidebar-collapsed) .broadcast-ticker { left:0; }
+  body:has(.learner-workspace.sidebar-collapsed) .study-plan-ticker { left:0; }
   body:has(.workspace-shell.sidebar-collapsed) .broadcast-ticker.staff-ticker { left:0; }
 }
 @media (min-width:769px) and (max-width:1200px) {

@@ -76,3 +76,35 @@ export function latestResults(results: LessonResult[]) {
   }
   return [...latest.values()]
 }
+
+/** "Mục tiêu hôm nay": lessons to finish today and the finish-by time (Vietnam time). */
+export interface PlanLesson {
+  lessonId: number
+  courseId: number
+  bookId: number | null
+  name: string
+  marked: boolean
+  exercises: number | null
+  exercisesDone: boolean
+  finished: boolean
+}
+export interface StudyPlan {
+  date: string
+  deadline: string
+  deadlineAt: number
+  remindAt: number
+  remindMinutes: number
+  status: 'ACTIVE' | 'DONE' | 'MISSED'
+  finished: number
+  total: number
+  lessons: PlanLesson[]
+}
+export interface StudyPlanInput { lessons: { courseId: number; lessonId: number }[]; deadline: string; remindMinutes: number }
+const planUrl = '/api/nihongo-user/study/plan/today'
+/** null when no plan was set today. */
+export const getTodayPlan = async () => {
+  const response = await gatewayUrl.get<StudyPlan | ''>(planUrl)
+  return response.status === 204 || !response.data ? null : response.data
+}
+export const saveTodayPlan = async (input: StudyPlanInput) => (await gatewayUrl.put<StudyPlan>(planUrl, input)).data
+export const deleteTodayPlan = async () => { await gatewayUrl.delete(planUrl) }

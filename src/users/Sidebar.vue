@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import AccountMenu from '@/components/common/AccountMenu.vue'
 import SidebarResizer from '@/components/common/SidebarResizer.vue'
 import SidebarMyCourses from './SidebarMyCourses.vue'
+import StudyPlanPanel from './StudyPlanPanel.vue'
 import { navigationItemActive, userNavigationGroups } from '@/services/userNavigation'
 defineProps<{ isOpen: boolean }>()
 const emit = defineEmits<{ close: []; navigate: [] }>()
@@ -20,6 +21,7 @@ watch(() => route.path, () => {
     <div class="sidebar-heading"><span>Không gian học tập</span><button type="button" class="close-menu" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button></div>
     <nav aria-label="Điều hướng học tập">
       <RouterLink to="/" class="learning-link home-link" active-class="" exact-active-class="selected" @click="emit('navigate')"><i class="bi bi-house-heart" aria-hidden="true"></i><span>Học hôm nay</span></RouterLink>
+      <StudyPlanPanel @navigate="emit('navigate')" />
       <div class="sidebar-groups">
         <section v-for="group in userNavigationGroups" :key="group.id" class="menu-group">
           <button type="button" class="menu-parent" :class="{ selected: groupActive(group.id) }" :aria-expanded="Boolean(expanded[group.id])" :aria-controls="`${menuId}-${group.id}`" @click="expanded[group.id] = !expanded[group.id]">

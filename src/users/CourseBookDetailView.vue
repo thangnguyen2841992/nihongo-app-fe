@@ -762,7 +762,7 @@ const goToExercisePage =
             <div class="selected-lesson">
               {{ selectedLesson.name }}
             </div>
-            <LessonCompletionButton :key="selectedLesson.lessonId" :lesson-id="selectedLesson.lessonId" @changed="lessonCompletionChanged" />
+            <LessonCompletionButton :key="selectedLesson.lessonId" :lesson-id="selectedLesson.lessonId" :course-id="Number.isInteger(courseId) && courseId > 0 ? courseId : undefined" @changed="lessonCompletionChanged" />
 
           </div>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { saveStudyGoal, type StudyDashboard, type MyCourse } from '@/api/study'
+import StudyPlanPanel from './StudyPlanPanel.vue'
 
 const props = defineProps<{ dashboard: StudyDashboard; courses: MyCourse[] }>()
 const emit = defineEmits<{ saved: [] }>()
@@ -45,6 +46,7 @@ function courseName(id: number) { return props.courses.find(c => c.courseId === 
     <article class="study-panel">
       <h2>Mục tiêu hôm nay</h2>
       <p class="study-meta">{{ dashboard.today }} · múi giờ {{ dashboard.timeZone }}</p>
+      <StudyPlanPanel wide />
       <p v-if="dashboard.goal.dailyCards">{{ dashboard.cardsToday }} / {{ dashboard.goal.dailyCards }} thẻ đã ôn</p>
       <p v-if="dashboard.goal.dailyAttempts">{{ dashboard.attemptsToday }} / {{ dashboard.goal.dailyAttempts }} lượt làm bài</p>
       <div class="study-progress" role="progressbar" aria-label="Tiến độ mục tiêu hôm nay" :aria-valuenow="completion" aria-valuemin="0" aria-valuemax="100"><span :style="{ width: `${completion}%` }"></span></div>

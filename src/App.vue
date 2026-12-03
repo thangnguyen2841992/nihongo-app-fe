@@ -6,6 +6,7 @@ import { gatewayUrl } from '@/api/authApi'
 import { trackAdminActivity } from '@/services/adminActivity'
 import FloatingScrollButtons from "@/components/common/FloatingScrollButtons.vue";
 import BroadcastTicker from '@/components/common/BroadcastTicker.vue'
+import StudyPlanTicker from '@/components/common/StudyPlanTicker.vue'
 
 const WalletNotifications = defineAsyncComponent(() => import('@/components/common/WalletNotifications.vue').then(module => module.default))
 const ExpenseAlerts = defineAsyncComponent(() => import('@/components/common/ExpenseAlerts.vue').then(module => module.default))
@@ -31,6 +32,7 @@ onUnmounted(() => stopActivity?.())
   <WalletNotifications v-if="signedIn" />
   <ExpenseAlerts v-if="signedIn" />
   <BroadcastTicker />
+  <StudyPlanTicker v-if="isLearner" />
   <FloatingScrollButtons />
   <SupportChatWidget v-if="isLearner" />
   <JapaneseAiPopup v-if="signedIn" />

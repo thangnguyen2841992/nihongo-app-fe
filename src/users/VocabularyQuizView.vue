@@ -70,7 +70,8 @@ async function load() {
   try {
     const response = await gatewayUrl.get<Deck>(`${base.value}/vocabulary-deck`)
     deck.value = response.data
-    unit.value ??= response.data.cards[0]?.unit ?? null
+    const asked = Number(route.query.unit)
+    unit.value ??= response.data.cards.some((card) => card.unit === asked) ? asked : response.data.cards[0]?.unit ?? null
   } catch (e) {
     const status = (e as { response?: { status?: number } }).response?.status
     loadError.value =

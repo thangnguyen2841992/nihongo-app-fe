@@ -51,6 +51,7 @@ async function open() {
       { path: '/course/:courseId/vocabulary-quiz', name: 'course-vocabulary-quiz', component: { template: '<div />' } },
       { path: '/course/:courseId/grammar-quiz', name: 'course-grammar-quiz', component: { template: '<div />' } },
       { path: '/course/:courseId/conversation-listening', name: 'course-conversation-listening', component: { template: '<div />' } },
+      { path: '/course/:courseId/word-game', name: 'course-word-game', component: { template: '<div />' } },
       {
         path: '/course/book/:bookId',
         name: 'CourseBookDetail',
@@ -221,15 +222,15 @@ it('shows the sections of N3 and N4 courses and switches from a saved book to fl
   const lists = wrapper!.findAll('.course-sections')
   expect(lists.map(list => list.attributes('aria-label'))).toEqual(['Nội dung Tiếng Nhật N3', 'Nội dung Tiếng Nhật N4'])
   expect(lists[0]!.findAll('.course-section').map(link => link.text())).toEqual([
-    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại',
+    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ',
   ])
   expect(lists[1]!.findAll('.course-section').map(link => link.text())).toEqual([
-    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại',
+    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ',
   ])
   await router.push('/course/book/12?courseId=42&lessonId=24')
   expect(wrapper!.get('[aria-current="page"]').text()).toBe('Giáo trình sách')
   const links = wrapper!.findAll('.course-sections')[0]!.findAll('.course-section')
-  for (const [index, path] of [[1, 'vocabulary-flashcards'], [2, 'vocabulary-quiz'], [3, 'grammar-quiz'], [4, 'conversation-listening'], [0, 'books']] as const) {
+  for (const [index, path] of [[1, 'vocabulary-flashcards'], [2, 'vocabulary-quiz'], [3, 'grammar-quiz'], [4, 'conversation-listening'], [5, 'word-game'], [0, 'books']] as const) {
     await links[index]!.trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe(`/course/42/${path}`)
