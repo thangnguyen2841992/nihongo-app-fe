@@ -5,6 +5,7 @@ import { getWallet, formatMoney } from '@/services/walletApi'
 import { getUserProfile, type UserProfile } from '@/services/userProfile'
 import NotificationBell from '@/components/common/NotificationBell.vue'
 import BrandLogo from '@/components/common/BrandLogo.vue'
+import NavbarPlanTicker from '@/components/common/NavbarPlanTicker.vue'
 import {useRouter} from "vue-router"
 import {logout} from "@/services/authState.ts"
 import { openJapaneseAiPopup } from '@/services/japaneseAiPopup'
@@ -264,6 +265,8 @@ const goToWallet = () => {
 
     </form>
 
+    <!-- Nhắc mục tiêu hôm nay: chữ đỏ chạy, bấm vào để học bài còn thiếu -->
+    <NavbarPlanTicker v-if="(role || '').replace(/^ROLE_/, '') === 'USER'" />
 
     <!-- RIGHT -->
 
