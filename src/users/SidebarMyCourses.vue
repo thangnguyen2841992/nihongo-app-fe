@@ -184,8 +184,8 @@ onBeforeUnmount(() => {
             ><span class="course-title"
               ><strong>{{ course.courseName }}</strong>
               <span class="course-progress">({{ progress(course) }}%)</span></span
-            ><small>{{
-              opening === course.courseId ? 'Đang mở…' : course.startedAt ? 'Học tiếp' : 'Bắt đầu học'
+            ><small v-if="opening === course.courseId || !course.startedAt">{{
+              opening === course.courseId ? 'Đang mở…' : 'Bắt đầu học'
             }}</small></span
           ></a
         >

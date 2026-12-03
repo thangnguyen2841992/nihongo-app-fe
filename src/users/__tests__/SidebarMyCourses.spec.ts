@@ -81,7 +81,7 @@ it('shows active memberships in recent order and hides expired or invalid dates'
     'Course 2 (25%)',
     'Course 1 (25%)',
   ])
-  expect(wrapper!.text()).toContain('Học tiếp')
+  expect(wrapper!.text()).not.toContain('Học tiếp')
 })
 it('resumes the saved book and lesson and marks the current course', async () => {
   vi.mocked(getMyCourses).mockResolvedValue([course(1, { lastBookId: 12, lastLessonId: 24 })])
