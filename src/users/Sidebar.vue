@@ -18,9 +18,12 @@ watch(() => route.path, () => {
 
 <template>
   <aside id="user-sidebar" class="learning-sidebar user-sidebar" :class="{ open: isOpen }" aria-label="Menu học tập" @keydown.esc="emit('close')">
-    <div class="sidebar-heading"><span>Không gian học tập</span><button type="button" class="close-menu" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button></div>
     <nav aria-label="Điều hướng học tập">
-      <RouterLink to="/" class="learning-link home-link" active-class="" exact-active-class="selected" @click="emit('navigate')"><i class="bi bi-house-heart" aria-hidden="true"></i><span>Học hôm nay</span></RouterLink>
+      <!-- "Học hôm nay" and the collapse button share the first row. -->
+      <div class="home-row">
+        <RouterLink to="/" class="learning-link home-link" active-class="" exact-active-class="selected" @click="emit('navigate')"><i class="bi bi-house-heart" aria-hidden="true"></i><span>Học hôm nay</span></RouterLink>
+        <button type="button" class="close-menu" aria-label="Đóng menu" @click="emit('close')"><i class="bi bi-chevron-double-left" aria-hidden="true"></i></button>
+      </div>
       <StudyPlanPanel @navigate="emit('navigate')" />
       <div class="sidebar-groups">
         <section v-for="group in userNavigationGroups" :key="group.id" class="menu-group">
@@ -55,4 +58,9 @@ watch(() => route.path, () => {
 .sidebar-groups :deep(.account-parent) { gap: 9px; min-height: 48px; padding: 10px; font-weight: 600; line-height: 1.5; }.sidebar-groups :deep(.account-parent > i:first-child) { display: grid; place-items: center; width: 25px; height: 25px; flex-shrink: 0; font-size: 17px; color: #57899f; }.sidebar-groups :deep(.account-children) { margin-left: 22px; padding-left: 10px; }.sidebar-groups :deep(.account-children a) { padding: 9px 8px; }
 .sidebar-support { margin-top: 16px; padding-top: 12px; border-top: 1px solid #d0dde4; }.support-link { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 10px; border-radius: 9px; color: #557380; text-decoration: none; font-size: 14px; }.support-link:hover,.support-link.router-link-exact-active { background: #dcebf3; color: #006c8d; }.sidebar-support p { margin: 12px 10px 0; color: #698c9c; font-size: var(--learn-text-sm); line-height: 1.7; }
 @media(max-width:768px) { .user-sidebar { padding-top: 18px; padding-bottom: max(20px,env(safe-area-inset-bottom)); }.sidebar-heading { font-size: var(--learn-text-xs); }.menu-parent,.home-link { font-size: 15px; }.menu-child,.support-link { font-size: 14px; }.close-menu { width: 36px; height: 36px; } }
+/* Every top-level entry of the sidebar has the same size and weight (also on phones). */
+.home-link, .home-link.selected, .menu-parent, .sidebar-groups :deep(.account-parent), .support-link { font-size: 15px; font-weight: 650; }
+.home-row { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+.home-row .home-link { flex: 1; min-width: 0; margin: 0; }
+.home-row .close-menu { margin-left: 0; }
 </style>

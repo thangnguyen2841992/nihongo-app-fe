@@ -2,8 +2,8 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import VocabularyFlashcards from '../VocabularyFlashcardsView.vue'
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), route: { params: { courseId: '42' } } }))
-vi.mock('@/api/authApi', () => ({ gatewayUrl: { get: mocks.get } }))
+const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), route: { params: { courseId: '42' } } }))
+vi.mock('@/api/authApi', () => ({ gatewayUrl: { get: mocks.get, post: mocks.post } }))
 vi.mock('vue-router', () => ({ useRoute: () => mocks.route }))
 
 const response = { data: { id: 'mimi', title: 'Mimi Kara N3', level: 'N3', totalCards: 3, cards: [
@@ -13,10 +13,17 @@ const response = { data: { id: 'mimi', title: 'Mimi Kara N3', level: 'N3', total
 ] } }
 const open = () => mount(VocabularyFlashcards, { global: { stubs: { RouterLink: true } } })
 
-beforeEach(() => mocks.get.mockReset())
+beforeEach(() => {
+  mocks.get.mockReset()
+  mocks.post.mockReset()
+})
+/** The deck for the deck URL; no saved scores yet. */
+const serve = (deck: unknown) => mocks.get.mockImplementation((url: string) =>
+  Promise.resolve(url.endsWith('/summary') ? { data: { units: [] } } : deck))
+const button = (wrapper: ReturnType<typeof open>, label: string) => wrapper.findAll('button').find(b => b.text().includes(label))!
 
 it('loads the N3 deck and reveals the answer by flipping the card', async () => {
-  mocks.get.mockResolvedValue(response)
+  serve(response)
   const wrapper = open(); await flushPromises()
   expect(mocks.get).toHaveBeenCalledWith('/api/nihongo-user/courses/42/vocabulary-deck')
   expect(wrapper.get('.card-front strong').text()).toBe('男性')
@@ -29,26 +36,46 @@ it('loads the N3 deck and reveals the answer by flipping the card', async () => 
   expect(wrapper.get('.example-vietnamese').text()).toBe('Người đàn ông đó rất tử tế.')
 })
 
-it('moves through cards and resets the answer side', async () => {
-  mocks.get.mockResolvedValue(response)
+it('rates a card only after flipping it, and moves to the next card unflipped', async () => {
+  serve(response)
   const wrapper = open(); await flushPromises()
+  expect(button(wrapper, 'Đã nhớ').attributes('disabled')).toBeDefined()
   await wrapper.get('.flip-card').trigger('click')
-  await wrapper.findAll('button').find(button => button.text().includes('Thẻ tiếp'))!.trigger('click')
+  await button(wrapper, 'Đã nhớ').trigger('click')
   expect(wrapper.get('.card-front strong').text()).toBe('女性')
   expect(wrapper.get('.flip-card').classes()).not.toContain('flipped')
 })
 
+it('brings a forgotten card back at the end and saves the first-time score', async () => {
+  serve(response)
+  mocks.post.mockResolvedValue({ data: { attemptId: 1, unit: 1, total: 2, remembered: 1, percent: 50, bestPercent: 50, newBest: false } })
+  const wrapper = open(); await flushPromises()
+  await wrapper.get('.flip-card').trigger('click')
+  await button(wrapper, 'Chưa nhớ').trigger('click')          // 男性: not remembered
+  await wrapper.get('.flip-card').trigger('click')
+  await button(wrapper, 'Đã nhớ').trigger('click')            // 女性
+  expect(wrapper.get('.card-front strong').text()).toBe('男性') // back at the end
+  await wrapper.get('.flip-card').trigger('click')
+  await button(wrapper, 'Đã nhớ').trigger('click')
+  await flushPromises()
+  expect(mocks.post).toHaveBeenCalledWith('/api/nihongo-user/courses/42/vocabulary-flashcards/attempts', { unit: 1, remembered: [2], forgotten: [1] })
+  expect(wrapper.get('.round-score').text()).toContain('50%')
+  expect(wrapper.get('.forgotten-list').text()).toContain('男性')
+  await button(wrapper, 'Ôn lại 1 từ chưa nhớ').trigger('click')
+  expect(wrapper.get('.card-front strong').text()).toBe('男性')
+})
+
 it('switches unit and starts at its first card', async () => {
-  mocks.get.mockResolvedValue(response)
+  serve(response)
   const wrapper = open(); await flushPromises()
   await wrapper.get('select').setValue('2')
   expect(wrapper.get('.card-front strong').text()).toBe('渇く')
-  expect(wrapper.text()).toContain('1 / 1')
+  expect(wrapper.text()).toContain('Thẻ 1 / 1')
 })
 
 
 it('shows Minna no Nihongo cards by lesson, with the word itself when it has no kanji', async () => {
-  mocks.get.mockResolvedValue({ data: { id: 'minna', title: 'Minna no Nihongo II', level: 'N4', totalCards: 2, cards: [
+  serve({ data: { id: 'minna', title: 'Minna no Nihongo II', level: 'N4', totalCards: 2, cards: [
     { number: 1, unit: 26, word: '運動会', reading: 'うんどうかい', meaning: 'hội thao', sinoVietnamese: 'VẬN ĐỘNG HỘI', exampleJapanese: '', exampleVietnamese: '' },
     { number: 2, unit: 26, word: 'ごみ', reading: '', meaning: 'rác', sinoVietnamese: '', exampleJapanese: '', exampleVietnamese: '' },
   ] } })
@@ -57,6 +84,7 @@ it('shows Minna no Nihongo cards by lesson, with the word itself when it has no 
   expect(wrapper.get('select').text()).toBe('Bài 26')
   expect(wrapper.get('.card-number').text()).toBe('1 · Bài 26')
   expect(wrapper.find('.example-block').exists()).toBe(false)
-  await wrapper.findAll('button').find(button => button.text().includes('Thẻ tiếp'))!.trigger('click')
+  await wrapper.get('.flip-card').trigger('click')
+  await button(wrapper, 'Đã nhớ').trigger('click')
   expect(wrapper.get('.answer-reading').text()).toBe('ごみ')
 })

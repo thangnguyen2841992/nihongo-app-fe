@@ -6,7 +6,9 @@ import { useLatestRequest } from '@/services/latestRequest'
 /**
  * "Học xong" of a lesson, ticked only by the app: textbook lessons with lesson quizzes are done once the quizzes are
  * taken in full with at least 50% (N4: vocabulary + grammar, N3: grammar). The learner cannot tick or untick a lesson.
+ * The lesson counts in the course progress only when its exercises are also done, so "Đã hoàn thành" waits for them too.
  */
+interface ExerciseProgress { exercises: number | null; answered: number; done: boolean }
 interface State {
   completed: boolean
   automatic?: boolean
@@ -16,20 +18,36 @@ interface State {
   grammarRequired?: boolean
   grammarDone?: boolean
 }
-const props = defineProps<{ lessonId: number; courseId?: number }>()
+const props = defineProps<{ lessonId: number; courseId?: number; bookId?: number }>()
 const emit = defineEmits<{ changed: [lessonId: number, completed: boolean] }>()
 const state = ref<State>({ completed: false })
 const error = ref('')
 const request = useLatestRequest()
+const exercises = ref<ExerciseProgress | null>(null)
 const automatic = computed(() => !!state.value.automatic)
+/** Exercises still to do (unknown progress does not block the label). */
+const exercisesLeft = computed(() => !!exercises.value && !exercises.value.done && (exercises.value.exercises ?? 1) > 0)
+/** "Đã hoàn thành": ticked by the quizzes AND exercises done, the same rule as the course progress. */
+const finished = computed(() => state.value.completed && !exercisesLeft.value)
+const exercisesLink = computed(() => ({
+  name: 'course-lesson-exercises',
+  params: { lessonId: props.lessonId },
+  query: props.courseId ? { courseId: String(props.courseId), ...(props.bookId ? { bookId: String(props.bookId) } : {}) } : {},
+}))
 const quizLink = (kind: 'vocabulary-quiz' | 'grammar-quiz') => ({ path: `/course/${props.courseId}/${kind}`, query: { unit: String(state.value.unit ?? '') } })
 
 watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) => {
   const pending = request.begin()
   error.value = ''
   try {
-    const next = await readFeature<State>(`/api/nihongo-user/study/lessons/${id}/completion`, courseId ? { courseId } : {}, pending.signal)
+    const [next, exerciseState] = await Promise.all([
+      readFeature<State>(`/api/nihongo-user/study/lessons/${id}/completion`, courseId ? { courseId } : {}, pending.signal),
+      courseId
+        ? readFeature<ExerciseProgress>(`/api/nihongo-user/study/lessons/${id}/exercise-progress`, { courseId }, pending.signal).catch(() => null)
+        : Promise.resolve(null),
+    ])
     if (!pending.isCurrent()) return
+    exercises.value = exerciseState
     const was = state.value.completed
     state.value = next
     // Opening the lesson ticks it when its quizzes were already done: tell the lesson list.
@@ -43,12 +61,12 @@ watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) =>
 <template>
   <div class="my-3">
     <!-- Ticked by the lesson quizzes -->
-    <div v-if="automatic" class="lesson-auto" :class="{ done: state.completed }" role="status">
+    <div v-if="automatic" class="lesson-auto" :class="{ done: finished }" role="status">
       <p class="lesson-auto-title">
-        <i class="bi" :class="state.completed ? 'bi-check-circle-fill' : 'bi-hourglass-split'" aria-hidden="true"></i>
-        {{ state.completed ? 'Đã hoàn thành bài học' : 'Bài học tự hoàn thành khi bạn làm đủ:' }}
+        <i class="bi" :class="finished ? 'bi-check-circle-fill' : 'bi-hourglass-split'" aria-hidden="true"></i>
+        {{ finished ? 'Đã hoàn thành bài học' : 'Bài học hoàn thành khi bạn làm đủ:' }}
       </p>
-      <ul v-if="!state.completed" class="lesson-auto-steps">
+      <ul v-if="!finished" class="lesson-auto-steps">
         <li v-if="state.vocabularyRequired" :class="{ ok: state.vocabularyDone }">
           <i class="bi" :class="state.vocabularyDone ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
           Kiểm tra từ vựng bài {{ state.unit }}
@@ -59,11 +77,16 @@ watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) =>
           Kiểm tra ngữ pháp bài {{ state.unit }}
           <RouterLink v-if="!state.grammarDone && courseId" :to="quizLink('grammar-quiz')">Làm ngay</RouterLink>
         </li>
+        <li v-if="exercises && (exercises.exercises ?? 1) > 0" :class="{ ok: exercises.done }">
+          <i class="bi" :class="exercises.done ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
+          Bài tập của bài<template v-if="exercises.exercises !== null">: đã làm {{ Math.min(exercises.answered, exercises.exercises) }} / {{ exercises.exercises }} câu</template>
+          <RouterLink v-if="!exercises.done" :to="exercisesLink">Làm ngay</RouterLink>
+        </li>
       </ul>
-      <small v-if="!state.completed" class="lesson-auto-note">Trả lời hết các câu trong một lần làm và đạt từ 50% trở lên.</small>
+      <small v-if="!finished" class="lesson-auto-note">Kiểm tra: trả lời hết các câu trong một lần làm và đạt từ 50% trở lên. Bài tập: trả lời hết các câu trong một lần nộp.</small>
     </div>
     <!-- Lessons without a quiz: no button, the learner cannot tick them -->
-    <p v-else-if="state.completed" class="lesson-complete done" role="status">
+    <p v-else-if="finished" class="lesson-complete done" role="status">
       <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
       Đã hoàn thành bài học
     </p>

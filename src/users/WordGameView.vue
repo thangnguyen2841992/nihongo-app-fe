@@ -4,6 +4,8 @@ import { useRoute } from 'vue-router'
 import { gatewayUrl } from '@/api/authApi'
 import { apiErrorMessage } from '@/services/apiError'
 import './studyPages.css'
+import JapaneseText from '@/components/common/JapaneseText.vue'
+import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
 import {
   COMBO_START, kindLabel, MODES, QUESTIONS_PER_GAME, rankBadge, seconds, weekLabel,
   type AnswerResult, type GameMode, type GameResult, type Leaderboard, type QuestionView, type Round,
@@ -66,6 +68,11 @@ const units = computed(() => {
 const modeAvailable = (value: GameMode) => (value === 'GRAMMAR' ? !!bank.value : !!deck.value)
 const modeLabel = computed(() => MODES.find((m) => m.value === mode.value)?.label ?? '')
 const wrongAnswers = computed(() => (result.value?.answers ?? []).filter((answer) => !answer.correct))
+/**
+ * Kanji readings on hover, as in the lessons. Vocabulary and kanji questions ask exactly the reading / Hán Việt (or the
+ * meaning, which Hán Việt gives away), so there they appear only once the question is answered; grammar always.
+ */
+const readingsShown = computed(() => mode.value === 'GRAMMAR' || answered.value)
 const meOutsideTop = computed(() => board.value?.me && !board.value.entries.some((entry) => entry.me))
 
 async function load() {
@@ -277,6 +284,7 @@ onBeforeUnmount(() => {
     <header class="study-hero">
       <p class="study-eyebrow">{{ deck ? `Khóa học ${deck.level} · Game ôn tập` : 'Game ôn tập' }}</p>
       <h1>Phản xạ nhanh</h1>
+      <JapaneseReadingToggle class="game-reading-toggle" :meaning="false" />
       <p>{{ QUESTIONS_PER_GAME }} câu, mỗi câu chỉ có vài giây. Trả lời đúng càng nhanh càng nhiều điểm, đúng liên tiếp từ {{ COMBO_START }} câu được thưởng thêm 20%. Điểm cao nhất tuần được vinh danh trên bảng xếp hạng.</p>
     </header>
 
@@ -354,7 +362,10 @@ onBeforeUnmount(() => {
 
               <div class="prompt">
                 <p id="question-title" ref="questionHeading" class="prompt-question" tabindex="-1">{{ current.question }}</p>
-                <p class="prompt-text" :class="[current.promptLang === 'vi' ? 'is-vi' : '', current.prompt.length > 12 ? 'is-sentence' : '']" :lang="current.promptLang">{{ current.prompt }}</p>
+                <p class="prompt-text" :class="[current.promptLang === 'vi' ? 'is-vi' : '', current.prompt.length > 12 ? 'is-sentence' : '']" :lang="current.promptLang">
+                  <JapaneseText v-if="current.promptLang === 'ja'" :key="`${current.index}:${readingsShown}`" :text="current.prompt" :readings="readingsShown" />
+                  <template v-else>{{ current.prompt }}</template>
+                </p>
               </div>
 
               <ol class="options">
@@ -371,7 +382,7 @@ onBeforeUnmount(() => {
                     :lang="current.optionLang"
                     @click="answer(option)"
                   >
-                    <kbd aria-hidden="true">{{ i + 1 }}</kbd><span>{{ option }}</span>
+                    <kbd aria-hidden="true">{{ i + 1 }}</kbd><span><JapaneseText v-if="current.optionLang === 'ja'" :key="`${current.index}:${option}:${readingsShown}`" :text="option" :readings="readingsShown" /><template v-else>{{ option }}</template></span>
                   </button>
                 </li>
               </ol>
@@ -418,11 +429,11 @@ onBeforeUnmount(() => {
                   <tbody>
                     <tr v-for="(item, i) in wrongAnswers" :key="`${item.ref}:${item.kind}:${i}`">
                       <td>
-                        <span class="wrong-prompt" :lang="item.kind === 'WORD' ? 'vi' : 'ja'">{{ item.prompt }}</span>
+                        <span class="wrong-prompt" :lang="item.kind === 'WORD' ? 'vi' : 'ja'"><JapaneseText v-if="item.kind !== 'WORD'" :text="item.prompt" /><template v-else>{{ item.prompt }}</template></span>
                         <small>{{ kindLabel(item.kind) }}<template v-if="item.note"> · {{ item.note }}</template></small>
                       </td>
-                      <td class="chosen">{{ item.timedOut ? 'Hết giờ' : item.choice || '—' }}</td>
-                      <td class="expected">{{ item.expected }}</td>
+                      <td class="chosen"><template v-if="item.timedOut || !item.choice">{{ item.timedOut ? 'Hết giờ' : '—' }}</template><JapaneseText v-else-if="item.kind === 'WORD' || item.kind === 'READING'" :text="item.choice" /><template v-else>{{ item.choice }}</template></td>
+                      <td class="expected"><JapaneseText v-if="item.kind === 'WORD' || item.kind === 'READING'" :text="item.expected" /><template v-else>{{ item.expected }}</template></td>
                     </tr>
                   </tbody>
                 </table>
@@ -568,4 +579,5 @@ onBeforeUnmount(() => {
   .stats strong { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .countdown strong { animation: none; } .option, .mode-tile { transition: none; } }
+.game-reading-toggle { margin: 10px 0 4px; }
 </style>

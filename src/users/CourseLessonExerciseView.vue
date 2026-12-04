@@ -10,6 +10,10 @@ import type { AiAnswer } from '@/services/bookAiAnswers'
 import BookListeningPreview from '@/components/BookListeningPreview.vue'
 import { importedAudioUrl } from '@/services/bookImport'
 import BookAudioPlayer from '@/components/BookAudioPlayer.vue'
+import { vFitChoiceColumns } from '@/directives/fitChoiceColumns'
+import { vJapaneseReadings } from '@/services/japaneseReadings'
+import JapaneseText from '@/components/common/JapaneseText.vue'
+import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
 import { exerciseBookLayout, exerciseGroups, bookChoiceColumns, bookAudioTrack, bookListeningItem, bookAnswersPending, tryN3Listening, audioBlocks } from '@/services/exerciseBookLayout'
 
 const route = useRoute()
@@ -291,6 +295,9 @@ const exerciseTypes =
   ref<ExerciseType[]>([])
 
 const selectedAnswers = ref<Record<number, string>>({})
+/** Kanji readings on hover, as in the lesson; hidden until submitted when the question asks how a word is read. */
+const READING_QUESTION = /cách đọc|読み方|よみかた|の読み|ふりがな/i
+const readingsShown = (content: string | null | undefined) => submitted.value || !READING_QUESTION.test(content ?? '')
 
 const selectAnswer = (
   exerciseId: number,
@@ -665,6 +672,7 @@ const scrollToGroup =
         <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Làm lại
 
       </button>
+      <JapaneseReadingToggle class="exercise-reading-toggle" :meaning="false" />
       <div class="submit-wrap">
 
         <button
@@ -792,7 +800,15 @@ const scrollToGroup =
                 </div>
 
                 <div
-                  v-if="content && !bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo)" class="exercise-title"
+                  v-if="content && !bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && readingsShown(content)"
+                  :key="`read-${exercise.exerciseKeywordId}`"
+                  v-japanese-readings
+                  class="exercise-title"
+                  v-html="content"/>
+                <div
+                  v-else-if="content && !bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo)"
+                  :key="`plain-${exercise.exerciseKeywordId}`"
+                  class="exercise-title"
                   v-html="content"/>
 
               </div>
@@ -801,7 +817,10 @@ const scrollToGroup =
             </div>
 
             <BookAudioPlayer v-if="!importedAudioUrl(exercise.audioUrl) && bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo)" :track="bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo)!" />
-            <div class="answer-grid" :style="{ '--choice-columns': bookChoiceColumns(group.exerciseTypeName, index, exercise.answerD ? 4 : 3) }">
+            <div
+              v-fit-choice-columns="exerciseBookLayout(group.exerciseTypeName) ? bookChoiceColumns(group.exerciseTypeName, index, exercise.answerD ? 4 : 3) : (exercise.answerD ? 4 : 3)"
+              class="answer-grid fit-choices"
+              :style="{ '--choice-columns': bookChoiceColumns(group.exerciseTypeName, index, exercise.answerD ? 4 : 3) }">
 
               <div
                 class="answer-item"
@@ -818,7 +837,7 @@ const scrollToGroup =
     }"
                 @click="selectAnswer(exercise.exerciseKeywordId, 'A')"
               >
-                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerA === '1')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '1' : 'A.') }} {{ exercise.answerA }}
+                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerA === '1')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '1' : 'A.') }} <JapaneseText :text="exercise.answerA || ''" :readings="readingsShown(content)" />
               </div>
 
               <div
@@ -836,7 +855,7 @@ const scrollToGroup =
     }"
                 @click="selectAnswer(exercise.exerciseKeywordId, 'B')"
               >
-                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerB === '2')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '2' : 'B.') }} {{ exercise.answerB }}
+                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerB === '2')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '2' : 'B.') }} <JapaneseText :text="exercise.answerB || ''" :readings="readingsShown(content)" />
               </div>
 
               <!-- ○/× questions have only A and B. -->
@@ -855,7 +874,7 @@ const scrollToGroup =
     }"
                 @click="selectAnswer(exercise.exerciseKeywordId, 'C')"
               >
-                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerC === '3')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '3' : 'C.') }} {{ exercise.answerC }}
+                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerC === '3')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '3' : 'C.') }} <JapaneseText :text="exercise.answerC || ''" :readings="readingsShown(content)" />
               </div>
 
               <div v-if="exercise.answerD"
@@ -873,7 +892,7 @@ const scrollToGroup =
     }"
                 @click="selectAnswer(exercise.exerciseKeywordId, 'D')"
               >
-                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerD === '4')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '4' : 'D.') }} {{ exercise.answerD }}
+                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerD === '4')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '4' : 'D.') }} <JapaneseText :text="exercise.answerD || ''" :readings="readingsShown(content)" />
               </div>
 
             </div>
@@ -2167,4 +2186,13 @@ const scrollToGroup =
   .dialog-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 18px; }
   .dialog-actions button { min-height: 44px; width: 100%; padding: 10px 12px; }
 }
+
+/* Each answer on one line: the grid picks how many per row fit (v-fit-choice-columns); 2 per row for long answers,
+   1 per row only when 2 do not fit, and the text wraps only when one answer is longer than the whole row. */
+.answer-grid.fit-choices,
+.book-review .answer-grid.fit-choices,
+.exercise-card.compact .answer-grid.fit-choices,
+.book-review .exercise-card.compact .answer-grid.fit-choices { grid-template-columns: repeat(var(--fit-columns, 2), minmax(0, 1fr)) !important; }
+.answer-grid.fit-choices[data-fit='line'] > .answer-item { overflow: hidden; white-space: nowrap; overflow-wrap: normal; }
+.exercise-reading-toggle { margin: 0 8px; }
 </style>

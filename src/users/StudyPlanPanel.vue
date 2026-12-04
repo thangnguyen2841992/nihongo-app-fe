@@ -63,7 +63,7 @@ const state = computed(() => {
 .plan-panel.done { border-color: #a9dcc5; background: #effaf5; }
 .plan-panel.missed { border-color: #f1c0c4; background: #fff5f5; }
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.plan-head h3 { margin: 0; font-size: 15px; font-weight: 750; color: #064b60; }
+.plan-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #064b60; }
 .plan-head h3 i { color: #e8590c; }
 .plan-edit { padding: 2px 8px; border: 1px solid #c3dbe4; border-radius: 7px; background: #fff; color: #08637f; font-size: 12px; font-weight: 600; }
 .plan-status { margin: 6px 0 8px; color: #3e5d6b; font-size: 13px; line-height: 1.45; }

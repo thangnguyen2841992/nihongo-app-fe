@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { gatewayUrl } from '@/api/authApi'
+import { finished, outcome, rate, seen, startRound, type FlashcardRound } from './flashcardRound'
 import './studyPages.css'
 
 interface VocabularyCard {
@@ -15,46 +16,106 @@ interface VocabularyCard {
   exampleVietnamese: string
 }
 interface VocabularyDeck { id: string; title: string; level: string; totalCards: number; cards: VocabularyCard[] }
+interface UnitScore { unit: number; attempts: number; bestPercent: number }
+interface Result { attemptId: number; unit: number; total: number; remembered: number; percent: number; bestPercent: number; newBest: boolean }
 
 const route = useRoute()
+const base = computed(() => `/api/nihongo-user/courses/${route.params.courseId}/vocabulary-flashcards`)
 const deck = ref<VocabularyDeck | null>(null)
 const unit = ref(1)
-const index = ref(0)
 const flipped = ref(false)
 const loading = ref(true)
 const error = ref('')
+const scores = ref(new Map<number, UnitScore>())
+/** score: a full round of the lesson, saved; practice: only the cards not remembered last time, not saved. */
+const mode = ref<'score' | 'practice'>('score')
+const round = ref<FlashcardRound>(startRound([]))
+const lastForgotten = ref<number[]>([])
+const result = ref<Result | null>(null)
+const done = ref(false)
+const submitting = ref(false)
+const submitError = ref('')
+
 const cards = computed(() => deck.value?.cards.filter(card => card.unit === unit.value) ?? [])
-const current = computed(() => cards.value[index.value])
+const byNumber = computed(() => new Map((deck.value?.cards ?? []).map(card => [card.number, card])))
+const current = computed(() => byNumber.value.get(round.value.queue[0] ?? -1))
 const units = computed(() => [...new Set(deck.value?.cards.map(card => card.unit) ?? [])])
+const rememberedCount = computed(() => outcome(round.value).remembered.length)
+const repeating = computed(() => Math.max(0, round.value.queue.length - (round.value.total - seen(round.value))))
+const position = computed(() => Math.min(seen(round.value) + 1, round.value.total))
+const forgottenCards = computed(() => lastForgotten.value.map(n => byNumber.value.get(n)).filter((c): c is VocabularyCard => !!c))
 // Mimi Kara N3 is split into units; Minna no Nihongo into its lessons (第26課 … 第50課).
 const unitLabel = (value: number) => (deck.value?.level === 'N3' ? `Unit ${value}` : `Bài ${value}`)
+const unitOption = (value: number) => {
+  const best = scores.value.get(value)
+  return best ? `${unitLabel(value)} · cao nhất ${best.bestPercent}%` : unitLabel(value)
+}
 
-function resetCard() { index.value = 0; flipped.value = false }
-function previous() {
-  if (!cards.value.length) return
-  index.value = (index.value - 1 + cards.value.length) % cards.value.length
+function begin(kind: 'score' | 'practice' = 'score') {
+  mode.value = kind
+  const numbers = kind === 'practice' ? lastForgotten.value : cards.value.map(card => card.number)
+  round.value = startRound(numbers)
   flipped.value = false
+  done.value = false
+  if (kind === 'score') result.value = null
+  submitError.value = ''
 }
-function next() {
-  if (!cards.value.length) return
-  index.value = (index.value + 1) % cards.value.length
+
+async function answer(remembered: boolean) {
+  if (!flipped.value || !current.value || done.value) return
+  round.value = rate(round.value, remembered)
   flipped.value = false
+  if (finished(round.value)) await finish()
 }
-function onKey(event: KeyboardEvent) {
-  if (event.key === 'ArrowLeft') previous()
-  else if (event.key === 'ArrowRight') next()
-  else if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    flipped.value = !flipped.value
+
+async function finish() {
+  done.value = true
+  const { remembered, forgotten } = outcome(round.value)
+  lastForgotten.value = forgotten
+  if (mode.value === 'score') await submit(remembered, forgotten)
+}
+
+async function submit(remembered = outcome(round.value).remembered, forgotten = outcome(round.value).forgotten) {
+  submitting.value = true
+  submitError.value = ''
+  try {
+    result.value = (await gatewayUrl.post<Result>(`${base.value}/attempts`, { unit: unit.value, remembered, forgotten })).data
+    void loadScores()
+  } catch {
+    submitError.value = 'Chưa lưu được điểm lượt này. Bấm "Lưu lại" để thử lại.'
+  } finally {
+    submitting.value = false
   }
 }
+
+function onKey(event: KeyboardEvent) {
+  const target = event.target as HTMLElement | null
+  if (target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)) return
+  if (done.value) return
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    flipped.value = !flipped.value
+  } else if (event.key === '1') void answer(true)
+  else if (event.key === '2') void answer(false)
+}
+
+async function loadScores() {
+  try {
+    const response = await gatewayUrl.get<{ units: UnitScore[] }>(`${base.value}/summary`)
+    scores.value = new Map((response.data?.units ?? []).map(score => [score.unit, score]))
+  } catch {
+    // Scores are only shown for reference: the cards still work without them.
+  }
+}
+
 async function load() {
   loading.value = true; error.value = ''
   try {
     const response = await gatewayUrl.get<VocabularyDeck>(`/api/nihongo-user/courses/${route.params.courseId}/vocabulary-deck`)
     deck.value = response.data
     unit.value = response.data.cards[0]?.unit ?? 1
-    resetCard()
+    begin()
+    void loadScores()
   } catch (e) {
     const status = (e as { response?: { status?: number } }).response?.status
     error.value = status === 403
@@ -62,7 +123,7 @@ async function load() {
       : status === 404 ? 'Khóa học này chưa có bộ flashcard từ vựng.' : 'Không thể tải bộ flashcard. Vui lòng thử lại.'
   } finally { loading.value = false }
 }
-watch(unit, resetCard)
+watch(unit, () => { lastForgotten.value = []; begin() })
 onMounted(() => { load(); window.addEventListener('keydown', onKey) })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -72,7 +133,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <header class="study-hero">
       <p class="eyebrow">{{ deck ? `Khóa học ${deck.level} · Từ vựng` : 'Từ vựng' }}</p>
       <h1>{{ deck?.title || 'Flashcard từ vựng' }}</h1>
-      <p>Chạm vào thẻ để lật đáp án. Dùng phím ← → để chuyển thẻ và phím cách để lật.</p>
+      <p>Lật thẻ (chạm hoặc phím cách), rồi tự đánh giá: <b>Đã nhớ</b> (phím 1) hay <b>Chưa nhớ</b> (phím 2). Thẻ chưa nhớ sẽ quay lại cuối lượt. Điểm là số thẻ bạn nhớ ngay lần đầu.</p>
     </header>
 
     <section v-if="loading" class="study-panel" role="status">Đang tải bộ flashcard...</section>
@@ -84,16 +145,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </div>
     </section>
 
-    <template v-else-if="deck && current">
+    <template v-else-if="deck && cards.length">
       <section class="deck-toolbar" aria-label="Chọn phần học">
         <label for="flashcard-unit">Phần học</label>
         <select id="flashcard-unit" v-model.number="unit">
-          <option v-for="value in units" :key="value" :value="value">{{ unitLabel(value) }}</option>
+          <option v-for="value in units" :key="value" :value="value">{{ unitOption(value) }}</option>
         </select>
         <span>{{ cards.length }} từ · {{ deck.totalCards }} từ toàn bộ sách</span>
       </section>
 
-      <section class="card-stage" aria-live="polite">
+      <section v-if="!done && current" class="card-stage" aria-live="polite">
         <button class="flip-card" :class="{ flipped }" type="button" :aria-label="flipped ? 'Ẩn đáp án' : 'Lật thẻ để xem đáp án'" @click="flipped = !flipped">
           <span class="flip-card-inner">
             <span class="card-face card-front">
@@ -120,14 +181,55 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </button>
       </section>
 
-      <nav class="card-controls" aria-label="Điều khiển flashcard">
-        <button class="study-button secondary" type="button" @click="previous">← Thẻ trước</button>
-        <span>{{ index + 1 }} / {{ cards.length }}</span>
-        <button class="study-button" type="button" @click="next">Thẻ tiếp →</button>
-      </nav>
-      <div class="progress-track" role="progressbar" :aria-valuenow="index + 1" aria-valuemin="1" :aria-valuemax="cards.length">
-        <span :style="{ width: `${((index + 1) / cards.length) * 100}%` }"></span>
-      </div>
+      <template v-if="!done && current">
+        <nav class="card-controls rating" aria-label="Tự đánh giá thẻ">
+          <button class="study-button forgot" type="button" :disabled="!flipped" @click="answer(false)">✗ Chưa nhớ <kbd>2</kbd></button>
+          <span class="round-meta" role="status">
+            {{ mode === 'practice' ? 'Ôn lại' : 'Thẻ' }} {{ position }} / {{ round.total }} · Nhớ {{ rememberedCount }}<template v-if="repeating"> · Lặp lại {{ repeating }}</template>
+          </span>
+          <button class="study-button remembered" type="button" :disabled="!flipped" @click="answer(true)">✓ Đã nhớ <kbd>1</kbd></button>
+        </nav>
+        <p v-if="!flipped" class="rate-hint">Lật thẻ để xem đáp án rồi tự đánh giá.</p>
+        <div class="progress-track" role="progressbar" :aria-valuenow="seen(round)" aria-valuemin="0" :aria-valuemax="round.total">
+          <span :style="{ width: `${(seen(round) / Math.max(1, round.total)) * 100}%` }"></span>
+        </div>
+      </template>
+
+      <!-- Kết quả lượt -->
+      <section v-else-if="done" class="study-panel round-result" aria-labelledby="round-result-title">
+        <h2 id="round-result-title">{{ mode === 'practice' ? 'Xong phần ôn lại' : `Kết quả ${unitLabel(unit)}` }}</h2>
+        <template v-if="mode === 'score'">
+          <p v-if="submitting" role="status">Đang lưu điểm…</p>
+          <div v-else class="round-score">
+            <strong>{{ result?.percent ?? outcome(round).percent }}%</strong>
+            <div>
+              <p>Nhớ ngay {{ result?.remembered ?? outcome(round).remembered.length }} / {{ round.total }} thẻ</p>
+              <p v-if="result?.newBest" class="study-badge highlight">Điểm cao nhất mới</p>
+              <p v-else-if="result" class="round-best">Cao nhất của bài: {{ result.bestPercent }}%</p>
+            </div>
+          </div>
+          <p v-if="submitError" class="study-error" role="alert">{{ submitError }}</p>
+        </template>
+        <p v-else>Bạn đã ôn lại {{ round.total }} từ. Học lại cả bài để cập nhật điểm.</p>
+
+        <template v-if="forgottenCards.length">
+          <h3>Từ chưa nhớ ngay</h3>
+          <ul class="forgotten-list">
+            <li v-for="card in forgottenCards" :key="card.number">
+              <strong lang="ja">{{ card.word }}</strong>
+              <span v-if="card.reading" lang="ja">{{ card.reading }}</span>
+              <span>{{ card.meaning }}</span>
+            </li>
+          </ul>
+        </template>
+        <p v-else-if="mode === 'score' && !submitting" class="round-best">Bạn nhớ tất cả các thẻ ngay lần đầu. Tuyệt vời!</p>
+
+        <div class="study-actions">
+          <button v-if="submitError" class="study-button" type="button" :disabled="submitting" @click="submit()">Lưu lại</button>
+          <button v-if="forgottenCards.length" class="study-button" type="button" @click="begin('practice')">Ôn lại {{ forgottenCards.length }} từ chưa nhớ</button>
+          <button class="study-button secondary" type="button" @click="begin('score')">Học lại cả bài</button>
+        </div>
+      </section>
       <RouterLink class="back-link" :to="`/course/${route.params.courseId}/books`">← Quay lại khóa học</RouterLink>
     </template>
   </main>
@@ -175,4 +277,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   .card-controls button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .flip-card-inner { transition: none; } }
+.card-controls.rating button:first-child { justify-self: start; }
+.card-controls.rating button { min-width: 150px; }
+.card-controls.rating button:disabled { opacity: .45; cursor: not-allowed; }
+.card-controls kbd { margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: rgb(255 255 255 / 25%); font-size: 12px; box-shadow: none; }
+.study-button.forgot { border-color: #c62f3b; background: #fff; color: #a92531; }
+.study-button.forgot:hover:not(:disabled) { background: #fdeced; }
+.study-button.remembered { border-color: #16855c; background: #16855c; color: #fff; }
+.study-button.remembered:hover:not(:disabled) { background: #0f6b49; }
+.round-meta { text-align: center; }
+.rate-hint { margin: 10px 0 0; color: #658391; font-size: 13px; text-align: center; }
+.round-result { margin-top: 22px; }
+.round-result h2 { margin: 0 0 14px; }
+.round-result h3 { margin: 20px 0 10px; font-size: 16px; color: #12313d; }
+.round-score { display: flex; align-items: center; gap: 20px; }
+.round-score > strong { font-size: 56px; font-weight: 750; line-height: 1; color: #0a7a9e; font-variant-numeric: tabular-nums; }
+.round-score p { margin: 0 0 6px; }
+.round-best { margin: 0; color: #53707d; }
+.forgotten-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.forgotten-list li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid #f1c0c4; border-radius: 10px; background: #fff7f7; }
+.forgotten-list strong { font-family: 'Noto Sans JP', sans-serif; font-size: 20px; color: #023040; }
+.forgotten-list span { color: #53707d; font-size: 14px; }
+@media (max-width: 600px) { .card-controls.rating button { min-width: 0; } }
 </style>

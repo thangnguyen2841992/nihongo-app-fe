@@ -123,7 +123,7 @@ onMounted(() => {
         <p v-if="loading" class="plan-hint" role="status">Đang tải khóa học…</p>
         <p v-else-if="!courses.length" class="plan-hint">Bạn chưa có khóa học còn hạn để đặt mục tiêu.</p>
         <template v-else>
-          <div class="plan-row">
+          <div class="plan-row stacked">
             <label>Khóa học
               <select v-model="courseId"><option v-for="c in courses" :key="c.courseId" :value="c.courseId">{{ c.courseName }}</option></select>
             </label>
@@ -196,4 +196,5 @@ onMounted(() => {
 .plan-btn.secondary { background: #fff; color: #0a7a9e; }
 .plan-btn.ghost { margin-right: auto; border-color: transparent; background: transparent; color: #a92531; }
 @media (max-width: 640px) { .plan-row, .plan-lessons { grid-template-columns: minmax(0, 1fr); } .plan-dialog { padding: 20px; } }
+.plan-row.stacked { grid-template-columns: minmax(0, 1fr); }
 </style>
