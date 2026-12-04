@@ -5,7 +5,9 @@ import { useLatestRequest } from '@/services/latestRequest'
 
 /**
  * "Học xong" of a lesson, ticked only by the app: textbook lessons with lesson quizzes are done once the quizzes are
- * taken in full with at least 50% (N4: vocabulary + grammar, N3: grammar). The learner cannot tick or untick a lesson.
+ * taken in full with at least 50% (N4: vocabulary + grammar, N3: grammar), and — for lessons with grammar — an AI
+ * conversation of at least 4 lines and a composition scoring at least 50/100, both focused on that lesson.
+ * The learner cannot tick or untick a lesson.
  * The lesson counts in the course progress only when its exercises are also done, so "Đã hoàn thành" waits for them too.
  */
 interface ExerciseProgress { exercises: number | null; answered: number; done: boolean }
@@ -17,6 +19,10 @@ interface State {
   vocabularyDone?: boolean
   grammarRequired?: boolean
   grammarDone?: boolean
+  conversationRequired?: boolean
+  conversationDone?: boolean
+  writingRequired?: boolean
+  writingDone?: boolean
 }
 const props = defineProps<{ lessonId: number; courseId?: number; bookId?: number }>()
 const emit = defineEmits<{ changed: [lessonId: number, completed: boolean] }>()
@@ -34,7 +40,7 @@ const exercisesLink = computed(() => ({
   params: { lessonId: props.lessonId },
   query: props.courseId ? { courseId: String(props.courseId), ...(props.bookId ? { bookId: String(props.bookId) } : {}) } : {},
 }))
-const quizLink = (kind: 'vocabulary-quiz' | 'grammar-quiz') => ({ path: `/course/${props.courseId}/${kind}`, query: { unit: String(state.value.unit ?? '') } })
+const quizLink = (kind: 'vocabulary-quiz' | 'grammar-quiz' | 'ai-conversation' | 'writing') => ({ path: `/course/${props.courseId}/${kind}`, query: { unit: String(state.value.unit ?? '') } })
 
 watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) => {
   const pending = request.begin()
@@ -77,13 +83,23 @@ watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) =>
           Kiểm tra ngữ pháp bài {{ state.unit }}
           <RouterLink v-if="!state.grammarDone && courseId" :to="quizLink('grammar-quiz')">Làm ngay</RouterLink>
         </li>
+        <li v-if="state.conversationRequired" :class="{ ok: state.conversationDone }">
+          <i class="bi" :class="state.conversationDone ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
+          Hội thoại AI về bài {{ state.unit }}
+          <RouterLink v-if="!state.conversationDone && courseId" :to="quizLink('ai-conversation')">Làm ngay</RouterLink>
+        </li>
+        <li v-if="state.writingRequired" :class="{ ok: state.writingDone }">
+          <i class="bi" :class="state.writingDone ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
+          Luyện viết dùng ngữ pháp bài {{ state.unit }}
+          <RouterLink v-if="!state.writingDone && courseId" :to="quizLink('writing')">Làm ngay</RouterLink>
+        </li>
         <li v-if="exercises && (exercises.exercises ?? 1) > 0" :class="{ ok: exercises.done }">
           <i class="bi" :class="exercises.done ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
           Bài tập của bài<template v-if="exercises.exercises !== null">: đã làm {{ Math.min(exercises.answered, exercises.exercises) }} / {{ exercises.exercises }} câu</template>
           <RouterLink v-if="!exercises.done" :to="exercisesLink">Làm ngay</RouterLink>
         </li>
       </ul>
-      <small v-if="!finished" class="lesson-auto-note">Kiểm tra: trả lời hết các câu trong một lần làm và đạt từ 50% trở lên. Bài tập: trả lời hết các câu trong một lần nộp.</small>
+      <small v-if="!finished" class="lesson-auto-note">Kiểm tra: trả lời hết các câu trong một lần làm và đạt từ 50% trở lên.<template v-if="state.conversationRequired"> Hội thoại AI: chọn bài {{ state.unit }} làm bài trọng tâm và nói từ 4 câu. Luyện viết: chọn bài {{ state.unit }} và đạt từ 50 điểm.</template> Bài tập: trả lời hết các câu trong một lần nộp.</small>
     </div>
     <!-- Lessons without a quiz: no button, the learner cannot tick them -->
     <p v-else-if="finished" class="lesson-complete done" role="status">

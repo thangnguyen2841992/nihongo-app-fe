@@ -79,6 +79,12 @@ const routes = [
         component: () => import('@/users/AiConversationView.vue')
       },
       {
+        path: '/course/:courseId/writing',
+        name: 'course-writing',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/WritingPracticeView.vue')
+      },
+      {
         path: '/course/:courseId/grammar-quiz',
         name: 'course-grammar-quiz',
         meta: { requiresAuth: true },

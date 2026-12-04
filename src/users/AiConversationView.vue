@@ -7,9 +7,11 @@ import { apiErrorMessage } from '@/services/apiError'
 import './studyPages.css'
 import JapaneseText from '@/components/common/JapaneseText.vue'
 import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
+import { useJapaneseSpeech } from '@/services/japaneseSpeech'
+import { useSpeechInput } from '@/composables/useSpeechInput'
 import {
   leftToday, MAX_TEXT, notebookCard, sendBlocker, statusLabel,
-  type Hint, type Hints, type NewWord, type Options, type Session,
+  type Hint, type Hints, type NewWord, type Options, type Session, type Turn,
 } from './aiConversation'
 
 const route = useRoute()
@@ -37,6 +39,59 @@ const selectedScenario = computed(() => options.value?.scenarios.find((item) => 
 const blocker = computed(() => (session.value ? sendBlocker(session.value) : ''))
 const finished = computed(() => session.value?.status === 'FINISHED')
 const canStart = computed(() => !!options.value && leftToday(options.value) > 0 && !busy.value)
+
+// ---------------------------------------------------------------- listening (VOICEVOX, browser voice as fallback) and mic
+
+const { speechError, speechProvider, speaking, speakAudio, stopSpeaking } = useJapaneseSpeech()
+const mic = useSpeechInput('ja-JP')
+const micListening = mic.listening
+const micInterim = mic.interim
+const micError = mic.error
+const AUTO_READ_KEY = 'nihongo.aiConversation.autoRead'
+const autoRead = ref(readAutoRead())
+const playing = ref<{ seq: number; slow: boolean } | null>(null)
+const usedVoicevox = ref(false)
+
+function readAutoRead() {
+  try { return localStorage.getItem(AUTO_READ_KEY) !== '0' } catch { return true }
+}
+watch(autoRead, (value) => {
+  try { localStorage.setItem(AUTO_READ_KEY, value ? '1' : '0') } catch { /* private mode: keep it for this visit */ }
+})
+watch(speaking, (value) => { if (!value) playing.value = null })
+watch(speechProvider, (value) => { if (value === 'voicevox') usedVoicevox.value = true })
+
+function isPlaying(turn: Turn, slow = false) {
+  return playing.value?.seq === turn.seq && playing.value.slow === slow
+}
+
+function play(turn: Turn, slow = false) {
+  if (!session.value) return
+  if (isPlaying(turn, slow)) { stopSpeaking(); return }
+  mic.abort()
+  playing.value = { seq: turn.seq, slow }
+  void speakAudio(`${base.value}/sessions/${session.value.id}/turns/${turn.seq}/speech`, turn.text, slow ? 0.75 : 1)
+}
+
+/** Reads the AI's newest line aloud when the learner turned automatic reading on. */
+function readLatest() {
+  if (!autoRead.value || !session.value) return
+  const latest = [...session.value.turns].reverse().find((turn) => turn.role === 'AI')
+  if (latest) play(latest)
+}
+
+function toggleMic() {
+  if (micListening.value) { mic.stop(); return }
+  stopSpeaking()
+  mic.start((text) => {
+    draft.value = (draft.value + text).slice(0, MAX_TEXT)
+  })
+}
+
+function quiet() {
+  stopSpeaking()
+  mic.abort()
+}
 
 function message(error: unknown, fallback: string) {
   return apiErrorMessage(error, fallback)
@@ -78,6 +133,7 @@ async function start(sameAs?: Session) {
   if (busy.value) return
   busy.value = 'start'
   actionError.value = ''
+  quiet()
   try {
     const request = sameAs ? { scenario: sameAs.scenario, unit: sameAs.unit } : { scenario: scenario.value, unit: unit.value }
     session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions`, request)).data
@@ -85,6 +141,7 @@ async function start(sameAs?: Session) {
     await router.replace({ query: { ...route.query, session: session.value.id } })
     await scrollToEnd()
     input.value?.focus()
+    readLatest()
   } catch (error) {
     actionError.value = message(error, 'Chưa bắt đầu được buổi hội thoại. Hãy thử lại.')
   } finally {
@@ -98,11 +155,13 @@ async function send() {
   busy.value = 'send'
   actionError.value = ''
   hints.value = []
+  quiet()
   pending.value = text
   await scrollToEnd()
   try {
     session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/messages`, { text })).data
     draft.value = ''
+    readLatest()
   } catch (error) {
     actionError.value = message(error, 'AI chưa trả lời được. Câu của bạn vẫn còn trong ô nhập, hãy thử gửi lại.')
   } finally {
@@ -146,6 +205,7 @@ async function finish() {
   if (!session.value || busy.value) return
   busy.value = 'finish'
   actionError.value = ''
+  quiet()
   try {
     session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/finish`)).data
     resetChatState()
@@ -159,6 +219,7 @@ async function finish() {
 }
 
 async function leaveSession() {
+  quiet()
   session.value = null
   const query = { ...route.query }
   delete query.session
@@ -219,8 +280,15 @@ watch(() => route.params.courseId, async () => {
   await loadOptions()
 })
 
+/** "Làm ngay" from a lesson opens this page with ?unit=… : choose that lesson as the focus. */
+function focusFromLink() {
+  const wanted = Number(route.query.unit)
+  if (options.value?.units.some((item) => item.unit === wanted)) unit.value = wanted
+}
+
 onMounted(async () => {
   await loadOptions()
+  focusFromLink()
   const id = typeof route.query.session === 'string' ? route.query.session : ''
   if (id && !loadError.value) await openSession(id)
 })
@@ -271,6 +339,7 @@ onMounted(async () => {
               <option :value="null">Không chọn — dùng kiến thức {{ options.level }}</option>
               <option v-for="item in options.units" :key="item.unit" :value="item.unit">{{ item.name }}</option>
             </select>
+            <small class="unit-note">Có chọn bài và nói từ 4 câu thì buổi này được tính vào hoàn thành bài học.</small>
           </label>
           <div class="start-side">
             <span class="talk-quota">Còn {{ leftToday(options) }}/{{ options.dailyLimit }} câu hôm nay · tối đa {{ options.maxTurns }} câu/buổi</span>
@@ -314,6 +383,7 @@ onMounted(async () => {
           <div class="chat-meta">
             <span>Câu {{ session.learnerTurns }}/{{ session.maxTurns }}</span>
             <label class="chat-translate"><input v-model="showTranslations" type="checkbox"> Hiện bản dịch</label>
+            <label class="chat-translate"><input v-model="autoRead" type="checkbox"> Tự đọc câu của AI</label>
           </div>
         </div>
 
@@ -323,8 +393,18 @@ onMounted(async () => {
               <JapaneseText :text="turn.text" />
             </div>
             <template v-if="turn.role === 'AI'">
+              <div class="line-tools">
+                <button type="button" class="line-tool" :class="{ active: isPlaying(turn) }" :aria-pressed="isPlaying(turn)" :aria-label="isPlaying(turn) ? 'Dừng đọc' : 'Nghe câu này'" @click="play(turn)">
+                  <i class="bi" :class="isPlaying(turn) ? 'bi-stop-fill' : 'bi-volume-up'" aria-hidden="true"></i> {{ isPlaying(turn) ? 'Dừng' : 'Nghe' }}
+                </button>
+                <button type="button" class="line-tool" :class="{ active: isPlaying(turn, true) }" :aria-pressed="isPlaying(turn, true)" :aria-label="isPlaying(turn, true) ? 'Dừng đọc' : 'Nghe chậm câu này'" @click="play(turn, true)">
+                  <i class="bi" :class="isPlaying(turn, true) ? 'bi-stop-fill' : 'bi-hourglass-split'" aria-hidden="true"></i> Chậm
+                </button>
+                <button v-if="turn.translation && !showTranslations" type="button" class="line-tool" :aria-pressed="shownTranslations.has(turn.seq)" @click="toggleTranslation(turn.seq)">
+                  <i class="bi bi-translate" aria-hidden="true"></i> {{ shownTranslations.has(turn.seq) ? 'Ẩn nghĩa' : 'Xem nghĩa' }}
+                </button>
+              </div>
               <p v-if="turn.translation && (showTranslations || shownTranslations.has(turn.seq))" class="bubble-translation">{{ turn.translation }}</p>
-              <button v-else-if="turn.translation" type="button" class="link-button" @click="toggleTranslation(turn.seq)">Xem nghĩa</button>
             </template>
             <div v-else-if="turn.feedback" class="feedback" :class="turn.feedback.correct ? 'ok' : 'fix'">
               <p class="feedback-title">
@@ -344,6 +424,9 @@ onMounted(async () => {
           </div>
         </div>
 
+        <p v-if="speechError" class="study-error speech-note" role="alert">{{ speechError }}</p>
+        <p v-if="usedVoicevox" class="voice-credit">Giọng đọc: <a href="https://voicevox.hiroshiba.jp/product/zundamon/" target="_blank" rel="noopener noreferrer">VOICEVOX: ずんだもん</a></p>
+
         <template v-if="!finished">
           <ul v-if="hints.length" class="hint-list" aria-label="Gợi ý câu trả lời">
             <li v-for="hint in hints" :key="hint.japanese">
@@ -362,12 +445,29 @@ onMounted(async () => {
               lang="ja"
               :maxlength="MAX_TEXT"
               :disabled="busy === 'send'"
-              placeholder="Viết câu trả lời bằng tiếng Nhật… (Enter để gửi, Shift+Enter xuống dòng)"
+              :placeholder="mic.supported ? 'Viết hoặc bấm mic để nói bằng tiếng Nhật… (Enter để gửi, Shift+Enter xuống dòng)' : 'Viết câu trả lời bằng tiếng Nhật… (Enter để gửi, Shift+Enter xuống dòng)'"
               aria-label="Câu trả lời của bạn"
               @keydown="onKeydown"
             ></textarea>
+            <p v-if="micListening" class="mic-live" role="status">
+              <span class="mic-dot" aria-hidden="true"></span>
+              <span lang="ja">{{ micInterim || 'Đang nghe… hãy nói bằng tiếng Nhật' }}</span>
+            </p>
+            <p v-if="micError" class="mic-error" role="alert">{{ micError }}</p>
             <div class="composer-actions">
               <span class="composer-count">{{ draft.length }}/{{ MAX_TEXT }}</span>
+              <button
+                v-if="mic.supported"
+                class="study-button secondary mic-button"
+                :class="{ listening: micListening }"
+                type="button"
+                :disabled="busy === 'send'"
+                :aria-pressed="micListening"
+                :title="micListening ? 'Bấm để dừng nghe' : 'Nói câu trả lời (giọng nói được trình duyệt chuyển thành chữ)'"
+                @click="toggleMic"
+              >
+                <i class="bi" :class="micListening ? 'bi-mic-fill' : 'bi-mic'" aria-hidden="true"></i> {{ micListening ? 'Dừng' : 'Nói' }}
+              </button>
               <button class="study-button secondary" type="button" :disabled="!!busy || session.hintsLeft === 0" @click="askHints">
                 <i class="bi bi-lightbulb" aria-hidden="true"></i> {{ busy === 'hint' ? 'Đang gợi ý…' : `Gợi ý (${session.hintsLeft})` }}
               </button>
@@ -468,6 +568,7 @@ onMounted(async () => {
 .start-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .unit-picker { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: #24434f; }
 .unit-picker select { min-width: 240px; height: 42px; padding: 0 12px; border: 1px solid #c3dbe4; border-radius: 10px; background: #fff; color: #12313d; font-size: 14px; }
+.unit-note { color: #5b7682; font-size: 12px; font-weight: 500; }
 .start-side { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .talk-quota { color: #5b7682; font-size: 13px; }
 
@@ -541,6 +642,18 @@ onMounted(async () => {
 .review-words .saved { color: #1d7a3e; }
 .review-saved { margin: 8px 0 0; color: #1d7a3e; font-size: 14px; }
 .review-actions { margin-top: 20px; }
+
+.line-tools { display: flex; flex-wrap: wrap; gap: 4px; }
+.line-tool { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid #d9e9ef; border-radius: 999px; background: #fff; color: #08637f; font-size: 12px; cursor: pointer; }
+.line-tool:hover { border-color: #8fc5d6; background: #f3fbfd; }
+.line-tool.active { border-color: #0a7a9e; background: #e4f6fa; }
+.speech-note { margin-top: 8px; }
+.voice-credit { margin: 8px 0 0; color: #8aa3ad; font-size: 12px; }
+.voice-credit a { color: inherit; }
+.mic-live { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 10px; border-radius: 8px; background: #fff1f0; color: #8a1f11; font-size: 15px; }
+.mic-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #d92d20; animation: blink 1.2s infinite ease-in-out; }
+.mic-error { margin: 0; color: #b42318; font-size: 13px; }
+.mic-button.listening { border-color: #d92d20; background: #fff1f0; color: #b42318; }
 
 @media (max-width: 640px) {
   .chat-line { max-width: 92%; }

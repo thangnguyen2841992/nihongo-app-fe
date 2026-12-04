@@ -19,6 +19,8 @@ export function selectJapaneseVoice(voices: SpeechSynthesisVoice[]) {
 export function useJapaneseSpeech() {
   const speechError = ref('')
   const speechProvider = ref<'voicevox' | 'browser' | null>(null)
+  /** True while a sentence is being played (either provider). */
+  const speaking = ref(false)
   let voices: SpeechSynthesisVoice[] = []
   let version = 0
   let request: AbortController | null = null
@@ -36,6 +38,7 @@ export function useJapaneseSpeech() {
     if (audioUrl) URL.revokeObjectURL(audioUrl)
     audioUrl = null
     speechProvider.value = null
+    speaking.value = false
     if (supported()) window.speechSynthesis.cancel()
   }
 
@@ -60,22 +63,32 @@ export function useJapaneseSpeech() {
     utterance.rate = rate
     utterance.pitch = 1
     utterance.onerror = event => {
+      if (current === version) speaking.value = false
       if (current === version && event.error !== 'canceled' && event.error !== 'interrupted') {
         speechError.value = 'Không phát được âm thanh. Vui lòng bấm nghe lại.'
       }
     }
+    utterance.onend = () => {
+      if (current === version) speaking.value = false
+    }
     window.speechSynthesis.speak(utterance)
     speechProvider.value = 'browser'
+    speaking.value = true
   }
 
-  const speakExample = async (exampleId: number, grammarId: number, text: string, rate = 1) => {
+  const speakExample = (exampleId: number, grammarId: number, text: string, rate = 1) =>
+    speakAudio(`/api/staff/grammars/${grammarId}/examples/${exampleId}/speech`, text, rate)
+
+  /** Plays server audio (VOICEVOX) of the text; falls back to the browser's Japanese voice when it is unavailable. */
+  const speakAudio = async (path: string, text: string, rate = 1) => {
     stopSpeaking()
     speechError.value = ''
     if (!text.trim()) return
     const current = version
     request = new AbortController()
+    speaking.value = true
     try {
-      const response = await gatewayUrl.get<Blob>(`/api/staff/grammars/${grammarId}/examples/${exampleId}/speech`, {
+      const response = await gatewayUrl.get<Blob>(path, {
         responseType: 'blob', signal: request.signal, timeout: 45000,
       })
       if (current !== version) return
@@ -107,5 +120,5 @@ export function useJapaneseSpeech() {
     stopSpeaking()
     if (supported()) window.speechSynthesis.removeEventListener('voiceschanged', refreshVoices)
   })
-  return { speechError, speechProvider, speakJapanese, speakExample, stopSpeaking }
+  return { speechError, speechProvider, speaking, speakJapanese, speakExample, speakAudio, stopSpeaking }
 }
