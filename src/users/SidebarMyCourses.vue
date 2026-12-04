@@ -53,6 +53,7 @@ function sections(course: MyCourse) {
     { name: 'course-grammar-quiz', label: 'Kiểm tra ngữ pháp', icon: 'bi-spellcheck', to: { name: 'course-grammar-quiz', params } },
     { name: 'course-conversation-listening', label: 'Hội thoại', icon: 'bi-headphones', to: { name: 'course-conversation-listening', params } },
     { name: 'course-word-game', label: 'Game phản xạ', icon: 'bi-controller', to: { name: 'course-word-game', params } },
+    { name: 'course-ai-conversation', label: 'Hội thoại AI', icon: 'bi-chat-dots', to: { name: 'course-ai-conversation', params } },
   ]
 }
 function isSectionCurrent(course: MyCourse, name: string) {

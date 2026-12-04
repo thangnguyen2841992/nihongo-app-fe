@@ -73,6 +73,12 @@ const routes = [
         component: () => import('@/users/WordGameView.vue')
       },
       {
+        path: '/course/:courseId/ai-conversation',
+        name: 'course-ai-conversation',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/AiConversationView.vue')
+      },
+      {
         path: '/course/:courseId/grammar-quiz',
         name: 'course-grammar-quiz',
         meta: { requiresAuth: true },
