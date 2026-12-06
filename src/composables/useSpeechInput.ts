@@ -40,8 +40,10 @@ export function speechInputError(code: string) {
 }
 
 /**
- * Speech to text with the browser's recognition (Chrome, Edge, Safari). One phrase per start: it stops by itself
- * after the learner pauses. Final text goes to {@code onText}; words still being recognised are in {@code interim}.
+ * Speech to text with the browser's recognition (Chrome, Edge, Safari). It keeps listening through pauses until the
+ * learner presses stop: learners pause mid-sentence, and the browser would otherwise end at the first pause. When the
+ * browser ends a session by itself (silence or its own time limit) a new one starts, unless an error ended it.
+ * Final text goes to {@code onText}; words still being recognised are in {@code interim}.
  */
 export function useSpeechInput(lang = 'ja-JP') {
   const supported = recognitionConstructor() !== null
@@ -49,12 +51,18 @@ export function useSpeechInput(lang = 'ja-JP') {
   const interim = ref('')
   const error = ref('')
   let recognition: Recognition | null = null
+  /** True while the learner wants the mic on; cleared by stop, abort and errors. */
+  let wanted = false
+  /** Whether anything was recognised since the learner pressed the mic. */
+  let heard = false
 
   function stop() {
+    wanted = false
     recognition?.stop()
   }
 
   function abort() {
+    wanted = false
     const current = recognition
     recognition = null
     current?.abort()
@@ -70,10 +78,16 @@ export function useSpeechInput(lang = 'ja-JP') {
       return
     }
     abort()
+    wanted = true
+    heard = false
+    listen(Recognition, onText)
+  }
+
+  function listen(Recognition: RecognitionConstructor, onText: (text: string) => void) {
     const current = new Recognition()
     current.lang = lang
     current.interimResults = true
-    current.continuous = false
+    current.continuous = true
     current.maxAlternatives = 1
     current.onresult = (event) => {
       if (recognition !== current) return
@@ -81,17 +95,25 @@ export function useSpeechInput(lang = 'ja-JP') {
       for (let index = event.resultIndex; index < event.results.length; index++) {
         const result = event.results[index]!
         const text = result[0]?.transcript ?? ''
-        if (result.isFinal) onText(text.trim())
+        if (result.isFinal) { heard = true; onText(text.trim()) }
         else pending += text
       }
       interim.value = pending
     }
     current.onerror = (event) => {
-      if (recognition === current) error.value = speechInputError(event.error)
+      if (recognition !== current) return
+      if (event.error !== 'aborted') wanted = false
+      // A long silence after the learner has already spoken just ends listening; it is not a mistake to report.
+      error.value = event.error === 'no-speech' && heard ? '' : speechInputError(event.error)
     }
     current.onend = () => {
       if (recognition !== current) return
       recognition = null
+      interim.value = ''
+      if (wanted) {
+        listen(Recognition, onText)
+        return
+      }
       listening.value = false
       interim.value = ''
     }
@@ -101,6 +123,8 @@ export function useSpeechInput(lang = 'ja-JP') {
       listening.value = true
     } catch {
       recognition = null
+      wanted = false
+      listening.value = false
       error.value = speechInputError('')
     }
   }

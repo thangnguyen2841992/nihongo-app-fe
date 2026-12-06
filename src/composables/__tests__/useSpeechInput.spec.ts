@@ -67,3 +67,37 @@ it('says so when the browser cannot recognise speech', () => {
   input.start(() => {})
   expect(input.error.value).toContain('chưa hỗ trợ')
 })
+
+it('keeps listening through pauses until the learner presses stop', () => {
+  vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+  const input = setup()
+  const heard: string[] = []
+  input.start((text) => heard.push(text))
+  const first = FakeRecognition.last!
+  expect(first.continuous).toBe(true)
+
+  first.onresult!({ resultIndex: 0, results: [result('駅は', true)] })
+  // The browser ends the session by itself after a pause (or its time limit): listening must carry on.
+  first.onend!()
+  expect(input.listening.value).toBe(true)
+  const second = FakeRecognition.last!
+  expect(second).not.toBe(first)
+  expect(second.start).toHaveBeenCalled()
+  second.onresult!({ resultIndex: 0, results: [result('どこですか', true)] })
+  expect(heard).toEqual(['駅は', 'どこですか'])
+
+  input.stop()
+  expect(input.listening.value).toBe(false)
+  expect(FakeRecognition.last).toBe(second)
+})
+
+it('does not restart after a microphone error', () => {
+  vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
+  const input = setup()
+  input.start(() => {})
+  const first = FakeRecognition.last!
+  first.onerror!({ error: 'not-allowed' })
+  first.onend!()
+  expect(input.listening.value).toBe(false)
+  expect(FakeRecognition.last).toBe(first)
+})

@@ -17,6 +17,8 @@ import {
 const route = useRoute()
 const router = useRouter()
 const courseId = computed(() => String(route.params.courseId))
+/** Gemini may take up to ~45 s (plus retries); the gateway allows these routes 70 s. */
+const aiRequest = { timeout: 70_000 }
 const base = computed(() => `/api/nihongo-user/courses/${courseId.value}/ai-conversation`)
 
 const options = ref<Options | null>(null)
@@ -136,7 +138,7 @@ async function start(sameAs?: Session) {
   quiet()
   try {
     const request = sameAs ? { scenario: sameAs.scenario, unit: sameAs.unit } : { scenario: scenario.value, unit: unit.value }
-    session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions`, request)).data
+    session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions`, request, aiRequest)).data
     resetChatState()
     await router.replace({ query: { ...route.query, session: session.value.id } })
     await scrollToEnd()
@@ -159,7 +161,7 @@ async function send() {
   pending.value = text
   await scrollToEnd()
   try {
-    session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/messages`, { text })).data
+    session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/messages`, { text }, aiRequest)).data
     draft.value = ''
     readLatest()
   } catch (error) {
@@ -185,7 +187,7 @@ async function askHints() {
   busy.value = 'hint'
   actionError.value = ''
   try {
-    const result = (await gatewayUrl.post<Hints>(`${base.value}/sessions/${session.value.id}/hints`)).data
+    const result = (await gatewayUrl.post<Hints>(`${base.value}/sessions/${session.value.id}/hints`, undefined, aiRequest)).data
     hints.value = result.hints
     session.value = { ...session.value, hintsLeft: result.hintsLeft }
   } catch (error) {
@@ -207,7 +209,7 @@ async function finish() {
   actionError.value = ''
   quiet()
   try {
-    session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/finish`)).data
+    session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/finish`, undefined, aiRequest)).data
     resetChatState()
     await nextTick()
     document.getElementById('conversation-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' })

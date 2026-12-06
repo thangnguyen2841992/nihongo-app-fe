@@ -18,6 +18,8 @@ import {
 const route = useRoute()
 const router = useRouter()
 const courseId = computed(() => String(route.params.courseId))
+/** Gemini may take up to ~45 s (plus retries); the gateway allows these routes 70 s. */
+const aiRequest = { timeout: 70_000 }
 const base = computed(() => `/api/nihongo-user/courses/${courseId.value}/writing`)
 
 const options = ref<WritingOptions | null>(null)
@@ -80,7 +82,7 @@ async function submit() {
       patterns: unit.value === null ? [] : patterns.value,
       text: draft.value,
     }
-    showResult((await gatewayUrl.post<WritingSubmission>(`${base.value}/submissions`, body)).data)
+    showResult((await gatewayUrl.post<WritingSubmission>(`${base.value}/submissions`, body, aiRequest)).data)
     await router.replace({ query: { ...route.query, submission: result.value!.id } })
     if (options.value) options.value = { ...options.value, usedToday: result.value!.usedToday }
     await nextTick()
