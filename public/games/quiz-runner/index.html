@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Runner – Vượt chướng ngại vật</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    background: linear-gradient(180deg, #1e2a4a 0%, #2d3e6b 100%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  h1 { font-size: 28px; margin-bottom: 8px; letter-spacing: 1px; }
+  .hud {
+    width: 900px; max-width: 100%;
+    display: flex; justify-content: space-between;
+    font-size: 18px; font-weight: 600;
+    padding: 8px 4px;
+  }
+  .hud span b { color: #ffd84d; }
+  #wrap { position: relative; width: 900px; max-width: 100%; }
+  canvas {
+    width: 100%;
+    display: block;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    background: #87ceeb;
+  }
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(10, 15, 35, .72);
+    border-radius: 14px;
+  }
+  .hidden { display: none !important; }
+  .card {
+    background: #fff; color: #1e2a4a;
+    width: 88%; max-width: 600px;
+    border-radius: 16px; padding: 24px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    animation: pop .2s ease-out;
+  }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .card h2 { font-size: 22px; margin-bottom: 6px; }
+  .card .sub { color: #667; font-size: 14px; margin-bottom: 16px; }
+  .question { font-size: 21px; font-weight: 600; margin: 10px 0 18px; line-height: 1.4; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .answers button, .btn {
+    font-size: 17px; font-weight: 600;
+    padding: 14px 12px;
+    border: none; border-radius: 12px;
+    cursor: pointer;
+    background: #eef2ff; color: #1e2a4a;
+    border: 2px solid #c7d2fe;
+    transition: transform .08s, background .15s;
+  }
+  .answers button:hover { background: #dbe4ff; transform: translateY(-2px); }
+  .answers button .key {
+    display: inline-block; width: 24px; height: 24px; line-height: 24px;
+    border-radius: 6px; background: #4f63d2; color: #fff; font-size: 13px; margin-right: 6px;
+  }
+  .answers button.correct { background: #34c759; color: #fff; border-color: #34c759; }
+  .answers button.wrong { background: #ff3b30; color: #fff; border-color: #ff3b30; }
+  .btn { background: #4f63d2; color: #fff; border-color: #4f63d2; padding: 14px 32px; margin-top: 12px; }
+  .btn:hover { background: #3c4fc0; }
+  .timer-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .timer-fill { height: 100%; background: #34c759; width: 100%; }
+  #quizScreen { position: absolute; left: 0; right: 0; top: 10px; display: flex; justify-content: center; pointer-events: none; }
+  #quizScreen .card { pointer-events: auto; padding: 14px 18px; width: 92%; max-width: 760px; background: rgba(255,255,255,.95); animation: drop .15s ease-out; }
+  @keyframes drop { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #quizScreen .question { font-size: 22px; margin: 4px 0 10px; white-space: pre-line; }
+  .note { display: block; margin-top: 4px; font-weight: 500; color: #556; font-size: 14px; }
+  .course-tag { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 20px; background: #e8f7fb; color: #087a9e; font-weight: 700; font-size: 14px; }
+  #quizScreen .answers { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  #quizScreen .answers button { padding: 10px 6px; font-size: 16px; }
+  #quizScreen .feedback { margin-top: 6px; min-height: 18px; font-size: 15px; }
+  .feedback { margin-top: 14px; font-weight: 700; min-height: 22px; }
+  .topics { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 10px 0 4px; }
+  .topics label {
+    background: #eef2ff; border-radius: 20px; padding: 6px 14px; cursor: pointer; font-size: 15px;
+    border: 2px solid #c7d2fe;
+  }
+  .topics input { margin-right: 6px; }
+  .help { font-size: 14px; color: #556; margin-top: 10px; line-height: 1.6; }
+  .best { margin-top: 8px; font-size: 15px; color: #4f63d2; font-weight: 600; }
+  @media (max-width: 600px) { .answers { grid-template-columns: 1fr; } .question { font-size: 18px; } }
+</style>
+</head>
+<body>
+<h1>🏃 Quiz Runner – 日本語</h1>
+<div class="hud">
+  <span>Điểm: <b id="score">0</b></span>
+  <span>Màn: <b id="level">1</b></span>
+  <span>Mạng: <b id="lives">❤️❤️❤️</b></span>
+</div>
+
+<div id="wrap">
+  <canvas id="game" width="900" height="400"></canvas>
+
+  <!-- Màn hình bắt đầu -->
+  <div class="overlay" id="startScreen">
+    <div class="card">
+      <h2>Vượt chướng ngại vật bằng tiếng Nhật! 🇯🇵</h2>
+      <div class="course-tag hidden" id="courseTag"></div>
+      <p class="sub">Game phản xạ: câu hỏi hiện ra khi chướng ngại vật lao tới — game KHÔNG dừng lại! Trả lời đúng trước khi đâm vào để tự động nhảy qua.</p>
+      <div class="topics" id="topicBox"></div>
+      <p class="help">
+        Trả lời đúng: +10 điểm (+ thưởng phản xạ nhanh)<br>Màn càng cao, chạy càng nhanh, thời gian càng ít ⚡<br>
+        Trả lời sai hoặc hết giờ: mất 1 mạng ❤️<br>
+        Bấm phím <b>1 2 3 4</b> (hoặc A B C D) hay click để trả lời
+      </p>
+      <div class="best" id="bestStart"></div>
+      <button class="btn" id="startBtn">Bắt đầu chơi ▶</button>
+    </div>
+  </div>
+
+  <!-- Hộp câu hỏi -->
+  <div class="hidden" id="quizScreen">
+    <div class="card">
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="sub" id="quizTopic"></div>
+      <div class="question" id="questionText"></div>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div class="overlay hidden" id="overScreen">
+    <div class="card">
+      <h2 id="overTitle">Game Over!</h2>
+      <p class="question" id="overScore"></p>
+      <p class="sub" id="overStats"></p>
+      <div class="best" id="bestOver"></div>
+      <button class="btn" id="restartBtn">Chơi lại ↻</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+//  NGÂN HÀNG CÂU HỎI TIẾNG NHẬT — thêm/sửa câu hỏi tùy ý ở đây
+//  answer = vị trí đáp án đúng trong mảng options (bắt đầu từ 0)
+// =====================================================================
+let QUESTION_BANK = {
+  "Từ vựng": [
+    { q: "'ありがとう' nghĩa là?", options: ["Xin chào", "Cảm ơn", "Tạm biệt", "Xin lỗi"], answer: 1 },
+    { q: "'みず' (mizu) nghĩa là?", options: ["Lửa", "Nước", "Cây", "Đất"], answer: 1 },
+    { q: "'ねこ' (neko) là con gì?", options: ["Chó", "Mèo", "Chim", "Cá"], answer: 1 },
+    { q: "'いぬ' (inu) là con gì?", options: ["Chó", "Mèo", "Ngựa", "Bò"], answer: 0 },
+    { q: "'せんせい' nghĩa là?", options: ["Học sinh", "Bác sĩ", "Giáo viên", "Bạn bè"], answer: 2 },
+    { q: "'がくせい' nghĩa là?", options: ["Học sinh", "Giáo viên", "Công ty", "Trường học"], answer: 0 },
+    { q: "'たべる' nghĩa là?", options: ["Uống", "Ăn", "Ngủ", "Đi"], answer: 1 },
+    { q: "'のむ' nghĩa là?", options: ["Uống", "Ăn", "Xem", "Nghe"], answer: 0 },
+    { q: "'みる' nghĩa là?", options: ["Nghe", "Nói", "Xem / nhìn", "Viết"], answer: 2 },
+    { q: "'いく' nghĩa là?", options: ["Đến", "Về", "Đi", "Chạy"], answer: 2 },
+    { q: "'あさ' nghĩa là?", options: ["Buổi sáng", "Buổi trưa", "Buổi tối", "Ban đêm"], answer: 0 },
+    { q: "'きょう' nghĩa là?", options: ["Hôm qua", "Hôm nay", "Ngày mai", "Tuần sau"], answer: 1 },
+    { q: "'あした' nghĩa là?", options: ["Hôm qua", "Hôm nay", "Ngày mai", "Năm sau"], answer: 2 },
+    { q: "'おおきい' nghĩa là?", options: ["Nhỏ", "To / lớn", "Cao", "Dài"], answer: 1 },
+    { q: "'たかい' có thể nghĩa là?", options: ["Rẻ", "Đắt / cao", "Thấp", "Mới"], answer: 1 },
+    { q: "'でんしゃ' là?", options: ["Xe buýt", "Tàu điện", "Máy bay", "Xe đạp"], answer: 1 },
+    { q: "'ほん' nghĩa là?", options: ["Sách", "Bút", "Bàn", "Ghế"], answer: 0 },
+    { q: "'ともだち' nghĩa là?", options: ["Gia đình", "Bạn bè", "Đồng nghiệp", "Hàng xóm"], answer: 1 },
+    { q: "'かいしゃ' nghĩa là?", options: ["Trường học", "Bệnh viện", "Công ty", "Nhà ga"], answer: 2 },
+    { q: "'おいしい' nghĩa là?", options: ["Ngon", "Đắt", "Vui", "Khó"], answer: 0 },
+  ],
+  "Chào hỏi": [
+    { q: "'おはようございます' dùng khi nào?", options: ["Buổi sáng", "Buổi tối", "Trước khi ngủ", "Trước khi ăn"], answer: 0 },
+    { q: "'こんばんは' dùng khi nào?", options: ["Buổi sáng", "Buổi trưa", "Buổi tối", "Khi chia tay"], answer: 2 },
+    { q: "Câu nói trước khi ăn?", options: ["ごちそうさま", "いただきます", "おやすみ", "ただいま"], answer: 1 },
+    { q: "Câu nói khi về đến nhà?", options: ["いってきます", "おかえり", "ただいま", "さようなら"], answer: 2 },
+    { q: "'すみません' có thể nghĩa là?", options: ["Cảm ơn", "Xin lỗi / làm ơn", "Chúc ngủ ngon", "Rất vui"], answer: 1 },
+    { q: "'はじめまして' dùng khi?", options: ["Gặp lần đầu", "Chia tay", "Ăn xong", "Đi ngủ"], answer: 0 },
+    { q: "'おやすみなさい' nghĩa là?", options: ["Chào buổi sáng", "Chúc ngủ ngon", "Tạm biệt", "Mời vào"], answer: 1 },
+    { q: "Câu nói sau khi ăn xong?", options: ["いただきます", "ごちそうさまでした", "おじゃまします", "どうぞ"], answer: 1 },
+  ],
+  "Kanji": [
+    { q: "Kanji '山' nghĩa là?", options: ["Sông", "Núi", "Người", "Cây"], answer: 1 },
+    { q: "Kanji '川' nghĩa là?", options: ["Sông", "Núi", "Lửa", "Mưa"], answer: 0 },
+    { q: "Kanji '人' đọc là?", options: ["き", "ひと", "やま", "みず"], answer: 1 },
+    { q: "Kanji '日' nghĩa là?", options: ["Mặt trăng", "Mặt trời / ngày", "Sao", "Lửa"], answer: 1 },
+    { q: "Kanji '月' nghĩa là?", options: ["Mặt trăng / tháng", "Năm", "Ngày", "Giờ"], answer: 0 },
+    { q: "Kanji '火' nghĩa là?", options: ["Nước", "Gió", "Lửa", "Đất"], answer: 2 },
+    { q: "Kanji '水' nghĩa là?", options: ["Nước", "Gỗ", "Vàng", "Đất"], answer: 0 },
+    { q: "Kanji '木' nghĩa là?", options: ["Hoa", "Cây", "Cỏ", "Rừng"], answer: 1 },
+    { q: "Kanji '口' nghĩa là?", options: ["Mắt", "Tai", "Miệng", "Tay"], answer: 2 },
+    { q: "Kanji '大' nghĩa là?", options: ["Nhỏ", "Lớn", "Trung", "Ít"], answer: 1 },
+    { q: "Kanji '学生' đọc là?", options: ["せんせい", "がくせい", "がっこう", "かいしゃ"], answer: 1 },
+    { q: "Kanji '先生' đọc là?", options: ["せんせい", "がくせい", "せんしゅ", "さんせい"], answer: 0 },
+    { q: "Kanji '日本' đọc là?", options: ["にほん", "ちゅうごく", "かんこく", "ベトナム"], answer: 0 },
+    { q: "Kanji nào nghĩa là 'ba' (3)?", options: ["一", "二", "三", "四"], answer: 2 },
+    { q: "Kanji '女' nghĩa là?", options: ["Nam", "Nữ", "Trẻ em", "Người già"], answer: 1 },
+  ],
+  "Số đếm": [
+    { q: "Số 3 trong tiếng Nhật?", options: ["いち", "に", "さん", "よん"], answer: 2 },
+    { q: "'なな' là số mấy?", options: ["5", "6", "7", "8"], answer: 2 },
+    { q: "'きゅう' là số mấy?", options: ["7", "8", "9", "10"], answer: 2 },
+    { q: "Số 100 đọc là?", options: ["せん", "ひゃく", "まん", "じゅう"], answer: 1 },
+    { q: "Số 1000 đọc là?", options: ["せん", "ひゃく", "まん", "おく"], answer: 0 },
+    { q: "'にじゅう' là số mấy?", options: ["12", "20", "200", "22"], answer: 1 },
+    { q: "'ろっぴゃく' là số mấy?", options: ["60", "600", "6000", "16"], answer: 1 },
+    { q: "Số 10.000 đọc là?", options: ["せん", "じゅうせん", "いちまん", "ひゃくまん"], answer: 2 },
+  ],
+  "Ngữ pháp N5": [
+    { q: "わたし ___ がくせいです。", options: ["を", "は", "に", "で"], answer: 1 },
+    { q: "パン ___ たべます。", options: ["を", "が", "へ", "の"], answer: 0 },
+    { q: "がっこう ___ いきます。", options: ["を", "で", "へ", "の"], answer: 2 },
+    { q: "これは わたし ___ ほんです。", options: ["が", "の", "を", "に"], answer: 1 },
+    { q: "としょかん ___ べんきょうします。", options: ["で", "を", "が", "も"], answer: 0 },
+    { q: "Thể phủ định của 'たべます' là?", options: ["たべました", "たべません", "たべましょう", "たべたい"], answer: 1 },
+    { q: "Thể quá khứ của 'いきます' là?", options: ["いきません", "いきました", "いきたい", "いって"], answer: 1 },
+    { q: "Thể て của 'のむ' là?", options: ["のんで", "のみて", "のって", "のいて"], answer: 0 },
+    { q: "Thể て của 'かく' (viết) là?", options: ["かって", "かいて", "かきて", "かんで"], answer: 1 },
+    { q: "'〜たいです' diễn tả?", options: ["Muốn làm gì", "Phải làm gì", "Đã làm gì", "Không được làm"], answer: 0 },
+    { q: "しちじ ___ おきます。(giờ cụ thể)", options: ["で", "に", "を", "が"], answer: 1 },
+    { q: "Thể ない của 'みる' là?", options: ["みない", "みらない", "みかない", "みわない"], answer: 0 },
+  ],
+};
+
+// Câu hỏi đọc Hiragana / Katakana sinh ngẫu nhiên — không bao giờ hết câu
+const KANA = {
+  "Hiragana": "あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をwo んn",
+  "Katakana": "アa イi ウu エe オo カka キki クku ケke コko サsa シshi スsu セse ソso タta チchi ツtsu テte トto ナna ニni ヌnu ネne ノno ハha ヒhi フfu ヘhe ホho マma ミmi ムmu メme モmo ヤya ユyu ヨyo ラra リri ルru レre ロro ワwa ヲwo ンn",
+};
+const KANA_LIST = {};
+for (const k in KANA) KANA_LIST[k] = KANA[k].split(" ").map(s => ({ ch: s[0], ro: s.slice(1) }));
+
+function makeKanaQuestion(type) {
+  const list = KANA_LIST[type];
+  const item = list[rand(0, list.length - 1)];
+  const reverse = Math.random() < 0.4; // 40%: cho romaji, chọn chữ
+  const set = new Set([item]);
+  while (set.size < 4) set.add(list[rand(0, list.length - 1)]);
+  const opts = shuffle([...set]);
+  return reverse
+    ? { q: `Chữ ${type} nào đọc là "${item.ro}"?`, options: opts.map(o => o.ch), answer: opts.indexOf(item) }
+    : { q: `Chữ ${type} "${item.ch}" đọc là?`, options: opts.map(o => o.ro), answer: opts.indexOf(item) };
+}
+QUESTION_BANK["Hiragana"] = "GENERATED";
+QUESTION_BANK["Katakana"] = "GENERATED";
+
+// ===================== Tiện ích =====================
+function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+
+// ===================== Thiết lập =====================
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const GROUND = H - 70;
+// Thời gian phản xạ (giây) cho mỗi câu — giảm dần theo màn
+// q.time: hệ số thời gian của chủ đề (câu ngữ pháp dài cần đọc lâu hơn)
+const quizTime = q => Math.max(2.2, 5 - (state.level - 1) * 0.4) * ((q && q.time) || 1);
+const reactDist = q => state.speed * 60 * quizTime(q); // khoảng cách lúc hiện câu hỏi
+let TOPIC_TIME = {};
+let maxTime = 1;
+const $ = id => document.getElementById(id);
+
+// Chọn chủ đề
+const topicBox = $("topicBox");
+function renderTopics() {
+  topicBox.innerHTML = "";
+  Object.keys(QUESTION_BANK).forEach(t => {
+    const lb = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox"; box.value = t; box.checked = true;
+    lb.append(box, t);
+    topicBox.appendChild(lb);
+  });
+}
+renderTopics();
+
+let state, player, obstacles, clouds, particles, pool, usedIdx;
+let nextQ = null;
+let lastTime = 0, quizTimer = null, quizStart = 0, currentQ = null, quizLocked = false;
+let best = 0, bestKey = "quizRunnerBest";
+const loadBest = () => { try { best = +localStorage.getItem(bestKey) || 0; } catch (e) { best = 0; } };
+loadBest();
+const showBest = () => { $("bestStart").textContent = best ? `🏆 Kỷ lục: ${best}` : ""; $("bestOver").textContent = `🏆 Kỷ lục: ${best}`; };
+showBest();
+
+const OBSTACLE_TYPES = [
+  { name: "rock",   w: 50, h: 40, color: "#7a7a7a" },
+  { name: "cactus", w: 34, h: 70, color: "#2e8b57" },
+  { name: "box",    w: 55, h: 55, color: "#b5651d" },
+  { name: "fire",   w: 45, h: 50, color: "#ff6b1a" },
+  { name: "wall",   w: 30, h: 90, color: "#a0522d" },
+];
+
+function resetGame() {
+  state = {
+    running: false, paused: false, over: false,
+    score: 0, lives: 3, level: 1, speed: 5,
+    distance: 0, correct: 0, wrong: 0, passed: 0,
+  };
+  player = { x: 120, y: GROUND - 60, w: 44, h: 60, vy: 0, jumping: false, frame: 0, hurt: 0, autoJumpTarget: null };
+  obstacles = [];
+  particles = [];
+  clouds = Array.from({ length: 5 }, () => ({ x: rand(0, W), y: rand(20, 140), s: rand(30, 60), v: Math.random() * 0.5 + 0.2 }));
+  // Xây bộ câu hỏi theo chủ đề đã chọn
+  const topics = [...topicBox.querySelectorAll("input:checked")].map(i => i.value);
+  pool = [];
+  (topics.length ? topics : Object.keys(QUESTION_BANK)).forEach(t => {
+    if (QUESTION_BANK[t] === "GENERATED") pool.push({ topic: t, gen: true });
+    else QUESTION_BANK[t].forEach(q => pool.push({ topic: t, ...q }));
+  });
+  maxTime = Math.max(1, ...pool.map(item => TOPIC_TIME[item.topic] || 1));
+  nextQ = null;
+  usedIdx = new Set();
+  currentQ = null; quizLocked = false;
+  $("quizScreen").classList.add("hidden");
+  spawnObstacle(player.x + player.w + 5 * 60 * 5 + 200);
+  updateHUD();
+}
+
+function pickQuestion() {
+  if (usedIdx.size >= pool.length) usedIdx.clear();
+  let i;
+  do { i = rand(0, pool.length - 1); } while (usedIdx.has(i) && !pool[i].gen);
+  usedIdx.add(i);
+  const item = pool[i];
+  if (item.gen) return { topic: item.topic, ...makeKanaQuestion(item.topic) };
+  // trộn đáp án
+  const idx = shuffle([0, 1, 2, 3].slice(0, item.options.length));
+  return { topic: item.topic, q: item.q, options: idx.map(k => item.options[k]), answer: idx.indexOf(item.answer), note: item.note || "", time: TOPIC_TIME[item.topic] || 1 };
+}
+
+function spawnObstacle(x) {
+  const t = OBSTACLE_TYPES[rand(0, OBSTACLE_TYPES.length - 1)];
+  obstacles.push({ ...t, x, y: GROUND - t.h, asked: false, cleared: false });
+}
+
+function updateHUD() {
+  $("score").textContent = state.score;
+  $("level").textContent = state.level;
+  $("lives").textContent = state.lives > 0 ? "❤️".repeat(state.lives) : "💀";
+}
+
+// ===================== Câu hỏi =====================
+function openQuiz(ob) {
+  currentQ = nextQ || pickQuestion();
+  nextQ = null;
+  currentQ.obstacle = ob;
+  quizLocked = false;
+  $("quizTopic").textContent = `⚡ ${currentQ.topic} — trả lời nhanh!`;
+  $("questionText").textContent = currentQ.q;
+  $("feedback").textContent = "";
+  const box = $("answers");
+  box.innerHTML = "";
+  const keys = ["1", "2", "3", "4"];
+  currentQ.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="key">${keys[i]}</span>${opt}`;
+    b.onclick = () => answer(i);
+    box.appendChild(b);
+  });
+  $("timerFill").style.width = "100%";
+  $("quizScreen").classList.remove("hidden");
+  quizStart = performance.now();
+}
+
+function answer(i) {
+  if (quizLocked || !currentQ) return;
+  quizLocked = true;
+  const q = currentQ, ob = q.obstacle;
+  const btns = $("answers").children;
+  const ok = i === q.answer;
+  btns[q.answer].classList.add("correct");
+  if (!ok && i >= 0) btns[i].classList.add("wrong");
+  if (ok) {
+    const leftFrac = Math.max(0, (ob.x - player.x - player.w) / ob.askDist);
+    const bonus = Math.round(leftFrac * 10);
+    state.score += 10 + bonus;
+    state.correct++;
+    ob.cleared = true; ob.willJump = true;
+    $("feedback").innerHTML = `<span style="color:#34c759">✅ Chính xác! +${10 + bonus}${bonus >= 7 ? " ⚡ Siêu phản xạ!" : ""}</span>`;
+  } else {
+    state.lives--;
+    state.wrong++;
+    ob.cleared = true; ob.failed = true;
+    $("feedback").innerHTML = `<span style="color:#ff3b30">${i < 0 ? "⏰ Không kịp!" : "❌ Sai rồi!"} −1 ❤️</span>`;
+    if (q.note) {
+      const note = document.createElement("span");
+      note.className = "note";
+      note.textContent = q.note;
+      $("feedback").appendChild(note);
+    }
+  }
+  updateHUD();
+  setTimeout(() => {
+    if (currentQ === q) { $("quizScreen").classList.add("hidden"); currentQ = null; }
+  }, ok ? 450 : q.note ? 2000 : 900);
+}
+
+// ===================== Vật lý =====================
+function jump() {
+  if (player.jumping) return;
+  player.vy = -15;
+  player.jumping = true;
+  burst(player.x + player.w / 2, GROUND, "#c9a26b", 8);
+}
+
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) {
+    particles.push({ x, y, vx: (Math.random() - 0.5) * 8, vy: Math.random() * -7, life: 40, color });
+  }
+}
+
+function update(dt) {
+  if (!state.running || state.paused) return;
+  const k = dt / 16.67;
+
+  state.distance += state.speed * k;
+  // Lên màn mỗi 5 chướng ngại vật vượt qua
+  const newLevel = 1 + Math.floor(state.passed / 5);
+  if (newLevel !== state.level) {
+    state.level = newLevel;
+    state.speed = 5 + (state.level - 1) * 0.8;
+    state.lives = Math.min(5, state.lives + (state.level % 2 === 1 ? 1 : 0)); // thưởng mạng mỗi 2 màn
+    updateHUD();
+  }
+
+  // Người chơi
+  player.vy += 0.7 * k;
+  player.y += player.vy * k;
+  if (player.y >= GROUND - player.h) { player.y = GROUND - player.h; player.vy = 0; player.jumping = false; }
+  player.frame += 0.25 * k * (state.speed / 5);
+  if (player.hurt > 0) player.hurt -= k;
+
+  // Chướng ngại vật
+  for (const ob of obstacles) {
+    ob.x -= state.speed * k;
+    const dist = ob.x - (player.x + player.w);
+    // Tới tầm -> hiện câu hỏi (game vẫn chạy)
+    if (!ob.asked && !currentQ && !nextQ) nextQ = pickQuestion();
+    if (!ob.asked && !currentQ && dist <= reactDist(nextQ)) {
+      ob.asked = true; ob.askDist = dist;
+      openQuiz(ob);
+    }
+    // Đồng hồ = khoảng cách còn lại
+    if (currentQ && currentQ.obstacle === ob && !quizLocked) {
+      const left = Math.max(0, dist / ob.askDist);
+      const fill = $("timerFill");
+      fill.style.width = left * 100 + "%";
+      fill.style.background = left > 0.5 ? "#34c759" : left > 0.25 ? "#ffcc00" : "#ff3b30";
+      if (dist <= 4) answer(-1); // không kịp trả lời
+    }
+    // Đúng -> tự nhảy khi đủ gần
+    if (ob.willJump && dist <= state.speed * 8) { ob.willJump = false; jump(); }
+    // Sai -> đâm vào
+    if (ob.failed && !ob.broken && dist <= 0) {
+      ob.broken = true; player.hurt = 60;
+      burst(ob.x + ob.w / 2, ob.y + ob.h / 2, ob.color, 25);
+      if (state.lives <= 0) return gameOver();
+    }
+    if (ob.cleared && !ob.counted && ob.x + ob.w < player.x) {
+      ob.counted = true;
+      state.passed++;
+      state.score += 1;
+      updateHUD();
+    }
+  }
+  obstacles = obstacles.filter(o => o.x + o.w > -50);
+  const lastOb = obstacles[obstacles.length - 1];
+  const longest = reactDist({ time: maxTime });
+  const gap = longest + rand(120, 300);
+  if (!lastOb || lastOb.x < player.x + player.w + gap - longest * 0.15) spawnObstacle(Math.max(W + 40, lastOb ? lastOb.x + gap : W + 40));
+
+  // Mây & hạt
+  clouds.forEach(c => { c.x -= c.v * k; if (c.x < -100) { c.x = W + 50; c.y = rand(20, 140); } });
+  particles.forEach(p => { p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.35 * k; p.life -= k; });
+  particles = particles.filter(p => p.life > 0);
+}
+
+// ===================== Vẽ =====================
+function draw() {
+  // Trời
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  const t = Math.min(1, (state.level - 1) / 6);
+  sky.addColorStop(0, lerpColor("#87ceeb", "#ff9a5a", t));
+  sky.addColorStop(1, lerpColor("#e0f6ff", "#ffd4a3", t));
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Mặt trời
+  ctx.fillStyle = "#ffe066";
+  ctx.beginPath(); ctx.arc(780, 70, 35, 0, Math.PI * 2); ctx.fill();
+
+  // Mây
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  clouds.forEach(c => {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.s * 0.5, 0, Math.PI * 2);
+    ctx.arc(c.x + c.s * 0.45, c.y - c.s * 0.2, c.s * 0.45, 0, Math.PI * 2);
+    ctx.arc(c.x + c.s * 0.9, c.y, c.s * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Đồi xa (parallax)
+  ctx.fillStyle = "#7fbf7f";
+  const off = (state.distance * 0.3) % 400;
+  for (let i = -1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.ellipse(i * 400 - off + 200, GROUND + 10, 260, 90, 0, Math.PI, 0);
+    ctx.fill();
+  }
+
+  // Mặt đất
+  ctx.fillStyle = "#5cb85c";
+  ctx.fillRect(0, GROUND, W, 14);
+  ctx.fillStyle = "#c9a26b";
+  ctx.fillRect(0, GROUND + 14, W, H - GROUND);
+  ctx.fillStyle = "#b08850";
+  const goff = state.distance % 40;
+  for (let x = -goff; x < W; x += 40) ctx.fillRect(x, GROUND + 30, 20, 4);
+
+  // Chướng ngại vật
+  obstacles.forEach(drawObstacle);
+
+  // Cảnh báo chướng ngại vật sắp tới (còn ngoài màn hình)
+  obstacles.forEach(o => {
+    if (o.x > W - 10 && !o.cleared) {
+      const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 120);
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = "#ff3b30";
+      ctx.beginPath();
+      ctx.moveTo(W - 12, GROUND - 40); ctx.lineTo(W - 40, GROUND - 58); ctx.lineTo(W - 40, GROUND - 22);
+      ctx.fill();
+      ctx.font = "bold 14px Segoe UI, sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(Math.round((o.x - player.x) / 10) + "m", W - 46, GROUND - 35);
+      ctx.textAlign = "left"; ctx.globalAlpha = 1;
+    }
+  });
+  // Người chơi
+  drawPlayer();
+
+  // Hạt
+  particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life / 40);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 5, 5);
+  });
+  ctx.globalAlpha = 1;
+
+  // Level up banner
+  if (state.running && state.passed > 0 && state.passed % 5 === 0 && obstacles.some(o => o.counted && o.x > player.x - 200)) {
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.fillRect(W / 2 - 120, 30, 240, 44);
+    ctx.fillStyle = "#ffd84d";
+    ctx.font = "bold 24px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`⭐ MÀN ${state.level} ⭐`, W / 2, 60);
+    ctx.textAlign = "left";
+  }
+}
+
+function drawObstacle(o) {
+  if (o.broken) { ctx.globalAlpha = 0.25; }
+  ctx.fillStyle = o.color;
+  switch (o.name) {
+    case "rock":
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y + o.h);
+      ctx.lineTo(o.x + 8, o.y + 10);
+      ctx.lineTo(o.x + 25, o.y);
+      ctx.lineTo(o.x + 44, o.y + 12);
+      ctx.lineTo(o.x + o.w, o.y + o.h);
+      ctx.fill();
+      ctx.fillStyle = "#9a9a9a"; ctx.fillRect(o.x + 18, o.y + 10, 10, 6);
+      break;
+    case "cactus":
+      ctx.fillRect(o.x + 10, o.y, 14, o.h);
+      ctx.fillRect(o.x, o.y + 20, 8, 22); ctx.fillRect(o.x, o.y + 36, 14, 6);
+      ctx.fillRect(o.x + 26, o.y + 12, 8, 20); ctx.fillRect(o.x + 20, o.y + 28, 14, 6);
+      break;
+    case "box":
+      ctx.fillRect(o.x, o.y, o.w, o.h);
+      ctx.strokeStyle = "#7a4210"; ctx.lineWidth = 4;
+      ctx.strokeRect(o.x + 2, o.y + 2, o.w - 4, o.h - 4);
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
+      ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h); ctx.stroke();
+      break;
+    case "fire": {
+      const f = Math.sin(performance.now() / 80) * 4;
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y + o.h);
+      ctx.quadraticCurveTo(o.x - 4, o.y + 20, o.x + o.w / 2 + f, o.y);
+      ctx.quadraticCurveTo(o.x + o.w + 4, o.y + 20, o.x + o.w, o.y + o.h);
+      ctx.fill();
+      ctx.fillStyle = "#ffd23f";
+      ctx.beginPath();
+      ctx.moveTo(o.x + 10, o.y + o.h);
+      ctx.quadraticCurveTo(o.x + 8, o.y + 30, o.x + o.w / 2 - f, o.y + 18);
+      ctx.quadraticCurveTo(o.x + o.w - 8, o.y + 30, o.x + o.w - 10, o.y + o.h);
+      ctx.fill();
+      break;
+    }
+    case "wall":
+      for (let r = 0; r < o.h; r += 15) {
+        ctx.fillStyle = r % 30 ? "#a0522d" : "#8b4513";
+        ctx.fillRect(o.x, o.y + r, o.w, 14);
+      }
+      break;
+  }
+  // Dấu hỏi trên chướng ngại vật chưa hỏi
+  if (!o.asked) {
+    ctx.fillStyle = "#ffd84d";
+    ctx.font = "bold 26px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("?", o.x + o.w / 2, o.y - 10 + Math.sin(performance.now() / 200) * 4);
+    ctx.textAlign = "left";
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawPlayer() {
+  const p = player;
+  if (p.hurt > 0 && Math.floor(p.hurt / 5) % 2 === 0) return; // nhấp nháy khi bị thương
+  const x = p.x, y = p.y;
+  const leg = p.jumping ? 0 : Math.sin(p.frame) * 8;
+  // Bóng
+  ctx.fillStyle = "rgba(0,0,0,.2)";
+  ctx.beginPath(); ctx.ellipse(x + p.w / 2, GROUND + 2, 20, 5, 0, 0, Math.PI * 2); ctx.fill();
+  // Chân
+  ctx.strokeStyle = "#2c3e50"; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x + 18, y + 42); ctx.lineTo(x + 18 + leg, y + 58);
+  ctx.moveTo(x + 28, y + 42); ctx.lineTo(x + 28 - leg, y + 58);
+  ctx.stroke();
+  // Thân
+  ctx.fillStyle = "#4f63d2";
+  roundRect(x + 8, y + 18, 30, 28, 8); ctx.fill();
+  // Tay
+  ctx.strokeStyle = "#f2c79b"; ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(x + 12, y + 24); ctx.lineTo(x + 4 - leg * 0.5, y + 38);
+  ctx.moveTo(x + 34, y + 24); ctx.lineTo(x + 42 + leg * 0.5, y + 36);
+  ctx.stroke();
+  // Đầu
+  ctx.fillStyle = "#f2c79b";
+  ctx.beginPath(); ctx.arc(x + 24, y + 10, 12, 0, Math.PI * 2); ctx.fill();
+  // Mũ
+  ctx.fillStyle = "#ff3b30";
+  ctx.beginPath(); ctx.arc(x + 24, y + 6, 12, Math.PI, 0); ctx.fill();
+  ctx.fillRect(x + 24, y + 3, 16, 4);
+  // Mắt
+  ctx.fillStyle = "#1e2a4a";
+  ctx.beginPath(); ctx.arc(x + 29, y + 11, 2, 0, Math.PI * 2); ctx.fill();
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function lerpColor(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const r = Math.round(((pa >> 16) & 255) + (((pb >> 16) & 255) - ((pa >> 16) & 255)) * t);
+  const g = Math.round(((pa >> 8) & 255) + (((pb >> 8) & 255) - ((pa >> 8) & 255)) * t);
+  const bl = Math.round((pa & 255) + ((pb & 255) - (pa & 255)) * t);
+  return `rgb(${r},${g},${bl})`;
+}
+
+// ===================== Vòng lặp =====================
+function loop(ts) {
+  const dt = Math.min(50, ts - (lastTime || ts));
+  lastTime = ts;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function startGame() {
+  resetGame();
+  state.running = true;
+  $("startScreen").classList.add("hidden");
+  $("overScreen").classList.add("hidden");
+}
+
+function gameOver() {
+  state.running = false;
+  state.over = true;
+  $("quizScreen").classList.add("hidden"); currentQ = null;
+  if (state.score > best) {
+    best = state.score;
+    try { localStorage.setItem(bestKey, best); } catch (e) {}
+    $("overTitle").textContent = "🎉 Kỷ lục mới!";
+  } else {
+    $("overTitle").textContent = "Game Over!";
+  }
+  showBest();
+  $("overScore").textContent = `Điểm của bạn: ${state.score}`;
+  const total = state.correct + state.wrong;
+  $("overStats").textContent = `Màn ${state.level} • Đúng ${state.correct}/${total} câu • Vượt ${state.passed} chướng ngại vật`;
+  $("overScreen").classList.remove("hidden");
+}
+
+// ===================== Điều khiển =====================
+$("startBtn").onclick = startGame;
+$("restartBtn").onclick = () => { $("overScreen").classList.add("hidden"); $("startScreen").classList.remove("hidden"); };
+
+document.addEventListener("keydown", e => {
+  if (currentQ && !quizLocked) {
+    const map = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+    const k = map[e.key.toLowerCase()];
+    if (k !== undefined && k < currentQ.options.length) { e.preventDefault(); answer(k); }
+    return;
+  }
+  if ((e.code === "Enter" || e.code === "Space")) {
+    if (!$("startScreen").classList.contains("hidden")) { e.preventDefault(); startGame(); }
+    else if (!$("overScreen").classList.contains("hidden")) { e.preventDefault(); startGame(); }
+  }
+});
+
+// ===================== Câu hỏi theo khóa học =====================
+// Khi được nhúng trong nihongo-app, trang cha gửi câu hỏi từ vựng / Kanji / ngữ pháp của khóa học (N3, N4…).
+// Mở riêng file này thì game dùng bộ câu hỏi có sẵn ở trên.
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || e.source !== window.parent) return;
+  const data = e.data;
+  if (!data || data.type !== "quiz-runner:bank" || !data.topics) return;
+  const bank = {}, times = {};
+  for (const [name, topic] of Object.entries(data.topics)) {
+    const questions = (topic.questions || []).filter(q =>
+      typeof q.q === "string" && Array.isArray(q.options) && q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length);
+    if (questions.length) { bank[name] = questions; times[name] = Number(topic.time) || 1; }
+  }
+  if (!Object.keys(bank).length) return;
+  QUESTION_BANK = bank;
+  TOPIC_TIME = times;
+  bestKey = "quizRunnerBest:" + (data.key || "course");
+  loadBest(); showBest();
+  const tag = $("courseTag");
+  tag.textContent = data.label || "";
+  tag.classList.toggle("hidden", !data.label);
+  renderTopics();
+  // Một ván đang chơi giữ bộ câu cũ; ván sau dùng bộ mới.
+  if (!state.running) resetGame();
+});
+if (window.parent !== window) window.parent.postMessage({ type: "quiz-runner:ready" }, location.origin);
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

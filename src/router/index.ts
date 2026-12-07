@@ -73,6 +73,33 @@ const routes = [
         component: () => import('@/users/WordGameView.vue')
       },
       {
+        path: '/course/:courseId/quiz-runner',
+        name: 'course-quiz-runner',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/QuizRunnerView.vue')
+      },
+      {
+        path: '/course/:courseId/zombie-game',
+        name: 'course-zombie-game',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/ArcadeGameView.vue'),
+        props: { game: 'zombie' }
+      },
+      {
+        path: '/course/:courseId/racing-game',
+        name: 'course-racing-game',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/ArcadeGameView.vue'),
+        props: { game: 'racing' }
+      },
+      {
+        path: '/course/:courseId/climb-game',
+        name: 'course-climb-game',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/ArcadeGameView.vue'),
+        props: { game: 'climb' }
+      },
+      {
         path: '/course/:courseId/ai-conversation',
         name: 'course-ai-conversation',
         meta: { requiresAuth: true },
