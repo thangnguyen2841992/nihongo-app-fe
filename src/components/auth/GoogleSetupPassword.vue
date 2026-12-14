@@ -260,7 +260,7 @@ const setupPassword = async (): Promise<void> => {
 
   position: relative;
 
-  background: url('@/assets/images/register.jpg')
+  background: url('@/assets/images/register.webp')
   no-repeat center center / cover;
 
   padding: 30px 15px;

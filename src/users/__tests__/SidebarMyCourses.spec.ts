@@ -58,6 +58,10 @@ async function open() {
       { path: '/course/:courseId/climb-game', name: 'course-climb-game', component: { template: '<div />' } },
       { path: '/course/:courseId/ai-conversation', name: 'course-ai-conversation', component: { template: '<div />' } },
       { path: '/course/:courseId/writing', name: 'course-writing', component: { template: '<div />' } },
+      { path: '/course/:courseId/shadowing', name: 'course-shadowing', component: { template: '<div />' } },
+      { path: '/course/:courseId/duel', name: 'course-duel', component: { template: '<div />' } },
+      { path: '/course/:courseId/journey', name: 'course-journey', component: { template: '<div />' } },
+      { path: '/course/:courseId/kanji-writing', name: 'course-kanji-writing', component: { template: '<div />' } },
       {
         path: '/course/book/:bookId',
         name: 'CourseBookDetail',
@@ -228,10 +232,10 @@ it('shows the sections of N3 and N4 courses and switches from a saved book to fl
   const lists = wrapper!.findAll('.course-sections')
   expect(lists.map(list => list.attributes('aria-label'))).toEqual(['Nội dung Tiếng Nhật N3', 'Nội dung Tiếng Nhật N4'])
   expect(lists[0]!.findAll('.course-section').map(link => link.text())).toEqual([
-    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết',
+    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết', 'Karaoke nói theo', 'Đấu 1–1', 'Hành trình Nhật Bản', 'Luyện viết kanji',
   ])
   expect(lists[1]!.findAll('.course-section').map(link => link.text())).toEqual([
-    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết',
+    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết', 'Karaoke nói theo', 'Đấu 1–1', 'Hành trình Nhật Bản', 'Luyện viết kanji',
   ])
   await router.push('/course/book/12?courseId=42&lessonId=24')
   expect(wrapper!.get('[aria-current="page"]').text()).toBe('Giáo trình sách')

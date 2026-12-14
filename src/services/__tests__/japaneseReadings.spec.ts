@@ -29,7 +29,7 @@ it('marks kanji words for the hover card without adding text, and removes the ma
       ]],
     },
   })
-  const wrapper = mount(View, { props: { html: '<p>食べる。<ruby>日本<rt>にほん</rt></ruby></p>' } })
+  const wrapper = mount(View, { props: { html: '<p>食べる。<ruby>日本<rt>にほん</rt></ruby></p>' }, attachTo: document.body })
   await vi.waitFor(() => expect(wrapper.find('.jr-word').exists()).toBe(true))
   expect(mocks.post).toHaveBeenCalledWith('/api/nihongo-user/japanese/readings', { texts: ['食べる。'] })
   const word = wrapper.get('.jr-word')
@@ -81,7 +81,7 @@ it('marks Japanese runs inside Vietnamese notes without touching the Vietnamese 
       return () => withDirectives(h('div', { class: 'note', innerHTML: '<p>Ví dụ: <b>ありがとう</b> nghĩa là cảm ơn</p>' }), [[vJapaneseReadings, 'mixed']])
     },
   })
-  const wrapper = mount(Mixed)
+  const wrapper = mount(Mixed, { attachTo: document.body })
   await vi.waitFor(() => expect(wrapper.find('.jr-ja').exists()).toBe(true))
   expect(wrapper.get('.jr-ja').text()).toBe('ありがとう')
   expect(wrapper.get('.jr-ja').attributes('lang')).toBe('ja')

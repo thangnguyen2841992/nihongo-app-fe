@@ -56,6 +56,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 async function open() {
+  Element.prototype.scrollIntoView ??= () => {}
   wrapper = mount(MonitoringTopology, {
     global: { stubs: { RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } } },
   })
@@ -86,7 +87,7 @@ it('renders all six target icons, statuses and correct detail links', async () =
 })
 it('filters the map by target type without a new request', async () => {
   await open()
-  expect(wrapper!.find('select').exists()).toBe(false)
+  expect(wrapper!.find('.map-layout select').exists()).toBe(false)
   await wrapper!.get('[data-type="MYSQL_JDBC"]').trigger('click')
   expect(wrapper!.findAll('.target-node')).toHaveLength(1)
   await wrapper!.get('.tree-all').trigger('click')

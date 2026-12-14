@@ -563,7 +563,7 @@ onMounted(async () => {
 
   padding: 20px;
 
-  background: url('@/assets/images/background.jpg') no-repeat center / cover;
+  background: url('@/assets/images/background.webp') no-repeat center / cover;
 }
 
 

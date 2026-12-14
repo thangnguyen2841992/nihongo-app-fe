@@ -1,0 +1,7 @@
+/* Avatar frames bought in the coin shop (Cosmetic FRAME_* on the server). Add to any round avatar element. */
+.frame-sakura { box-shadow: 0 0 0 3px #ffc9de, 0 0 0 5px #f783ac !important; }
+.frame-wave { box-shadow: 0 0 0 3px #a5d8ff, 0 0 0 5px #1c7ed6 !important; }
+.frame-fuji { box-shadow: 0 0 0 3px #f8f9fa, 0 0 0 5px #5f3dc4 !important; }
+.frame-ninja { box-shadow: 0 0 0 3px #495057, 0 0 0 5px #212529 !important; }
+.frame-gold { box-shadow: 0 0 0 3px #ffe066, 0 0 0 5px #f08c00, 0 0 10px 4px rgb(255 212 59 / 55%) !important; }
+.game-title-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #f3f0ff; color: #5f3dc4; font-size: 11px; font-weight: 700; white-space: nowrap; vertical-align: middle; }

@@ -55,7 +55,7 @@ function courseName(id: number) { return props.courses.find(c => c.courseId === 
       <form class="study-goal-form" @submit.prevent="save">
         <label>Thẻ mỗi ngày<input v-model.number="goal.dailyCards" type="number" min="0" max="200" required class="form-control"></label>
         <label>Bài mỗi ngày<input v-model.number="goal.dailyAttempts" type="number" min="0" max="20" required class="form-control"></label>
-        <label class="study-reminder-toggle"><input v-model="goal.remindersEnabled" type="checkbox"> Nhắc ôn và khóa sắp hết hạn trong ứng dụng</label>
+        <label class="study-reminder-toggle"><input v-model="goal.remindersEnabled" type="checkbox"> Nhắc ôn, khóa sắp hết hạn, báo cáo tuần và nhắc giữ chuỗi qua email</label>
         <p class="study-meta">Đặt 0 để bỏ một mục tiêu. Cần chọn ít nhất một mục tiêu.</p>
         <button class="study-button" :disabled="saving">{{ saving ? 'Đang lưu...' : 'Lưu mục tiêu' }}</button>
         <p v-if="message" :role="failed ? 'alert' : 'status'" :class="{ 'study-error': failed }">{{ message }}</p>

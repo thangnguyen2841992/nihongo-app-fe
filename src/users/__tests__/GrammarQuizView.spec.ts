@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import GrammarQuiz from '../GrammarQuizView.vue'
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), route: { params: { courseId: '42' } } }))
+const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), route: { params: { courseId: '42' }, query: {} as Record<string, string> } }))
 vi.mock('@/api/authApi', () => ({ gatewayUrl: { get: mocks.get, post: mocks.post } }))
 vi.mock('vue-router', () => ({ useRoute: () => mocks.route }))
 vi.mock('@/services/japaneseReadings', () => ({ vJapaneseReadings: {}, japaneseReadingPrefs: { furigana: true, hanViet: true, meaning: false } }))
@@ -72,10 +72,10 @@ it('moves on by itself after a right answer but waits on a wrong one to show the
   expect(wrapper.get('.review-sentence').text()).toBe('あしたから 旅行［なんです］。')
 })
 
-it('explains that the grammar quiz is only for N4 courses', async () => {
+it('explains which courses have the grammar quiz', async () => {
   mocks.get.mockRejectedValue({ response: { status: 404 } })
   const wrapper = open(); await flushPromises()
-  expect(wrapper.get('[role="alert"]').text()).toContain('chỉ có cho khóa N4')
+  expect(wrapper.get('[role="alert"]').text()).toContain('hiện có cho khóa N4')
 })
 
 it('uses the TRY! N3 wording for N3 courses', async () => {
