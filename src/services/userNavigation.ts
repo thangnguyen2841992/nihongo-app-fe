@@ -26,6 +26,14 @@ export const userNavigationGroups: UserNavigationGroup[] = [
     ],
   },
   {
+    id: 'game', icon: 'bi-trophy', label: 'Thi đua', items: [
+      { to: '/user/game', icon: 'bi-stars', label: 'Góc thi đua' },
+      { to: '/user/boss', icon: 'bi-emoji-angry', label: 'Boss tuần' },
+      { to: '/user/friends', icon: 'bi-people', label: 'Bạn bè' },
+      { to: '/user/shop', icon: 'bi-bag-heart', label: 'Cửa hàng' },
+    ],
+  },
+  {
     id: 'commerce', icon: 'bi-bag-heart', label: 'Khóa học & thanh toán', items: [
       { to: '/courses', icon: 'bi-compass', label: 'Khám phá khóa học' },
       { to: '/wallet', icon: 'bi-wallet2', label: 'Ví của tôi' },

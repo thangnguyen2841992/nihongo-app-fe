@@ -34,7 +34,7 @@ it.each([
   await router.push('/login' + query)
   await router.isReady()
   const wrapper = mount({ template: '<router-view />' }, { global: { plugins: [router] } })
-  await wrapper.get('input[type="email"]').setValue('user@example.com')
+  await wrapper.get('input[autocomplete="username"]').setValue('user@example.com')
   await wrapper.get('form').trigger('submit')
   await flushPromises()
   expect(gatewayUrl.get).not.toHaveBeenCalled()

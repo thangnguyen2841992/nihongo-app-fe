@@ -2,7 +2,7 @@
 
 export const MAX_TEXT = 200
 
-export interface ScenarioView { id: string; title: string; icon: string; aiRole: string; learnerRole: string; mission: string }
+export interface ScenarioView { id: string; title: string; icon: string; aiRole: string; learnerRole: string; mission: string; quest?: boolean }
 export interface FocusUnit { unit: number; name: string }
 export interface SessionItem {
   id: string; scenario: string; title: string; unit: number | null; unitName: string | null
@@ -22,6 +22,8 @@ export interface Session {
   unit: number | null; unitName: string | null; level: string; status: 'ACTIVE' | 'FINISHED'; goalReached: boolean
   learnerTurns: number; maxTurns: number; hintsLeft: number; dailyLimit: number; usedToday: number
   turns: Turn[]; summary: Summary | null
+  /** A mystery quest: the AI hides an answer the learner must find out. */
+  quest?: boolean
 }
 export interface Hint { japanese: string; vietnamese: string }
 export interface Hints { hints: Hint[]; hintsLeft: number }
@@ -72,4 +74,14 @@ export function notebookCard(word: NewWord, courseId: number | null) {
     back: reading && reading !== front ? `${reading} — ${word.meaning.trim()}` : word.meaning.trim(),
     note: 'Từ mới từ luyện hội thoại AI',
   }
+}
+
+/** XP of a mystery quest solved (as rewarded by the server). */
+export const QUEST_XP = 40
+
+/** Stars for a solved mystery quest: fewer lines are better (3 stars within 4 lines, 2 within 8). */
+export function questStars(learnerTurns: number) {
+  if (learnerTurns <= 4) return 3
+  if (learnerTurns <= 8) return 2
+  return 1
 }

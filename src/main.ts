@@ -8,6 +8,7 @@ import './assets/main.css'
 import './assets/workspace-ui.css'
 import './assets/learner-theme.css'
 import './assets/design-system.css'
+import './assets/game-frames.css'
 
 import App from './App.vue'
 import router from './router'

@@ -59,6 +59,10 @@ function sections(course: MyCourse) {
     { name: 'course-climb-game', label: 'Leo núi Phú Sĩ', icon: 'bi-flag', to: { name: 'course-climb-game', params } },
     { name: 'course-ai-conversation', label: 'Hội thoại AI', icon: 'bi-chat-dots', to: { name: 'course-ai-conversation', params } },
     { name: 'course-writing', label: 'Luyện viết', icon: 'bi-pencil', to: { name: 'course-writing', params } },
+    { name: 'course-shadowing', label: 'Karaoke nói theo', icon: 'bi-mic', to: { name: 'course-shadowing', params } },
+    { name: 'course-duel', label: 'Đấu 1–1', icon: 'bi-people', to: { name: 'course-duel', params } },
+    { name: 'course-journey', label: 'Hành trình Nhật Bản', icon: 'bi-map', to: { name: 'course-journey', params } },
+    { name: 'course-kanji-writing', label: 'Luyện viết kanji', icon: 'bi-brush', to: { name: 'course-kanji-writing', params } },
   ]
 }
 function isSectionCurrent(course: MyCourse, name: string) {
@@ -188,8 +192,7 @@ onBeforeUnmount(() => {
           ><i class="bi bi-book" aria-hidden="true"></i
           ><span
             ><span class="course-title"
-              ><strong>{{ course.courseName }}</strong>
-              <span class="course-progress">({{ progress(course) }}%)</span></span
+              ><strong>{{ course.courseName }}</strong>{{ ' ' }}<span class="course-progress">({{ progress(course) }}%)</span></span
             ><small v-if="opening === course.courseId || !course.startedAt">{{
               opening === course.courseId ? 'Đang mở…' : 'Bắt đầu học'
             }}</small></span

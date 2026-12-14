@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import VocabularyQuiz from '../VocabularyQuizView.vue'
 import JapaneseText from '@/components/common/JapaneseText.vue'
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), route: { params: { courseId: '42' } } }))
+const mocks = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), route: { params: { courseId: '42' }, query: {} as Record<string, string> } }))
 vi.mock('@/api/authApi', () => ({ gatewayUrl: { get: mocks.get, post: mocks.post } }))
 vi.mock('vue-router', () => ({ useRoute: () => mocks.route }))
 vi.mock('@/services/japaneseReadings', () => ({ vJapaneseReadings: {}, japaneseReadingPrefs: { furigana: true, hanViet: true, meaning: false } }))

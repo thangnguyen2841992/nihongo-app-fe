@@ -73,7 +73,7 @@ onMounted(load)
       <code>gemini.daily-limits</code> (hoặc biến môi trường <code>GEMINI_DAILY_LIMITS</code>) cho nihongo-user, ví dụ
       <code>gemini-3.1-flash-lite=500,gemini-3.5-flash-lite=500</code>.
     </p>
-    <p v-if="report?.models.some(row => row.rateLimited > 0)" class="ops-muted">
+    <p v-if="report?.models?.some(row => row.rateLimited > 0)" class="ops-muted">
       Có request bị Gemini chặn vì quá giới hạn: hết lượt trong ngày, hoặc gửi quá nhiều trong một phút.
     </p>
   </section>

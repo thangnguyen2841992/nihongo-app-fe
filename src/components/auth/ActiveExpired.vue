@@ -92,7 +92,7 @@ const resendEmail = async () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: url('@/assets/images/register.jpg') no-repeat center/cover;
+  background: url('@/assets/images/register.webp') no-repeat center/cover;
 }
 
 .card {

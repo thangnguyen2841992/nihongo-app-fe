@@ -57,7 +57,7 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
   pointer-events: none;
   background:
     linear-gradient(110deg, rgb(244 250 252 / 93%) 0%, rgb(244 250 252 / 82%) 46%, rgb(244 250 252 / 70%) 100%),
-    url('../assets/user-background-v2.jpg') center / cover no-repeat;
+    url('../assets/user-background-v2.webp') center / cover no-repeat;
 }
 .layout.user-background::after {
   content: '';

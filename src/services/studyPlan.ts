@@ -49,7 +49,8 @@ export function startPlanPolling(ownerKey: string) {
   stopPlanPolling()
   owner = ownerKey
   void refreshPlan(true)
-  timer = setInterval(() => void refreshPlan(), POLL_MS)
+  // A hidden tab skips the poll; focusing the tab again reloads the plan.
+  timer = setInterval(() => { if (!document.hidden) void refreshPlan() }, POLL_MS)
   window.addEventListener('focus', onFocus)
 }
 export function stopPlanPolling() {

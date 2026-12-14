@@ -10,7 +10,7 @@ import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue
 import { useJapaneseSpeech } from '@/services/japaneseSpeech'
 import { useSpeechInput } from '@/composables/useSpeechInput'
 import {
-  leftToday, MAX_TEXT, notebookCard, sendBlocker, statusLabel,
+  leftToday, MAX_TEXT, notebookCard, QUEST_XP, questStars, sendBlocker, statusLabel,
   type Hint, type Hints, type NewWord, type Options, type Session, type Turn,
 } from './aiConversation'
 
@@ -38,6 +38,8 @@ const chatLog = ref<HTMLElement>()
 const input = ref<HTMLTextAreaElement>()
 
 const selectedScenario = computed(() => options.value?.scenarios.find((item) => item.id === scenario.value) ?? null)
+const everydayScenarios = computed(() => (options.value?.scenarios ?? []).filter((item) => !item.quest))
+const questScenarios = computed(() => (options.value?.scenarios ?? []).filter((item) => item.quest))
 const blocker = computed(() => (session.value ? sendBlocker(session.value) : ''))
 const finished = computed(() => session.value?.status === 'FINISHED')
 const canStart = computed(() => !!options.value && leftToday(options.value) > 0 && !busy.value)
@@ -104,6 +106,9 @@ async function loadOptions() {
   loadError.value = ''
   try {
     options.value = (await gatewayUrl.get<Options>(`${base.value}/options`)).data
+    // Opened from the journey map or the game hub with a scene to play.
+    const wanted = typeof route.query.scenario === 'string' ? route.query.scenario : ''
+    if (wanted && options.value.scenarios.some((item) => item.id === wanted)) scenario.value = wanted
   } catch (error) {
     loadError.value = message(error, 'Chưa tải được dữ liệu luyện hội thoại.')
   } finally {
@@ -319,7 +324,7 @@ onMounted(async () => {
       <section class="study-panel talk-section" aria-labelledby="scene-title">
         <h2 id="scene-title">Chọn tình huống</h2>
         <ul class="scene-grid">
-          <li v-for="item in options.scenarios" :key="item.id">
+          <li v-for="item in everydayScenarios" :key="item.id">
             <button type="button" class="scene-tile" :class="{ selected: scenario === item.id }" :aria-pressed="scenario === item.id" @click="scenario = item.id">
               <i class="bi" :class="item.icon" aria-hidden="true"></i>
               <strong>{{ item.title }}</strong>
@@ -327,6 +332,20 @@ onMounted(async () => {
             </button>
           </li>
         </ul>
+
+        <template v-if="questScenarios.length">
+          <h3 class="quest-heading"><i class="bi bi-incognito" aria-hidden="true"></i> Nhiệm vụ bí ẩn <span class="quest-xp">+{{ QUEST_XP }} XP</span></h3>
+          <p class="quest-intro">AI giữ một bí mật. Hãy hỏi bằng tiếng Nhật để tìm ra đáp án — càng ít câu càng nhiều sao.</p>
+          <ul class="scene-grid">
+            <li v-for="item in questScenarios" :key="item.id">
+              <button type="button" class="scene-tile quest" :class="{ selected: scenario === item.id }" :aria-pressed="scenario === item.id" @click="scenario = item.id">
+                <i class="bi" :class="item.icon" aria-hidden="true"></i>
+                <strong>{{ item.title }}</strong>
+                <span class="scene-role">AI: {{ item.aiRole }}</span>
+              </button>
+            </li>
+          </ul>
+        </template>
 
         <div v-if="selectedScenario" class="scene-brief">
           <p><b>Vai của bạn:</b> {{ selectedScenario.learnerRole }} · <b>AI đóng vai:</b> {{ selectedScenario.aiRole }}</p>
@@ -499,6 +518,10 @@ onMounted(async () => {
             <i class="bi" :class="session.summary.goalReached ? 'bi-trophy-fill' : 'bi-flag'" aria-hidden="true"></i>
             {{ session.summary.goalReached ? 'Bạn đã hoàn thành nhiệm vụ!' : 'Chưa hoàn thành nhiệm vụ — thử lại lần nữa nhé.' }}
           </p>
+          <p v-if="session.quest && session.summary.goalReached" class="quest-stars" :aria-label="`${questStars(session.learnerTurns)} trên 3 sao`">
+            <i v-for="n in 3" :key="n" class="bi" :class="n <= questStars(session.learnerTurns) ? 'bi-star-fill' : 'bi-star'" aria-hidden="true"></i>
+            <span>Giải được sau {{ session.learnerTurns }} câu · +{{ QUEST_XP }} XP</span>
+          </p>
           <p class="review-overall">{{ session.summary.overall }}</p>
 
           <template v-if="session.summary.strengths.length">
@@ -565,6 +588,13 @@ onMounted(async () => {
 .scene-role { font-size: 12px; color: #5b7682; }
 .scene-tile:hover { border-color: #8fc5d6; background: #f3fbfd; }
 .scene-tile.selected { border-color: #0a7a9e; background: #e4f6fa; box-shadow: inset 0 0 0 1px #0a7a9e; }
+.quest-heading { display: flex; align-items: center; gap: 8px; margin: 22px 0 4px; color: #4b2a7a; font-size: 16px; font-weight: 700; }
+.quest-xp { padding: 2px 8px; border-radius: 999px; background: #f1e8ff; color: #5b2ca0; font-size: 12px; }
+.quest-intro { margin: 0 0 10px !important; font-size: 14px; }
+.scene-tile.quest > i { color: #6b3bb5; }
+.scene-tile.quest.selected { border-color: #6b3bb5; background: #f5efff; box-shadow: inset 0 0 0 1px #6b3bb5; }
+.quest-stars { display: flex; align-items: center; gap: 4px; color: #e0a100; font-size: 22px; }
+.quest-stars span { margin-left: 8px; color: #5b7682; font-size: 14px; }
 .scene-brief { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #f5fafc; color: #24434f; font-size: 14px; }
 .scene-brief p { margin: 2px 0; }
 .start-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; }

@@ -80,3 +80,33 @@ it('ignores frames from a previous connection and after the screen is disposed',
   second({ body: 'delayed after leaving' })
   expect(receive.mock.calls).toEqual([[{ body: 'current' }], [{ body: 'new' }]])
 })
+
+it('shares one socket per endpoint between screens and closes it with the last one', () => {
+  const unsubscribe = vi.fn()
+  const statusA = vi.fn(), statusB = vi.fn(), receiveA = vi.fn(), receiveB = vi.fn()
+  const stopA = connectAuthenticatedRealtime('/shared', subscribe => subscribe('/user/queue/a', receiveA), statusA)
+  expect(mocks.clients).toHaveLength(1)
+  const client = mocks.clients[0]
+  client.subscribe.mockReturnValue({ unsubscribe })
+  client.options.onConnect()
+  expect(statusA).toHaveBeenLastCalledWith('live')
+
+  // A screen opened later joins the live socket at once.
+  const stopB = connectAuthenticatedRealtime('/shared', subscribe => subscribe('/user/queue/b', receiveB), statusB)
+  expect(mocks.clients).toHaveLength(1)
+  expect(statusB).toHaveBeenLastCalledWith('live')
+  expect(client.subscribe.mock.calls.map((call: unknown[]) => call[0])).toEqual(['/user/queue/a', '/user/queue/b'])
+
+  stopA()
+  expect(unsubscribe).toHaveBeenCalledOnce()
+  expect(client.deactivate).not.toHaveBeenCalled()
+  client.subscribe.mock.calls[1][1]({ body: 'still listening' })
+  expect(receiveB).toHaveBeenCalledWith({ body: 'still listening' })
+  stopB()
+  expect(client.deactivate).toHaveBeenCalledOnce()
+
+  // The next screen opens a fresh socket.
+  const stopC = connectAuthenticatedRealtime('/shared', vi.fn(), vi.fn())
+  expect(mocks.clients).toHaveLength(2)
+  stopC()
+})

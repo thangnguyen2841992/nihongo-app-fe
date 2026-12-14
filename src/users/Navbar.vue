@@ -6,6 +6,8 @@ import { getUserProfile, type UserProfile } from '@/services/userProfile'
 import NotificationBell from '@/components/common/NotificationBell.vue'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import NavbarPlanTicker from '@/components/common/NavbarPlanTicker.vue'
+import GameStatusChip from '@/components/game/GameStatusChip.vue'
+import { frameClass, gameToday } from '@/api/game'
 import {useRouter} from "vue-router"
 import {logout} from "@/services/authState.ts"
 import { openJapaneseAiPopup } from '@/services/japaneseAiPopup'
@@ -287,6 +289,8 @@ const goToWallet = () => {
         </RouterLink>
 
 
+        <GameStatusChip v-if="(role || '').replace(/^ROLE_/, '') === 'USER'" />
+
         <NotificationBell />
 
         <!-- WALLET -->
@@ -326,7 +330,7 @@ const goToWallet = () => {
             :aria-expanded="accountOpen"
             @click="toggleAccount"
           >
-            <span class="avatar" aria-hidden="true">{{ (name || email || 'U').charAt(0).toUpperCase() }}</span>
+            <span class="avatar" :class="frameClass(gameToday?.frame)" aria-hidden="true">{{ (name || email || 'U').charAt(0).toUpperCase() }}</span>
             <span class="user-detail">
               <span class="user-name">{{ name || 'Người dùng' }}</span>
               <span class="user-email">{{ email }}</span>
@@ -336,7 +340,7 @@ const goToWallet = () => {
 
           <section v-if="accountOpen" id="user-account-panel" class="account-panel" aria-label="Thông tin tài khoản">
             <div class="account-panel-header">
-              <span class="account-panel-avatar" aria-hidden="true">{{ (name || email || 'U').charAt(0).toUpperCase() }}</span>
+              <span class="account-panel-avatar" :class="frameClass(gameToday?.frame)" aria-hidden="true">{{ (name || email || 'U').charAt(0).toUpperCase() }}</span>
               <div>
                 <strong>{{ profile?.fullName || name || 'Người dùng' }}</strong>
                 <span>{{ email }}</span>

@@ -40,6 +40,10 @@ const routes = [
       {path: 'user/assignments', meta: {requiresAuth: true}, component: () => import('@/users/AssignmentsView.vue')},
       {path: 'user/attempts/:id', meta: {requiresAuth: true}, component: () => import('@/users/OnlineAttemptView.vue')},
       {path: 'user/learning-plan', meta: {requiresAuth: true}, component: () => import('@/users/LearningPlanView.vue')},
+      {path: 'user/game', name: 'game-hub', meta: {requiresAuth: true}, component: () => import('@/users/GameHubView.vue')},
+      {path: 'user/boss', name: 'weekly-boss', meta: {requiresAuth: true}, component: () => import('@/users/BossBattleView.vue')},
+      {path: 'user/shop', name: 'game-shop', meta: {requiresAuth: true}, component: () => import('@/users/ShopView.vue')},
+      {path: 'user/friends', name: 'game-friends', meta: {requiresAuth: true}, component: () => import('@/users/FriendsView.vue')},
       {path: 'user/english', name: 'english-self-study', meta: {requiresAuth: true}, component: () => import('@/users/EnglishSelfStudyView.vue')},
       {path: 'user/expenses', name: 'expenses', meta: {requiresAuth: true}, component: () => import('@/users/ExpensesView.vue')},
       {
@@ -104,6 +108,30 @@ const routes = [
         name: 'course-ai-conversation',
         meta: { requiresAuth: true },
         component: () => import('@/users/AiConversationView.vue')
+      },
+      {
+        path: '/course/:courseId/journey',
+        name: 'course-journey',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/JourneyMapView.vue')
+      },
+      {
+        path: '/course/:courseId/duel',
+        name: 'course-duel',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/DuelView.vue')
+      },
+      {
+        path: '/course/:courseId/kanji-writing',
+        name: 'course-kanji-writing',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/KanjiWritingView.vue')
+      },
+      {
+        path: '/course/:courseId/shadowing',
+        name: 'course-shadowing',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/ShadowingView.vue')
       },
       {
         path: '/course/:courseId/writing',
