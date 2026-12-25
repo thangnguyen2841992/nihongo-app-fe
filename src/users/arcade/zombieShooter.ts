@@ -227,8 +227,8 @@ export const createZombieShooter: GameFactory = (canvas, hooks): ArcadeGame => {
 
   function draw() {
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND)
-    sky.addColorStop(0, '#0d1b2a')
-    sky.addColorStop(1, '#3a2f5b')
+    sky.addColorStop(0, '#081216')
+    sky.addColorStop(1, '#235654')
     ctx.fillStyle = sky
     ctx.fillRect(0, 0, WIDTH, HEIGHT)
     ctx.fillStyle = '#fff'
@@ -236,13 +236,13 @@ export const createZombieShooter: GameFactory = (canvas, hooks): ArcadeGame => {
     ctx.globalAlpha = 1
     ctx.fillStyle = '#f6f1c7'
     ctx.beginPath(); ctx.arc(820, 70, 34, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = '#3a2f5b'
+    ctx.fillStyle = '#1c4448'
     ctx.beginPath(); ctx.arc(806, 62, 30, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = '#2a2140'
+    ctx.fillStyle = '#153a3b'
     for (const g of graves) { roundRect(ctx, g.x, GROUND - g.h, 26, g.h + 4, 10); ctx.fill() }
-    ctx.fillStyle = '#2e3b24'
+    ctx.fillStyle = '#0f2a2a'
     ctx.fillRect(0, GROUND, WIDTH, HEIGHT - GROUND)
-    ctx.fillStyle = '#3d4f2f'
+    ctx.fillStyle = '#1b463d'
     ctx.fillRect(0, GROUND, WIDTH, 6)
     // barricade the zombies must break through
     ctx.fillStyle = '#6d4c41'

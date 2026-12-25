@@ -460,19 +460,14 @@ const save = async () => {
 
   max-width: 95vw;
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 24px;
 
   padding: 24px;
 
   box-shadow:
-    0 20px 60px rgba(
-      0,
-      0,
-      0,
-      0.18
-    );
+    0 20px 60px rgb(0 0 0 / 54%);
 }
 
 .modal-header {
@@ -508,7 +503,7 @@ const save = async () => {
 
 .close-btn:hover:not(:disabled) {
 
-  background: #f1f5f9;
+  background: var(--surface-2);
 
   border-radius: 10px;
 }
@@ -524,19 +519,15 @@ const save = async () => {
 
   border-radius: 14px;
 
-  border: 1px solid #dce7ed;
+  border: 1px solid var(--line);
 }
 
 .custom-input:focus {
 
-  border-color: #069fcd;
+  border-color: var(--jade);
 
   box-shadow:
-    0 0 0 4px rgba(6,
-      159,
-      205,
-      0.12
-    );
+    0 0 0 4px rgb(var(--jade-rgb) / 12%);
 }
 
 .modal-actions {
@@ -558,9 +549,9 @@ const save = async () => {
 
   border-radius: 12px;
 
-  background: #eef2f7;
+  background: var(--surface-3);
 
-  color: #445d69;
+  color: var(--text-soft);
 
   font-weight: 600;
 
@@ -571,7 +562,7 @@ const save = async () => {
 
 .cancel-btn:hover:not(:disabled) {
 
-  background: #e0eaef;
+  background: var(--surface-3);
 }
 
 .cancel-btn:disabled {
@@ -600,11 +591,11 @@ const save = async () => {
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-weight: 600;
 
@@ -659,7 +650,7 @@ const save = async () => {
     0.4
   );
 
-  border-top-color: white;
+  border-top-color: var(--surface);
 
   border-radius: 50%;
 
@@ -695,9 +686,9 @@ const save = async () => {
 
   border-radius: 10px;
 
-  background: #f4f7ff;
+  background: var(--surface-2);
 
-  color: #007da3;
+  color: var(--jade);
 
   font-size: 13px;
 
@@ -720,7 +711,7 @@ const save = async () => {
 
   height: 3px;
 
-  background: #d4eefa;
+  background: var(--jade-wash);
 }
 
 .saving-loading-bar {
@@ -737,8 +728,8 @@ const save = async () => {
 
   background: linear-gradient(
     90deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
   animation:
@@ -780,9 +771,9 @@ const save = async () => {
 
   border-radius: 12px;
 
-  background: white;
+  background: var(--surface);
 
-  border: 1px solid #dce7ed;
+  border: 1px solid var(--line);
 
   font-weight: 700;
 
@@ -793,18 +784,18 @@ const save = async () => {
 
 .tool-btn:hover:not(:disabled) {
 
-  background: #f4f8ff;
+  background: var(--surface-2);
 }
 
 .tool-btn.active {
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   border-color: transparent;
 }
@@ -826,7 +817,7 @@ const save = async () => {
 
   font-weight: 700;
 
-  color: #4d6570;
+  color: var(--text-soft);
 
   margin-bottom: 8px;
 }
@@ -835,7 +826,7 @@ const save = async () => {
 
   min-height: 120px;
 
-  border: 1px solid #dce7ed;
+  border: 1px solid var(--line);
 
   border-radius: 14px;
 
@@ -843,7 +834,7 @@ const save = async () => {
 
   outline: none;
 
-  background: white;
+  background: var(--surface);
 
   line-height: 1.8;
 
@@ -855,19 +846,15 @@ const save = async () => {
 
 .rich-editor:focus {
 
-  border-color: #069fcd;
+  border-color: var(--jade);
 
   box-shadow:
-    0 0 0 4px rgba(6,
-      159,
-      205,
-      0.12
-    );
+    0 0 0 4px rgb(var(--jade-rgb) / 12%);
 }
 
 .rich-editor.editor-disabled {
 
-  background: #f8fafc;
+  background: var(--surface-2);
 
   cursor: not-allowed;
 

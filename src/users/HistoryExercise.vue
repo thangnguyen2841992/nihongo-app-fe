@@ -50,18 +50,21 @@ const drawScoreChart = async (id: number) => {
     data: {
       labels: chronological.map((_, i) => `Lần ${totalElements.value - page.value * 20 - results.value.length + i + 1}`),
       datasets: [
-        { label: 'Điểm', data: chronological.map(r => r.score), borderColor: '#036786', yAxisID: 'score' },
-        { label: 'Câu đúng', data: chronological.map(r => r.correctCount), borderColor: '#16803C', yAxisID: 'question' },
-        { label: 'Câu sai', data: chronological.map(r => r.wrongCount), borderColor: '#C62828', yAxisID: 'question' },
-        { label: 'Chưa trả lời', data: chronological.map(r => r.unansweredCount ?? null), borderColor: '#d97706', yAxisID: 'question' }
+        { label: 'Điểm', data: chronological.map(r => r.score), borderColor: '#6fd3b4', yAxisID: 'score' },
+        { label: 'Câu đúng', data: chronological.map(r => r.correctCount), borderColor: '#92c7f0', yAxisID: 'question' },
+        { label: 'Câu sai', data: chronological.map(r => r.wrongCount), borderColor: '#f39a8f', yAxisID: 'question' },
+        { label: 'Chưa trả lời', data: chronological.map(r => r.unansweredCount ?? null), borderColor: '#e0bc6e', yAxisID: 'question' }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
+      // Canvas không đọc được biến CSS: các mã màu ở đây khớp với theme-tokens.css.
+      plugins: { legend: { labels: { color: '#cfdeda' } } },
       scales: {
-        score: { type: 'linear', position: 'left', min: 0, max: 100, title: { display: true, text: 'Điểm (%)' } },
-        question: { type: 'linear', position: 'right', beginAtZero: true, ticks: { precision: 0 }, grid: { drawOnChartArea: false } }
+        x: { ticks: { color: '#a3b8b4' }, grid: { color: '#26404a' } },
+        score: { type: 'linear', position: 'left', min: 0, max: 100, ticks: { color: '#a3b8b4' }, grid: { color: '#26404a' }, title: { display: true, text: 'Điểm (%)', color: '#a3b8b4' } },
+        question: { type: 'linear', position: 'right', beginAtZero: true, ticks: { precision: 0, color: '#a3b8b4' }, grid: { drawOnChartArea: false } }
       }
     }
   })
@@ -591,8 +594,8 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
 <style scoped>
 .history-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin-top: 20px; }
-.legacy-note { padding: 12px; border-radius: 10px; background: #fff7e6; color: #785019; font-size: 14px; }
-.attempt-details { padding: 18px; margin-bottom: 20px; border: 1px solid var(--learn-border); border-radius: 16px; background: #fff; scroll-margin-top: 80px; }
+.legacy-note { padding: 12px; border-radius: 10px; background: var(--gold-wash); color: var(--gold); font-size: 14px; }
+.attempt-details { padding: 18px; margin-bottom: 20px; border: 1px solid var(--learn-border); border-radius: 16px; background: var(--surface); scroll-margin-top: 80px; }
 .detail-heading { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .detail-heading h2 { font-size: 20px; margin: 0; }
 .answer-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; padding: 12px 0; border-top: 1px solid var(--learn-border); }
@@ -662,7 +665,7 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   border-radius: 12px;
 
-  background: white;
+  background: var(--surface);
 
   color: var(--learn-heading);
 
@@ -672,7 +675,7 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   cursor: pointer;
 
-  box-shadow: 0 4px 14px rgba(36, 62, 73, .08);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 24%);
 
   transition: .2s;
 
@@ -736,13 +739,13 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   justify-content: center;
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 20px;
 
   text-align: center;
 
-  box-shadow: 0 4px 20px rgba(36, 62, 73, .05);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 15%);
 
 }
 
@@ -804,13 +807,13 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   padding: 18px;
 
-  background: white;
+  background: var(--surface);
 
   border: 1px solid var(--learn-border);
 
   border-radius: 16px;
 
-  box-shadow: 0 4px 18px rgba(36, 62, 73, .05);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 15%);
 
 }
 
@@ -860,21 +863,21 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
 .number.good {
 
-  color: #16a34a;
+  color: var(--moss);
 
 }
 
 
 .number.bad {
 
-  color: #dc2626;
+  color: var(--crimson);
 
 }
 
 
 .number.unanswered {
 
-  color: #d97706;
+  color: var(--gold);
 
 }
 
@@ -898,7 +901,7 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
 .history-section {
 
-  background: white;
+  background: var(--surface);
 
   border: 1px solid var(--learn-border);
 
@@ -906,7 +909,7 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   overflow: hidden;
 
-  box-shadow: 0 5px 24px rgba(36, 62, 73, .06);
+  box-shadow: 0 5px 24px rgb(0 0 0 / 18%);
 
 }
 
@@ -1146,9 +1149,9 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   border-radius: 8px;
 
-  background: #dcfce7;
+  background: var(--moss-wash);
 
-  color: #15803d;
+  color: var(--moss);
 
   font-weight: 700;
 
@@ -1163,9 +1166,9 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   border-radius: 8px;
 
-  background: #fee2e2;
+  background: var(--crimson-wash);
 
-  color: #dc2626;
+  color: var(--crimson);
 
   font-weight: 700;
 
@@ -1180,9 +1183,9 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
   border-radius: 8px;
 
-  background: #fef3c7;
+  background: var(--gold-wash);
 
-  color: #b45309;
+  color: var(--gold);
 
   font-weight: 700;
 
@@ -1214,9 +1217,9 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
 .score.excellent {
 
-  background: #dcfce7;
+  background: var(--moss-wash);
 
-  color: #15803d;
+  color: var(--moss);
 
 }
 
@@ -1232,18 +1235,18 @@ onBeforeUnmount(() => { disposed = true; ++requestId; controller?.abort(); destr
 
 .score.normal {
 
-  background: #fef3c7;
+  background: var(--gold-wash);
 
-  color: #b45309;
+  color: var(--gold);
 
 }
 
 
 .score.bad {
 
-  background: #fee2e2;
+  background: var(--crimson-wash);
 
-  color: #dc2626;
+  color: var(--crimson);
 
 }
 

@@ -294,15 +294,15 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
         class="card"
       >
 
-        <!-- TOP BADGE -->
-        <div class="badge" v-if="course.active">
-          {{ course.active === 'ACTIVE' ? 'Đang mở' : course.active }}
+        <!-- TITLE + BADGE -->
+        <div class="card-head">
+          <h3 class="course-name">
+            {{ course.courseName }}
+          </h3>
+          <div class="badge" v-if="course.active">
+            {{ course.active === 'ACTIVE' ? 'Đang mở' : course.active }}
+          </div>
         </div>
-
-        <!-- TITLE -->
-        <h3 class="course-name">
-          {{ course.courseName }}
-        </h3>
 
         <!-- DESC -->
         <p class="desc">
@@ -478,22 +478,22 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 
 <style scoped>
 .course-status .bi-circle-fill { font-size: 8px; vertical-align: middle; margin-right: 4px; }
-.purchase-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid #b7dfc6; border-radius: 12px; background: #eefaf2; color: #24583a; }
+.purchase-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--moss-line); border-radius: 12px; background: var(--moss-wash); color: var(--moss); }
 .purchase-done p { margin: 0; }
 .purchase-done i { margin-right: 6px; }
-.purchase-error { color: #b42318; }
+.purchase-error { color: var(--crimson); }
 .wallet-line a, .purchase-error a { font-weight: 600; }
 .syllabus { margin: 8px 0 4px; font-size: 13px; }
-.link-button { padding: 0; border: 0; background: none; color: #036786; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.link-button { padding: 0; border: 0; background: none; color: var(--jade); font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .purchase-actions { display: flex; align-items: center; gap: 12px; }
 .purchase-actions .btn { width: auto; padding: 8px 16px; }
 .syllabus ul { margin: 6px 0 0; padding-left: 18px; }
-.syllabus small { color: #64757d; }
-.btn.renew-early { margin-top: 8px; background: transparent; border: 1px solid #8db5c8; color: #036786; }
+.syllabus small { color: var(--text-soft); }
+.btn.renew-early { margin-top: 8px; background: transparent; border: 1px solid var(--line-strong); color: var(--jade); }
 .guest-intro { padding: 36px 0 30px; max-width: 760px; }
-.intro-label { color: #067fa5; font-size: var(--learn-text-xs); font-weight: 750; letter-spacing: 1.5px; }
-.guest-intro h1 { color: #294f5f; font-size: clamp(28px, 4vw, 42px); font-weight: 750; margin: 14px 0; line-height: 1.25; }
-.guest-intro p { color: #5a7886; font-size: 16px; line-height: 1.7; }
+.intro-label { color: var(--jade); font-size: var(--learn-text-xs); font-weight: 750; letter-spacing: 1.5px; }
+.guest-intro h1 { color: var(--text-body); font-size: clamp(28px, 4vw, 42px); font-weight: 750; margin: 14px 0; line-height: 1.25; }
+.guest-intro p { color: var(--text-soft); font-size: 16px; line-height: 1.7; }
 .page {
   max-width: 1240px;
   margin: 0 auto;
@@ -503,12 +503,12 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 }
 
 .catalog-heading { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 22px; }
-.catalog-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: #dcecf3; color: #057b9f; font-size: 20px; }
-.catalog-eyebrow { margin: 0 0 3px; color: #6a94a8; font-size: var(--learn-text-xs); font-weight: 750; }
-.catalog-heading > div > p:last-child { margin: 6px 0 0; color: #6a8693; font-size: 13px; }
+.catalog-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: var(--surface-3); color: var(--jade); font-size: 20px; }
+.catalog-eyebrow { margin: 0 0 3px; color: var(--text-soft); font-size: var(--learn-text-xs); font-weight: 750; }
+.catalog-heading > div > p:last-child { margin: 6px 0 0; color: var(--text-soft); font-size: 13px; }
 
 .title {
-  color: #294f5f;
+  color: var(--text-body);
   font-size: 27px;
   font-weight: 750;
   margin: 0;
@@ -522,29 +522,30 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 
 /* CARD */
 .card {
-  background: #fffffff0;
-  border: 1px solid #d3e3ea;
+  background: rgb(var(--surface-rgb) / 94%);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 20px;
   position: relative;
-  box-shadow: 0 8px 24px #3252610c;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
   transition: transform .18s, box-shadow .18s, border-color .18s;
   overflow: hidden;
 }
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: #b7d5e3;
-  box-shadow: 0 14px 34px #32526116;
+  border-color: var(--line-strong);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 26%);
 }
 
 /* BADGE */
+/* Tên và nhãn chung một hàng; không đủ chỗ thì nhãn xuống dòng, không đè lên tên. */
+.card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 10px; margin-bottom: 8px; }
 .badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #057b9f;
-  color: white;
+  max-width: 100%;
+  white-space: normal;
+  background: var(--jade-fill);
+  color: var(--on-jade);
   padding: 5px 10px;
   font-size: 12px;
   border-radius: 999px;
@@ -552,16 +553,19 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 
 /* TEXT */
 .course-name {
-  padding-right: 78px;
-  color: #294f5f;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-body);
   font-size: 18px;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin: 0;
 }
+
+.placeholder { background: none; opacity: 0; }
 
 .desc {
   font-size: 13px;
-  color: #647f8c;
+  color: var(--text-soft);
   min-height: 44px;
   line-height: 1.65;
 }
@@ -581,13 +585,13 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
   gap: 4px 12px;
   font-size: 13px;
   padding: 6px 10px;
-  background: #f8f4f9;
-  border: 1px solid #deecf2;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
 .pkg-copy { display: grid; gap: 2px; min-width: 0; }
-.pkg-copy strong { color: #426676; font-size: 12px; }
-.pkg-copy small, .pkg > small { color: #7796a4; font-size: var(--learn-text-xs); }
+.pkg-copy strong { color: var(--text-soft); font-size: 12px; }
+.pkg-copy small, .pkg > small { color: var(--text-soft); font-size: var(--learn-text-xs); }
 .pkg > small { grid-column: 1 / -1; }
 
 /* FOOTER */
@@ -606,20 +610,20 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 }
 
 .btn.primary {
-  background: #057b9f;
-  color: white;
+  background: var(--jade-fill);
+  color: var(--on-jade);
 }
 
 .btn.success {
-  background: #5f8b70;
-  color: white;
+  background: var(--jade-fill);
+  color: var(--on-jade);
 }
 
 /* EMPTY */
 .empty {
   text-align: center;
   padding: 50px;
-  color: #777;
+  color: var(--text-soft);
 }
 
 /* MODAL */
@@ -636,25 +640,25 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 }
 
 .modal-box {
-  background: white;
+  background: var(--surface);
   width: min(680px, 100%);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 26px;
-  border: 1px solid #d6e5ec;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  box-shadow: 0 24px 80px #0f2f3b42;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 55%);
 }
-.modal-box h3 { margin: 0 0 8px; color: #294f5f; font-size: 22px; }
+.modal-box h3 { margin: 0 0 8px; color: var(--text-body); font-size: 22px; }
 
 .sub {
-  color: #666;
+  color: var(--text-soft);
   margin-bottom: 16px;
 }
-.coupon-form { padding: 14px; margin-bottom: 16px; border: 1px solid #dbeaf1; border-radius: 12px; background: #faf7fb; }
-.coupon-form > label { display: block; margin-bottom: 7px; color: #476572; font-size: 12px; font-weight: 650; }
-.coupon-form .btn { width: auto; flex-shrink: 0; border: 1px solid #057b9f; color: #006c8d; background: white; }
-.coupon-form small { display: block; margin-top: 7px; color: #7b939f; font-size: var(--learn-text-xs); line-height: 1.5; }
+.coupon-form { padding: 14px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.coupon-form > label { display: block; margin-bottom: 7px; color: var(--text-soft); font-size: 12px; font-weight: 650; }
+.coupon-form .btn { width: auto; flex-shrink: 0; border: 1px solid var(--jade); color: var(--jade); background: var(--surface); }
+.coupon-form small { display: block; margin-top: 7px; color: var(--text-soft); font-size: var(--learn-text-xs); line-height: 1.5; }
 
 .package-grid {
   display: grid;
@@ -663,7 +667,7 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 }
 
 .package-card {
-  border: 1px solid #d6e5ec;
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px;
   text-align: center;
@@ -672,7 +676,7 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 
 .package-card:hover {
   transform: translateY(-2px);
-  border-color: #8ab6ca;
+  border-color: var(--line-strong);
 }
 
 .pkg-title {
@@ -681,11 +685,11 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 
 .pkg-time {
   font-size: 12px;
-  color: #666;
+  color: var(--text-soft);
 }
 
 .pkg-price {
-  color: #036b8b;
+  color: var(--jade);
   font-weight: 700;
   margin: 6px 0;
 }
@@ -695,8 +699,8 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
   padding: 6px;
   border: none;
   border-radius: 8px;
-  background: #057b9f;
-  color: white;
+  background: var(--jade-fill);
+  color: var(--on-jade);
 }
 
 .close {
@@ -704,8 +708,8 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
   width: 100%;
   padding: 10px;
   border: none;
-  background: #f1edf3;
-  color: #506d7a;
+  background: var(--surface-3);
+  color: var(--text-soft);
   border-radius: 10px;
 }
 
@@ -716,21 +720,22 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 }
 
 .course-status .expired {
-  color: #dc3545;
+  color: var(--crimson);
 }
 
 .course-status .active {
-  color: #28a745;
+  color: var(--moss);
 }
 
 .btn.warning{
-  background:#a77542;
-  color:white;
+  background:var(--gold-fill);
+  color:var(--on-gold);
 }
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   .grid, .package-grid { grid-template-columns: 1fr; }
   .page { padding: 14px 0 40px; }
+  .page:not(.authenticated-page) { padding-inline: 16px; }
   .modal { align-items: flex-end; padding: 0; }
   .modal-box { width: 100%; max-height: 90dvh; padding: 22px 18px max(22px,env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
   .catalog-heading { margin-top: 4px; }

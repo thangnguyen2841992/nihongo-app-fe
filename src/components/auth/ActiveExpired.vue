@@ -52,8 +52,8 @@ const resendEmail = async () => {
 </script>
 
 <template>
-  <div class="wrapper">
-    <div class="card">
+  <div class="wrapper scene-auth">
+    <div class="card ornate-card">
       <div class="icon">⏰</div>
 
       <h2>Link đã hết hạn</h2>
@@ -88,20 +88,19 @@ const resendEmail = async () => {
 
 <style scoped>
 .wrapper {
-  height: 100vh;
+  min-height: 100vh;
+  padding: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: url('@/assets/images/register.webp') no-repeat center/cover;
 }
 
 .card {
-  background: #fff;
   padding: 40px;
   border-radius: 16px;
   text-align: center;
   width: 360px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 55%);
 }
 
 .icon {
@@ -115,13 +114,13 @@ const resendEmail = async () => {
   padding: 10px;
   border: none;
   border-radius: 10px;
-  color: #fff;
+  color: var(--text-strong);
   cursor: pointer;
   transition: 0.25s;
 }
 
 .resend {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
+  background: linear-gradient(135deg, var(--moss-fill), var(--moss-fill));
 }
 
 .resend:hover {
@@ -129,20 +128,20 @@ const resendEmail = async () => {
 }
 
 .secondary {
-  background: #64757d;
+  background: var(--slate-fill);
 }
 
 .secondary:hover {
-  background: #455760;
+  background: var(--slate-fill);
 }
 
 .success {
-  color: green;
+  color: var(--moss);
   margin-top: 10px;
 }
 
 .error {
-  color: red;
+  color: var(--crimson);
   margin-top: 10px;
 }
 </style>

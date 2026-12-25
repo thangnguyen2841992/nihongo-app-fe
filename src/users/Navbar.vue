@@ -426,16 +426,16 @@ const goToWallet = () => {
 
   padding: 0 24px;
 
-  background: white;
+  background: var(--surface);
 
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--line);
 
   z-index: 1000;
 
-  box-shadow: 0 2px 12px rgba(0, 0, 0, .04);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
 }
-.mobile-menu-btn { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; border: 1px solid #d0dde4; border-radius: 11px; background: #ffffff90; color: #466674; font-size: 22px; }
-.mobile-menu-btn:hover { background: #eee7ee; }
+.mobile-menu-btn { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; border: 1px solid var(--line-strong); border-radius: 11px; background: rgb(var(--surface-rgb) / 56%); color: var(--text-soft); font-size: 22px; }
+.mobile-menu-btn:hover { background: var(--surface-3); }
 .ai-search,.ai-search input{min-width:0}
 .navbar-custom>.ms-auto{flex-shrink:0}
 
@@ -448,7 +448,7 @@ const goToWallet = () => {
 
   font-weight: 700;
 
-  color: #037ca1;
+  color: var(--jade);
 
   cursor: pointer;
 
@@ -465,8 +465,8 @@ const goToWallet = () => {
   gap: 18px;
 }
 
-.workspace-switch { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid #c9dde6; border-radius: 10px; background: #f9f5fa; color: #38667a; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.workspace-switch:hover, .workspace-switch.router-link-active { background: #dcebf3; color: #144b5f; }
+.workspace-switch { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface-2); color: var(--text-soft); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.workspace-switch:hover, .workspace-switch.router-link-active { background: var(--surface-3); color: var(--jade); }
 @media (max-width: 1000px) { .workspace-switch span { display: none; } .workspace-switch { padding: 8px 10px; } }
 
 
@@ -491,7 +491,7 @@ const goToWallet = () => {
 
   border-radius: 50%;
 
-  background: #f1f5f9;
+  background: var(--surface-2);
 
   font-size: 20px;
 
@@ -503,7 +503,7 @@ const goToWallet = () => {
 
 .notification-btn:hover {
 
-  background: #dfe9ee;
+  background: var(--surface-3);
 
 }
 
@@ -520,9 +520,9 @@ const goToWallet = () => {
 
   border-radius: 999px;
 
-  background: #ef4444;
+  background: var(--crimson-fill);
 
-  color: white;
+  color: var(--text-strong);
 
   font-size: var(--learn-text-xs);
 
@@ -545,13 +545,13 @@ const goToWallet = () => {
 
   width: 320px;
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 16px;
 
   overflow: hidden;
 
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
 }
 
 
@@ -561,7 +561,7 @@ const goToWallet = () => {
 
   font-weight: 700;
 
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--line);
 }
 
 
@@ -575,7 +575,7 @@ const goToWallet = () => {
 
 .notification-item:hover {
 
-  background: #f8fafc;
+  background: var(--surface-2);
 
 }
 
@@ -592,9 +592,9 @@ const goToWallet = () => {
 
   gap: 9px;
 
-  border: 1px solid #dfe9ee;
+  border: 1px solid var(--line);
 
-  background: #f8fafc;
+  background: var(--surface-2);
 
   border-radius: 12px;
 
@@ -610,9 +610,9 @@ const goToWallet = () => {
 
 .wallet-btn:hover {
 
-  background: #ecf7fd;
+  background: var(--surface-2);
 
-  border-color: #b2e0f6;
+  border-color: var(--jade-line);
 
 }
 
@@ -630,7 +630,7 @@ const goToWallet = () => {
 
   border-radius: 9px;
 
-  background: #d4edf9;
+  background: var(--jade-wash);
 
   font-size: 18px;
 }
@@ -652,7 +652,7 @@ const goToWallet = () => {
 
   font-weight: 700;
 
-  color: #132c37;
+  color: var(--text-strong);
 }
 
 
@@ -660,7 +660,7 @@ const goToWallet = () => {
 
   font-size: var(--learn-text-xs);
 
-  color: #5a7886;
+  color: var(--text-soft);
 
 }
 
@@ -679,13 +679,13 @@ const goToWallet = () => {
   border: 1px solid transparent;
   border-radius: 14px;
   background: transparent;
-  color: #365360;
+  color: var(--text-body);
   cursor: pointer;
   text-align: left;
 }
-.account-trigger:hover, .account-trigger[aria-expanded="true"] { background: #ffffffa8; border-color: #d0dde4; }
-.account-trigger:focus-visible, .account-panel button:focus-visible { outline: 2px solid #5d899e; outline-offset: 2px; }
-.account-chevron { font-size: 12px; color: #5a7784; transition: transform .18s; }
+.account-trigger:hover, .account-trigger[aria-expanded="true"] { background: rgb(var(--surface-rgb) / 66%); border-color: var(--line-strong); }
+.account-trigger:focus-visible, .account-panel button:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
+.account-chevron { font-size: 12px; color: var(--text-soft); transition: transform .18s; }
 .account-trigger[aria-expanded="true"] .account-chevron { transform: rotate(180deg); }
 
 
@@ -698,11 +698,11 @@ const goToWallet = () => {
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-weight: 700;
 
@@ -732,7 +732,7 @@ const goToWallet = () => {
 
   font-size: 12px;
 
-  color: #5a7886;
+  color: var(--text-soft);
 }
 
 
@@ -744,28 +744,28 @@ const goToWallet = () => {
   max-height: calc(100dvh - 80px);
   overflow-y: auto;
   padding: 16px;
-  border: 1px solid #d4e3ea;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fffdfd;
-  box-shadow: 0 18px 48px #3653602b;
-  color: #263f4a;
+  background: var(--surface);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 51%);
+  color: var(--text-body);
   z-index: 1010;
 }
-.account-panel-header { display: flex; align-items: center; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid #eee7ed; }
+.account-panel-header { display: flex; align-items: center; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
 .account-panel-header > div { display: flex; flex-direction: column; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
 .account-panel-header strong { font-size: 15px; }
-.account-panel-header span { font-size: 12px; color: #5a7784; }
-.account-panel-avatar { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 50%; background: #0a7a9e; color: white; font-weight: 700; }
+.account-panel-header span { font-size: 12px; color: var(--text-soft); }
+.account-panel .account-panel-avatar { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 50%; background: var(--jade-fill); color: var(--on-jade); font-weight: 700; }
 .account-details { margin: 15px 0 0; }
 .account-details > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px; margin: 0 0 12px; font-size: 13px; }
-.account-details dt { color: #5a7784; font-weight: 500; }
+.account-details dt { color: var(--text-soft); font-weight: 500; }
 .account-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-.account-status { margin: 8px 0; color: #5a7784; font-size: 12px; }
-.account-error { color: #a34a5f; }
-.account-error button { padding: 0; border: 0; background: none; color: #04799d; font-weight: 700; cursor: pointer; }
-.account-actions { padding-top: 12px; border-top: 1px solid #e3eff3; }
-.account-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px 12px; border: 1px solid #c3dbe4; border-radius: 8px; background: #fff; color: #24434f; font-weight: 700; cursor: pointer; }
-.account-logout:hover { border-color: #f6c9cd; background: #fdeced; color: #a92531; }
+.account-status { margin: 8px 0; color: var(--text-soft); font-size: 12px; }
+.account-error { color: var(--crimson); }
+.account-error button { padding: 0; border: 0; background: none; color: var(--jade); font-weight: 700; cursor: pointer; }
+.account-actions { padding-top: 12px; border-top: 1px solid var(--line); }
+.account-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text-body); font-weight: 700; cursor: pointer; }
+.account-logout:hover { border-color: var(--crimson-line); background: var(--crimson-wash); color: var(--crimson); }
 
 
 /* =========================
@@ -794,11 +794,11 @@ const goToWallet = () => {
 
   padding: 0 75px 0 40px;
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
 
   border-radius: 12px;
 
-  background: #f8fafc;
+  background: var(--surface-2);
 
   outline: none;
 
@@ -810,11 +810,11 @@ const goToWallet = () => {
 
 .ai-search input:focus {
 
-  background: white;
+  background: var(--surface);
 
-  border-color: #16c6fe;
+  border-color: var(--jade);
 
-  box-shadow: 0 0 0 3px rgba(2, 134, 174, .1);
+  box-shadow: 0 0 0 3px rgb(var(--jade-rgb) / 10%);
 }
 
 
@@ -845,7 +845,7 @@ const goToWallet = () => {
 
   background: transparent;
 
-  color: #5a7886;
+  color: var(--text-soft);
 
   cursor: pointer;
 }
@@ -865,9 +865,9 @@ const goToWallet = () => {
 
   border-radius: 8px;
 
-  background: #037ca1;
+  background: var(--jade-fill);
 
-  color: white;
+  color: var(--on-jade);
 
   font-size: 12px;
 

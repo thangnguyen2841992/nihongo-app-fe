@@ -136,10 +136,10 @@ const value = (n: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDig
 .events {
   margin-top: 22px;
   padding: 24px;
-  background: white;
-  border: 1px solid #e3e8ef;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 17px;
-  color: #244b5b;
+  color: var(--text-body);
 }
 .heading {
   display: flex;
@@ -155,7 +155,7 @@ p,
 small,
 .heading > span {
   font-size: 12px;
-  color: #728a96;
+  color: var(--text-soft);
   line-height: 1.6;
 }
 .table-scroll {
@@ -170,16 +170,16 @@ table {
 }
 th {
   text-align: left;
-  color: #668796;
+  color: var(--text-soft);
   font-weight: 600;
-  background: #f5f8fc;
+  background: var(--surface-2);
   position: sticky;
   top: 0;
 }
 th,
 td {
   padding: 13px 12px;
-  border-bottom: 1px solid #edf1f6;
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 strong {
@@ -195,55 +195,55 @@ small {
 .badge {
   border-radius: 6px;
   padding: 5px 8px;
-  background: #eaf4f9;
-  color: #097ba0;
+  background: var(--jade-wash);
+  color: var(--jade);
 }
 .minor {
-  background: #eaf4f9;
-  color: #097ba0;
+  background: var(--jade-wash);
+  color: var(--jade);
 }
 .warning {
-  background: #fff4df;
-  color: #94631f;
+  background: var(--gold-wash);
+  color: var(--gold);
 }
 .critical {
-  background: #ffebe8;
-  color: #a84e49;
+  background: var(--crimson-wash);
+  color: var(--crimson);
 }
 .fatal {
-  background: #d8edf7;
-  color: #8c2453;
-  border: 1px solid #e5b8ce;
+  background: var(--jade-wash);
+  color: var(--rose);
+  border: 1px solid var(--rose-line);
   font-weight: 700;
 }
 .recovered {
-  background: #eaf6ef;
-  color: #307654;
+  background: var(--moss-wash);
+  color: var(--moss);
 }
 .empty {
   padding: 22px;
   text-align: center;
-  background: #f6f8fc;
+  background: var(--surface-2);
   border-radius: 10px;
 }
 button {
   margin-top: 15px;
   padding: 9px 13px;
-  border: 1px solid #d8e6ec;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #f7f9fc;
-  color: #447184;
+  background: var(--surface-2);
+  color: var(--text-soft);
   cursor: pointer;
 }
 button:disabled {
   opacity: 0.5;
 }
 button:focus-visible {
-  outline: 3px solid #adcede;
+  outline: 3px solid var(--line-strong);
   outline-offset: 2px;
 }
 .error {
-  color: #a34f48;
+  color: var(--crimson);
 }
 @media (max-width: 650px) {
   .events {

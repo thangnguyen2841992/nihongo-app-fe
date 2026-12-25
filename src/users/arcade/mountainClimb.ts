@@ -143,12 +143,12 @@ export const createMountainClimb: GameFactory = (canvas, hooks): ArcadeGame => {
   function draw() {
     const h = clamp(altitude / SUMMIT, 0, 1)
     const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT)
-    sky.addColorStop(0, `rgb(${Math.round(80 - h * 60)}, ${Math.round(170 - h * 120)}, ${Math.round(235 - h * 90)})`)
-    sky.addColorStop(1, `rgb(${Math.round(200 - h * 80)}, ${Math.round(230 - h * 90)}, 255)`)
+    sky.addColorStop(0, `rgb(${Math.round(20 - h * 12)}, ${Math.round(60 - h * 42)}, ${Math.round(68 - h * 46)})`)
+    sky.addColorStop(1, `rgb(${Math.round(90 - h * 55)}, ${Math.round(160 - h * 74)}, ${Math.round(150 - h * 66)})`)
     ctx.fillStyle = sky
     ctx.fillRect(0, 0, WIDTH, HEIGHT)
     // far ridges sink as we climb
-    ctx.fillStyle = '#90a4ae'
+    ctx.fillStyle = '#2b5a5c'
     const ridge = HEIGHT - 40 + altitude * 0.12
     ctx.beginPath(); ctx.moveTo(0, HEIGHT)
     for (let i = 0; i <= 12; i++) ctx.lineTo(i * 80, ridge - 60 - hash(i) * 70)
@@ -156,7 +156,7 @@ export const createMountainClimb: GameFactory = (canvas, hooks): ArcadeGame => {
     for (const c of clouds) {
       const cy = screenY(c.alt) * 0.5 + 60
       if (cy < -60 || cy > HEIGHT + 60) continue
-      ctx.fillStyle = 'rgba(255,255,255,.85)'
+      ctx.fillStyle = 'rgba(190,226,215,.55)'
       ctx.beginPath()
       ctx.ellipse(c.x, cy, c.w / 2, 18, 0, 0, Math.PI * 2)
       ctx.ellipse(c.x + c.w * 0.25, cy - 12, c.w / 3, 16, 0, 0, Math.PI * 2)
@@ -165,7 +165,7 @@ export const createMountainClimb: GameFactory = (canvas, hooks): ArcadeGame => {
 
     // cliff wall (narrows towards the summit)
     const top = screenY(SUMMIT)
-    ctx.fillStyle = '#6d5a4b'
+    ctx.fillStyle = '#34484c'
     ctx.beginPath()
     ctx.moveTo(WALL_LEFT, HEIGHT)
     ctx.lineTo(WALL_LEFT, Math.max(top + 70, -10))
@@ -182,7 +182,7 @@ export const createMountainClimb: GameFactory = (canvas, hooks): ArcadeGame => {
       for (let k = 0; k < 4; k++) {
         const rx = WALL_LEFT + 20 + hash(i * 7 + k) * (WALL_RIGHT - WALL_LEFT - 40)
         const snowy = (i * seg) / PX_PER_M > 3150
-        ctx.fillStyle = snowy && hash(i + k * 3) > 0.4 ? '#eceff1' : hash(i * 3 + k) > 0.5 ? '#5d4a3d' : '#7b6656'
+        ctx.fillStyle = snowy && hash(i + k * 3) > 0.4 ? '#eceff1' : hash(i * 3 + k) > 0.5 ? '#26393d' : '#47636a'
         ctx.beginPath(); ctx.ellipse(rx, wy, 10 + hash(i + k) * 16, 6 + hash(i * k + 1) * 6, 0, 0, Math.PI * 2); ctx.fill()
       }
     }

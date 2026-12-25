@@ -1,3 +1,4 @@
+@import './theme-tokens.css';
 @import './base.css';
 
 #app {
@@ -9,7 +10,7 @@
 body {
   font-family: "Segoe UI", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
   margin: 0;
-  background-color: #f5f7fb;
+  background-color: var(--canvas);
 }
 
 a {

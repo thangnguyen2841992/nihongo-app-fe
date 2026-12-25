@@ -22,14 +22,14 @@ const emit = defineEmits<{ enlarge: [] }>()
 </template>
 
 <style scoped>
-.structure { margin: 20px 0; padding: 16px; border: 1px solid #d8e5eb; border-radius: 16px; background: #faf9fc; min-width: 0; }
+.structure { margin: 20px 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-2); min-width: 0; }
 .structure-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-.structure-label { display: inline-flex; align-items: center; gap: 8px; color: #366072; font-size: 12px; font-weight: 700; }
+.structure-label { display: inline-flex; align-items: center; gap: 8px; color: var(--text-body); font-size: 12px; font-weight: 700; }
 .structure-label i { font-size: 16px; }
-.enlarge { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 12px; border: 1px solid #ccdfe8; border-radius: 10px; background: #fff; color: #066887; font-size: 12px; font-weight: 650; flex-shrink: 0; }
-.enlarge:hover { background: #e5f2f9; }
-.structure-image-button { display: block; width: 100%; padding: 16px; border: 1px solid #eeeaf2; border-radius: 12px; background: #fff; cursor: zoom-in; }
+.enlarge { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--jade); font-size: 12px; font-weight: 650; flex-shrink: 0; }
+.enlarge:hover { background: var(--jade-wash); }
+.structure-image-button { display: block; width: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: zoom-in; }
 .structure-image-button img { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
-button:focus-visible { outline: 3px solid #52bae4; outline-offset: 3px; }
+button:focus-visible { outline: 3px solid var(--jade); outline-offset: 3px; }
 @media (max-width: 600px) { .structure { padding: 12px; border-radius: 14px; }.structure-heading { gap: 8px; }.structure-image-button { padding: 8px; }.enlarge { padding: 8px 10px; } }
 </style>

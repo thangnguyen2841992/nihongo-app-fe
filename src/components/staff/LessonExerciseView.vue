@@ -677,7 +677,7 @@ const scrollToGroup =
 
 .page-subtitle {
 
-  color: #5a7886;
+  color: var(--text-soft);
 
   margin-top: 4px;
 }
@@ -690,7 +690,7 @@ const scrollToGroup =
 
   border-radius: 12px;
 
-  background: white;
+  background: var(--surface);
 
   font-weight: 600;
 }
@@ -715,13 +715,13 @@ const scrollToGroup =
 
   margin-bottom: 20px;
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 16px;
 
   box-shadow:
     0 4px 16px
-    rgba(0,0,0,.06);
+    rgb(0 0 0 / 18%);
 }
 
 .exercise-tab {
@@ -732,15 +732,15 @@ const scrollToGroup =
 
   border-radius: 14px;
 
-  background: white;
+  background: var(--surface);
 
   font-weight: 600;
   cursor: pointer;
 }
 .exercise-tab:hover {
-  background: #e9f6fc;
+  background: var(--jade-wash);
 
-  color: #037ca1;
+  color: var(--jade);
 
   transform: translateY(-1px);
 }
@@ -748,11 +748,11 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 }
 
 .exercise-tab.disabled {
@@ -764,7 +764,7 @@ const scrollToGroup =
 
 .exercise-content {
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 24px;
 
@@ -792,11 +792,11 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-weight: 600;
 }
@@ -807,7 +807,7 @@ const scrollToGroup =
 
   text-align: center;
 
-  color: #8ca7b3;
+  color: var(--text-soft);
 }
 
 .page-title {
@@ -818,14 +818,14 @@ const scrollToGroup =
 
   margin: 0;
 
-  color: #132c37;
+  color: var(--text-strong);
 }
 
 .page-subtitle {
 
   margin-top: 6px;
 
-  color: #5a7886;
+  color: var(--text-soft);
 
   font-size: 15px;
 }
@@ -841,9 +841,9 @@ const scrollToGroup =
 
 .exercise-card {
 
-  background: white;
+  background: var(--surface);
 
-  border: 1px solid #dfe9ee;
+  border: 1px solid var(--line);
 
   border-radius: 18px;
 
@@ -854,15 +854,11 @@ const scrollToGroup =
 
 .exercise-card.highlight {
 
-  border: 2px solid #069fcd;
+  border: 2px solid var(--jade);
 
   box-shadow:
     0 0 0 6px
-    rgba(6,
-      159,
-      205,
-      .15
-    );
+    rgb(var(--jade-rgb) / 15%);
 
   transform:
     scale(1.02);
@@ -874,12 +870,7 @@ const scrollToGroup =
 
   box-shadow:
     0 10px 30px
-    rgba(
-      0,
-      0,
-      0,
-      .08
-    );
+    rgb(0 0 0 / 24%);
 }
 
 .exercise-header {
@@ -899,16 +890,16 @@ const scrollToGroup =
 
   font-weight: 700;
 
-  color: #5a7886;
+  color: var(--text-soft);
 }
 
 .edit-btn {
 
   border: none;
 
-  background: #e9f6fc;
+  background: var(--jade-wash);
 
-  color: #037ca1;
+  color: var(--jade);
 
   border-radius: 10px;
 
@@ -920,7 +911,7 @@ const scrollToGroup =
 }
 .edit-btn:hover {
 
-  background: #d4edf9;
+  background: var(--jade-wash);
 }
 .exercise-question {
 
@@ -938,9 +929,9 @@ const scrollToGroup =
 
   border: none;
 
-  background: #fef2f2;
+  background: var(--crimson-wash);
 
-  color: #dc2626;
+  color: var(--crimson);
 
   border-radius: 10px;
 
@@ -953,7 +944,7 @@ const scrollToGroup =
 
 .delete-btn:hover {
 
-  background: #fee2e2;
+  background: var(--crimson-wash);
 }
 .answer-grid {
 
@@ -985,24 +976,24 @@ const scrollToGroup =
 
 .answer-item {
 
-  border: 1px solid #dfe9ee;
+  border: 1px solid var(--line);
 
   border-radius: 12px;
 
   padding: 12px 14px;
 
-  background: #f8fafc;
+  background: var(--surface-2);
 }
 
 .answer-item.correct {
 
-  background: #dcfce7;
+  background: var(--moss-wash);
 
-  border-color: #22c55e;
+  border-color: var(--moss);
 
   font-weight: 700;
 
-  color: #166534;
+  color: var(--moss);
 }
 
 .exercise-title {
@@ -1011,7 +1002,7 @@ const scrollToGroup =
 
   font-weight: 700;
 
-  color: #132c37;
+  color: var(--text-strong);
 }
 
 .action-group {
@@ -1039,22 +1030,18 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-size: 22px;
   font-weight: 700;
 
   box-shadow:
     0 8px 24px
-    rgba(6,
-      159,
-      205,
-      .25
-    );
+    rgb(var(--jade-rgb) / 25%);
 }
 .exercise-title-wrapper {
   display: flex;
@@ -1071,9 +1058,9 @@ const scrollToGroup =
 
   border-radius: 999px;
 
-  background: #e9f6fc;
+  background: var(--jade-wash);
 
-  color: #037ca1;
+  color: var(--jade);
 
   font-size: 14px;
   font-weight: 700;
@@ -1107,11 +1094,11 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-size: 22px;
 
@@ -1121,11 +1108,7 @@ const scrollToGroup =
 
   box-shadow:
     0 8px 20px
-    rgba(6,
-      159,
-      205,
-      .35
-    );
+    rgb(var(--jade-rgb) / 35%);
 
   transition: all .2s ease;
 }
@@ -1137,11 +1120,7 @@ const scrollToGroup =
 
   box-shadow:
     0 12px 28px
-    rgba(6,
-      159,
-      205,
-      .45
-    );
+    rgb(var(--jade-rgb) / 45%);
 }
 .tabs-left {
 
@@ -1160,7 +1139,7 @@ const scrollToGroup =
 }
 
 .tabs-left::-webkit-scrollbar-thumb {
-  background: #d2e1e8;
+  background: var(--surface-3);
   border-radius: 999px;
 }
 
@@ -1176,11 +1155,11 @@ const scrollToGroup =
 
   background: linear-gradient(
     135deg,
-    #22c55e,
-    #16a34a
+    var(--moss-fill),
+    var(--moss-fill)
   );
 
-  color: white;
+  color: var(--text-strong);
 
   font-weight: 700;
 
@@ -1215,26 +1194,26 @@ const scrollToGroup =
 
   padding: 12px;
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 16px;
 
   box-shadow:
     0 4px 16px
-    rgba(0,0,0,.06);
+    rgb(0 0 0 / 18%);
 }
 
-.book-review .exercise-list { background: #fff; border: 1px solid #dfe9ee; border-radius: 12px; padding: 28px; }
+.book-review .exercise-list { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
 .book-review .exercise-group { margin-bottom: 36px; }
-.book-review .exercise-card { border: 0; border-radius: 0; box-shadow: none; padding: 20px 0; margin: 0; border-bottom: 1px solid #edf0f5; background: #fff; }
+.book-review .exercise-card { border: 0; border-radius: 0; box-shadow: none; padding: 20px 0; margin: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
 .book-review .exercise-header { gap: 16px; }
-.book-review .question-number { min-width: 34px; width: 34px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid #8ca7b3; border-radius: 0; background: #fff; color: #143746; font-size: 16px; flex-shrink: 0; }
+.book-review .question-number { min-width: 34px; width: 34px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); color: var(--text-strong); font-size: 16px; flex-shrink: 0; }
 .book-review .exercise-title { font-size: 18px; font-weight: 400; line-height: 1.9; }
 .book-review .answer-grid { grid-template-columns: repeat(var(--choice-columns, 2), minmax(0, 1fr)); margin-top: 16px; gap: 12px; }
 .book-review .answer-item { font-size: 16px; line-height: 1.8; padding: 8px 12px; overflow-wrap: anywhere; }
 .book-review .page-header { flex-wrap: wrap; gap: 16px; }
 .book-review .exercise-card:hover { transform: none; }
 @media (max-width: 800px) { .book-review .exercise-list { padding: 20px; }.book-review .answer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.book-review .exercise-title { font-size: 16px; } }
-.book-review-title { font-size: 24px; font-weight: 700; color: #143746; margin: 0 0 30px; }.book-review-title small { font-size: 16px; font-weight: 400; color: #5a7886; margin-left: 12px; }
-.listening-instruction { margin: 0 0 24px; font-size: 17px; line-height: 1.9; color: #143746; }
+.book-review-title { font-size: 24px; font-weight: 700; color: var(--text-strong); margin: 0 0 30px; }.book-review-title small { font-size: 16px; font-weight: 400; color: var(--text-soft); margin-left: 12px; }
+.listening-instruction { margin: 0 0 24px; font-size: 17px; line-height: 1.9; color: var(--text-strong); }
 </style>

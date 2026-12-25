@@ -248,9 +248,9 @@ onMounted(async () => {
 
 <template>
 
-  <div class="login-wrapper">
+  <div class="login-wrapper scene-auth">
 
-    <div class="login-card">
+    <div class="login-card ornate-card">
 
       <!-- HEADER -->
 
@@ -563,7 +563,6 @@ onMounted(async () => {
 
   padding: 20px;
 
-  background: url('@/assets/images/background.webp') no-repeat center / cover;
 }
 
 
@@ -572,13 +571,11 @@ onMounted(async () => {
 
   padding: 42px 40px;
 
-  background: rgba(255, 255, 255, 0.96);
-
   border-radius: 16px;
 
   text-align: center;
 
-  box-shadow: 0 2px 4px rgba(18, 49, 61, .06), 0 24px 60px rgba(18, 49, 61, .22);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 18%), 0 24px 60px rgb(0 0 0 / 55%);
 }
 
 
@@ -594,7 +591,7 @@ onMounted(async () => {
 
   font-weight: 700;
 
-  color: #222;
+  color: var(--text-strong);
 }
 
 
@@ -603,7 +600,7 @@ onMounted(async () => {
 
   font-size: 14px;
 
-  color: #888;
+  color: var(--text-soft);
 }
 
 
@@ -618,18 +615,18 @@ onMounted(async () => {
 
   overflow: hidden;
 
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
 
   border-radius: 12px;
 
-  background: #fff;
+  background: var(--surface);
 }
 
 
 .custom-input:focus-within {
-  border-color: #0296c2;
+  border-color: var(--jade);
 
-  box-shadow: 0 0 0 3px rgba(2, 150, 194, 0.10);
+  box-shadow: 0 0 0 3px rgb(var(--jade-rgb) / 10%);
 }
 
 
@@ -638,7 +635,7 @@ onMounted(async () => {
 
   background: transparent;
 
-  color: #888;
+  color: var(--text-soft);
 }
 
 
@@ -671,7 +668,7 @@ onMounted(async () => {
 
   border-radius: 10px;
 
-  color: #fff;
+  color: var(--on-jade);
 
   font-weight: 600;
 
@@ -680,18 +677,18 @@ onMounted(async () => {
 
 
 .btn-next {
-  background: #0a7a9e;
+  background: var(--jade-fill);
 }
 
 
 .btn-login {
-  background: #0a7a9e;
+  background: var(--jade-fill);
 }
 
 
 .btn-next:hover:not(:disabled),
 .btn-login:hover:not(:disabled) {
-  background: #08637f;
+  background: var(--jade-fill-hover);
 }
 
 
@@ -725,13 +722,13 @@ onMounted(async () => {
 
   gap: 10px;
 
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
 
   border-radius: 12px;
 
-  background: #fff;
+  background: var(--surface);
 
-  color: #444;
+  color: var(--text-body);
 
   font-weight: 600;
 
@@ -742,11 +739,11 @@ onMounted(async () => {
 
 
 .btn-google:hover:not(:disabled) {
-  background: #f8f9fa;
+  background: var(--surface-2);
 
   transform: translateY(-1px);
 
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 24%);
 }
 
 
@@ -761,7 +758,7 @@ onMounted(async () => {
 
   background: transparent;
 
-  color: #777;
+  color: var(--text-soft);
 
   font-size: 14px;
 
@@ -770,7 +767,7 @@ onMounted(async () => {
 
 
 .btn-back:hover:not(:disabled) {
-  color: #444;
+  color: var(--text-body);
 }
 
 
@@ -787,7 +784,7 @@ onMounted(async () => {
 
   margin: 24px 0;
 
-  color: #aaa;
+  color: var(--text-soft);
 
   font-size: 13px;
 }
@@ -801,7 +798,7 @@ onMounted(async () => {
 
   height: 1px;
 
-  background: #ddd;
+  background: var(--surface-3);
 }
 
 
@@ -825,10 +822,10 @@ onMounted(async () => {
 
   height: 48px;
 
-  border: 1px solid #c3dbe4;
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: #fff;
-  color: #08637f;
+  background: var(--surface);
+  color: var(--jade);
 
   text-decoration: none;
 
@@ -839,9 +836,9 @@ onMounted(async () => {
 
 
 .btn-register:hover {
-  border-color: #8fc5d6;
-  background: #f3fbfd;
-  color: #064b60;
+  border-color: var(--jade);
+  background: var(--surface-2);
+  color: var(--jade-bright);
 }
 
 
@@ -864,9 +861,9 @@ onMounted(async () => {
 
   border-radius: 8px;
 
-  background: #fff1f2;
+  background: var(--crimson-wash);
 
-  color: #dc2626;
+  color: var(--crimson);
 
   font-size: 14px;
 }
@@ -881,9 +878,9 @@ onMounted(async () => {
 
   height: 16px;
 
-  border: 2px solid rgba(0, 0, 0, 0.18);
+  border: 2px solid rgb(var(--jade-rgb) / 27%);
 
-  border-top-color: #444;
+  border-top-color: var(--line-strong);
 
   border-radius: 50%;
 
@@ -894,7 +891,7 @@ onMounted(async () => {
 .spinner-white {
   border-color: rgba(255, 255, 255, 0.35);
 
-  border-top-color: #fff;
+  border-top-color: var(--surface);
 }
 
 

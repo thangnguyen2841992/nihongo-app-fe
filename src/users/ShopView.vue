@@ -79,14 +79,13 @@ onMounted(load)
 </template>
 
 <style scoped>
-.shop-hero { background: linear-gradient(135deg, #fff9db, #ffffff 65%); border-color: #ffe8a1; }
-.coins { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px !important; padding: 6px 14px; border-radius: 999px; background: #fff3bf; color: #8a5a00 !important; font-size: 20px; font-weight: 800; }
+.coins { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px !important; padding: 6px 14px; border-radius: 999px; background: var(--gold-wash); color: var(--gold) !important; font-size: 20px; font-weight: 800; }
 .study-panel { margin-top: 16px; }
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.shop-item { display: grid; justify-items: center; gap: 8px; padding: 18px 14px; border: 1px solid #e3eef2; border-radius: 14px; text-align: center; }
-.shop-item.owned { border-color: #b2f2bb; }
-.shop-item.equipped { border-color: #5f3dc4; box-shadow: inset 0 0 0 1px #5f3dc4; }
-.shop-item small { color: #6b8590; min-height: 34px; }
-.preview { display: grid; place-items: center; width: 58px; height: 58px; margin: 6px; border-radius: 50%; background: #0a7a9e; color: #fff; font-size: 24px; font-weight: 700; }
+.shop-item { display: grid; justify-items: center; gap: 8px; padding: 18px 14px; border: 1px solid var(--line); border-radius: 14px; text-align: center; }
+.shop-item.owned { border-color: var(--moss-line); }
+.shop-item.equipped { border-color: var(--violet); box-shadow: inset 0 0 0 1px var(--violet); }
+.shop-item small { color: var(--text-soft); min-height: 34px; }
+.preview { display: grid; place-items: center; width: 58px; height: 58px; margin: 6px; border-radius: 50%; background: var(--jade-fill); color: var(--on-jade); font-size: 24px; font-weight: 700; }
 .game-title-tag.big { margin: 8px 0; font-size: 14px; padding: 4px 12px; }
 </style>

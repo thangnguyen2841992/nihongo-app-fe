@@ -80,5 +80,5 @@ onMounted(load)
 </template>
 
 <style scoped>
-.gemini-warn { color: #a92531; font-weight: 600; }
+.gemini-warn { color: var(--crimson); font-weight: 600; }
 </style>

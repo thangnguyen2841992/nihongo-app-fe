@@ -7,8 +7,8 @@ const goLogin = () => router.push('/login')
 </script>
 
 <template>
-  <div class="wrapper">
-    <div class="card">
+  <div class="wrapper scene-auth">
+    <div class="card ornate-card">
       <div class="icon">❌</div>
       <h2>Kích hoạt thất bại</h2>
       <p>Link không hợp lệ hoặc đã bị thay đổi.</p>
@@ -22,14 +22,13 @@ const goLogin = () => router.push('/login')
 
 <style scoped>
 .wrapper {
-  height: 100vh;
+  min-height: 100vh;
+  padding: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: url('@/assets/images/register.webp') no-repeat center/cover;
 }
 .card {
-  background: #fff;
   padding: 40px;
   border-radius: 16px;
   text-align: center;
@@ -43,7 +42,7 @@ const goLogin = () => router.push('/login')
   padding: 10px 20px;
   border: none;
   border-radius: 10px;
-  background: #dc2626;
-  color: #fff;
+  background: var(--jade-fill);
+  color: var(--on-jade);
 }
 </style>

@@ -68,9 +68,9 @@ const { running, pause, resume } = useMinuteTicker(lane, line, visible)
   display: flex;
   align-items: center;
   height: 36px;
-  border-block: 1px solid #f5c2c7;
-  background: rgb(255 245 245 / 97%);
-  box-shadow: 0 4px 14px rgb(18 49 61 / 8%);
+  border-block: 1px solid var(--crimson-line);
+  background: rgb(var(--surface-rgb) / 97%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 24%);
 }
 .plan-lane { position: relative; flex: 1; height: 100%; overflow: hidden; contain: layout paint; }
 .plan-link { position: absolute; inset: 0; display: block; text-decoration: none; }
@@ -80,7 +80,7 @@ const { running, pause, resume } = useMinuteTicker(lane, line, visible)
   left: 0;
   width: max-content;
   margin: 0;
-  color: #d4142d;
+  color: var(--crimson);
   font-size: 15px;
   font-weight: 800;
   line-height: 36px;
@@ -90,13 +90,13 @@ const { running, pause, resume } = useMinuteTicker(lane, line, visible)
   will-change: transform;
 }
 .plan-line.moving { visibility: visible; }
-.plan-still { position: absolute; inset: 0 10px; overflow: hidden; color: #d4142d; font-size: 14px; font-weight: 700; line-height: 36px; text-overflow: ellipsis; white-space: nowrap; }
+.plan-still { position: absolute; inset: 0 10px; overflow: hidden; color: var(--crimson); font-size: 14px; font-weight: 700; line-height: 36px; text-overflow: ellipsis; white-space: nowrap; }
 .plan-actions { display: flex; align-items: center; gap: 6px; padding: 0 10px; background: inherit; }
-.plan-close { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: #8a5a2b; }
-.plan-close:hover { background: #fde2e4; }
+.plan-close { display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--gold); }
+.plan-close:hover { background: var(--crimson-wash); }
 /* On wider screens the reminder runs inside the navbar (NavbarPlanTicker). */
 @media (min-width: 769px) { .study-plan-ticker { display: none; } }
-.plan-done-toast { position: fixed; top: 80px; left: 50%; z-index: 1100; padding: 10px 18px; border-radius: 999px; background: #116b4a; color: #fff; font-weight: 700; box-shadow: 0 10px 30px rgb(0 0 0 / 18%); transform: translateX(-50%); }
+.plan-done-toast { position: fixed; top: 80px; left: 50%; z-index: 1100; padding: 10px 18px; border-radius: 999px; background: var(--moss-fill); color: var(--text-strong); font-weight: 700; box-shadow: 0 10px 30px rgb(0 0 0 / 54%); transform: translateX(-50%); }
 @media (max-width: 768px) {
   .study-plan-ticker { left: 0; }
   .plan-line { font-size: 14px; }

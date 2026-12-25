@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
   max-width: 1280px;
   margin: 0 auto;
   padding: 30px;
-  color: #1a3d4c;
+  color: var(--text-strong);
 }
 .schedule-page.embedded {
   padding: 0;
@@ -347,21 +347,21 @@ h2 {
 .eyebrow {
   font-size: 11px;
   letter-spacing: 2px;
-  color: #58869b;
+  color: var(--text-soft);
   font-weight: 700;
 }
 header p,
 .scope-note,
 .hint {
   font-size: 13px;
-  color: #668593;
+  color: var(--text-soft);
   line-height: 1.6;
 }
 .link-button {
   padding: 11px 15px;
-  border: 1px solid #d9e5eb;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  color: #046f91;
+  color: var(--jade);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -369,8 +369,8 @@ header p,
   display: flex;
   gap: 20px;
   padding: 20px;
-  background: #fff;
-  border: 1px solid #dee8ed;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
 }
 .filters > div {
@@ -388,10 +388,10 @@ input[type='number'] {
   box-sizing: border-box;
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #d8e5eb;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: #f9fbfd;
-  color: #1a3d4c;
+  background: var(--surface-2);
+  color: var(--text-strong);
   font: inherit;
   margin-top: 8px;
 }
@@ -401,30 +401,30 @@ input[type='number'] {
 }
 .metric-card {
   padding: 22px;
-  background: #fff;
-  border: 1px solid #dee8ed;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
 }
 .metric-heading small {
   display: block;
-  color: #698694;
+  color: var(--text-soft);
   font-size: 12px;
   margin-top: 8px;
 }
 .code {
   font-size: 11px;
-  color: #698897;
+  color: var(--text-soft);
 }
 .badge {
   padding: 6px 10px;
   border-radius: 20px;
-  background: #e6f4ec;
-  color: #36745b;
+  background: var(--moss-wash);
+  color: var(--moss);
   font-size: 12px;
 }
 .badge.paused {
-  background: #f3ede5;
-  color: #927044;
+  background: var(--gold-wash);
+  color: var(--gold);
 }
 .fields {
   display: flex;
@@ -447,8 +447,8 @@ input[type='number'] {
 .primary {
   border: 0;
   border-radius: 9px;
-  background: #0884ab;
-  color: #fff;
+  background: var(--jade-fill);
+  color: var(--on-jade);
   padding: 11px 16px;
   cursor: pointer;
   margin-left: auto;
@@ -463,16 +463,16 @@ fieldset {
   margin: 22px 0 0;
 }
 .notice {
-  color: #36745b;
+  color: var(--moss);
   font-size: 13px;
   margin: 16px 0 0;
 }
 .notice.failed,
 .error {
-  color: #a34848;
+  color: var(--crimson);
 }
 .error {
-  background: #fff0f0;
+  background: var(--crimson-wash);
   padding: 14px;
   border-radius: 9px;
   margin-bottom: 18px;
@@ -480,8 +480,8 @@ fieldset {
 .empty {
   text-align: center;
   padding: 40px;
-  color: #668593;
-  background: #fff;
+  color: var(--text-soft);
+  background: var(--surface);
   border-radius: 14px;
 }
 .hint {

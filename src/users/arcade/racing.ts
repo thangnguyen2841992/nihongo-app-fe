@@ -172,31 +172,31 @@ export const createRacing: GameFactory = (canvas, hooks): ArcadeGame => {
 
   function draw() {
     const sky = ctx.createLinearGradient(0, 0, 0, ROAD_TOP)
-    sky.addColorStop(0, '#4fc3f7')
-    sky.addColorStop(1, '#e1f5fe')
+    sky.addColorStop(0, '#0b2026')
+    sky.addColorStop(1, '#4a8f86')
     ctx.fillStyle = sky
     ctx.fillRect(0, 0, WIDTH, ROAD_TOP)
     // Mount Fuji far away
-    ctx.fillStyle = '#7986cb'
+    ctx.fillStyle = '#1c4448'
     ctx.beginPath(); ctx.moveTo(560, ROAD_TOP - 10); ctx.lineTo(700, 40); ctx.lineTo(740, 40); ctx.lineTo(900, ROAD_TOP - 10); ctx.fill()
     ctx.fillStyle = '#fff'
     ctx.beginPath(); ctx.moveTo(670, 75); ctx.lineTo(700, 40); ctx.lineTo(740, 40); ctx.lineTo(772, 75); ctx.lineTo(742, 66); ctx.lineTo(720, 78); ctx.lineTo(698, 66); ctx.fill()
-    ctx.fillStyle = '#81c784'
+    ctx.fillStyle = '#22524f'
     const hillOff = (distance * 0.3) % 180
     for (const h of hills) {
       const hx = ((h.x - hillOff) % 1440 + 1440) % 1440 - 180
       ctx.beginPath(); ctx.ellipse(hx, ROAD_TOP - 6, 120, h.h, 0, Math.PI, 0); ctx.fill()
     }
-    ctx.fillStyle = '#66bb6a'
+    ctx.fillStyle = '#24564c'
     ctx.fillRect(0, ROAD_TOP - 14, WIDTH, 14)
     const treeOff = (distance * PX_PER_M * 0.8) % 1120
     for (const t of trees) {
       const tx = ((t.x - treeOff) % 1120 + 1120) % 1120 - 60
       ctx.fillStyle = '#5d4037'; ctx.fillRect(tx - 3, ROAD_TOP - 34 * t.s, 6, 22 * t.s)
-      ctx.fillStyle = '#2e7d32'; ctx.beginPath(); ctx.arc(tx, ROAD_TOP - 40 * t.s, 16 * t.s, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = '#123a34'; ctx.beginPath(); ctx.arc(tx, ROAD_TOP - 40 * t.s, 16 * t.s, 0, Math.PI * 2); ctx.fill()
     }
     // road
-    ctx.fillStyle = '#455a64'
+    ctx.fillStyle = '#26363c'
     ctx.fillRect(0, ROAD_TOP, WIDTH, LANE_H * 3)
     ctx.fillStyle = '#eceff1'
     ctx.fillRect(0, ROAD_TOP, WIDTH, 4)
@@ -204,7 +204,7 @@ export const createRacing: GameFactory = (canvas, hooks): ArcadeGame => {
     const dash = (distance * PX_PER_M) % 80
     ctx.fillStyle = 'rgba(255,255,255,.75)'
     for (let l = 1; l < 3; l++) for (let x = -dash; x < WIDTH; x += 80) ctx.fillRect(x, ROAD_TOP + LANE_H * l - 2, 44, 4)
-    ctx.fillStyle = '#558b2f'
+    ctx.fillStyle = '#1b463d'
     ctx.fillRect(0, ROAD_TOP + LANE_H * 3, WIDTH, HEIGHT - ROAD_TOP - LANE_H * 3)
     // finish line
     const finishX = PLAYER_X + (RACE_METERS - distance) * PX_PER_M

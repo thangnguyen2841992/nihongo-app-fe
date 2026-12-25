@@ -61,8 +61,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="wrapper">
-    <div class="card">
+  <div class="wrapper scene-auth">
+    <div class="card ornate-card">
       <div class="icon">📧</div>
 
       <h2>Kiểm tra email</h2>
@@ -112,16 +112,15 @@ onMounted(() => {
 
 <style scoped>
 .wrapper {
-  height: 100vh;
+  min-height: 100vh;
+  padding: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: url('@/assets/images/register.webp') no-repeat center/cover;
 }
 
 .card {
   width: 400px;
-  background: #fff;
   border-radius: 18px;
   padding: 30px;
   text-align: center;
@@ -132,7 +131,7 @@ onMounted(() => {
 }
 
 .email {
-  color: #047092;
+  color: var(--jade);
   font-weight: bold;
 }
 
@@ -144,12 +143,12 @@ onMounted(() => {
 }
 
 .btn-primary {
-  background: #047092;
-  color: white;
+  background: var(--jade-fill-hover);
+  color: var(--on-jade);
 }
 
 .btn-outline {
-  border: 1px solid #ccc;
+  border: 1px solid var(--line-strong);
 }
 
 .resend {
@@ -158,12 +157,12 @@ onMounted(() => {
 
 .note {
   font-size: 12px;
-  color: gray;
+  color: var(--text-soft);
 }
 
 .msg {
   margin-top: 10px;
-  color: green;
+  color: var(--moss);
 }
 .btn-resend {
   margin-left: 6px;
@@ -172,8 +171,8 @@ onMounted(() => {
   border: none;
   border-radius: 20px;
 
-  background: #047092;
-  color: #fff;
+  background: var(--jade-fill-hover);
+  color: var(--on-jade);
 
   font-size: 12px;
   font-weight: 500;
@@ -188,7 +187,7 @@ onMounted(() => {
 
 /* nhỏ + nhẹ hơn */
 .btn-resend:hover:not(:disabled) {
-  background: #00607e;
+  background: var(--jade-fill-hover);
 }
 
 /* disabled */
@@ -208,7 +207,7 @@ onMounted(() => {
   height: 12px;
 
   border: 2px solid rgba(255,255,255,0.5);
-  border-top: 2px solid #fff;
+  border-top: 2px solid var(--surface);
   border-radius: 50%;
 
   animation: spin 0.7s linear infinite;

@@ -8,7 +8,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
-    background: linear-gradient(180deg, #1e2a4a 0%, #2d3e6b 100%);
+    background: linear-gradient(180deg, #081216 0%, #14332f 100%);
     color: #fff;
     min-height: 100vh;
     display: flex;
@@ -24,14 +24,14 @@
     font-size: 18px; font-weight: 600;
     padding: 8px 4px;
   }
-  .hud span b { color: #ffd84d; }
+  .hud span b { color: #e0bc6e; }
   #wrap { position: relative; width: 900px; max-width: 100%; }
   canvas {
     width: 100%;
     display: block;
     border-radius: 14px;
     box-shadow: 0 10px 30px rgba(0,0,0,.4);
-    background: #87ceeb;
+    background: #0b2026;
   }
   .overlay {
     position: absolute; inset: 0;
@@ -41,7 +41,7 @@
   }
   .hidden { display: none !important; }
   .card {
-    background: #fff; color: #1e2a4a;
+    background: #0f1e23; color: #eaf2ec; border: 1px solid #6b5626;
     width: 88%; max-width: 600px;
     border-radius: 16px; padding: 24px;
     text-align: center;
@@ -50,7 +50,7 @@
   }
   @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   .card h2 { font-size: 22px; margin-bottom: 6px; }
-  .card .sub { color: #667; font-size: 14px; margin-bottom: 16px; }
+  .card .sub { color: #a3b8b4; font-size: 14px; margin-bottom: 16px; }
   .question { font-size: 21px; font-weight: 600; margin: 10px 0 18px; line-height: 1.4; }
   .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .answers button, .btn {
@@ -58,39 +58,39 @@
     padding: 14px 12px;
     border: none; border-radius: 12px;
     cursor: pointer;
-    background: #eef2ff; color: #1e2a4a;
-    border: 2px solid #c7d2fe;
+    background: #14262c; color: #eaf2ec;
+    border: 2px solid #3a5a63;
     transition: transform .08s, background .15s;
   }
-  .answers button:hover { background: #dbe4ff; transform: translateY(-2px); }
+  .answers button:hover { background: #1d343b; transform: translateY(-2px); }
   .answers button .key {
     display: inline-block; width: 24px; height: 24px; line-height: 24px;
-    border-radius: 6px; background: #4f63d2; color: #fff; font-size: 13px; margin-right: 6px;
+    border-radius: 6px; background: #6fd3b4; color: #06231c; font-size: 13px; margin-right: 6px;
   }
-  .answers button.correct { background: #34c759; color: #fff; border-color: #34c759; }
-  .answers button.wrong { background: #ff3b30; color: #fff; border-color: #ff3b30; }
-  .btn { background: #4f63d2; color: #fff; border-color: #4f63d2; padding: 14px 32px; margin-top: 12px; }
-  .btn:hover { background: #3c4fc0; }
-  .timer-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .answers button.correct { background: #2c8148; color: #fff; border-color: #34c759; }
+  .answers button.wrong { background: #bd433e; color: #fff; border-color: #ff3b30; }
+  .btn { background: #6fd3b4; color: #06231c; border-color: #6fd3b4; padding: 14px 32px; margin-top: 12px; }
+  .btn:hover { background: #92e6cc; }
+  .timer-bar { height: 8px; background: #1d343b; border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
   .timer-fill { height: 100%; background: #34c759; width: 100%; }
   #quizScreen { position: absolute; left: 0; right: 0; top: 10px; display: flex; justify-content: center; pointer-events: none; }
-  #quizScreen .card { pointer-events: auto; padding: 14px 18px; width: 92%; max-width: 760px; background: rgba(255,255,255,.95); animation: drop .15s ease-out; }
+  #quizScreen .card { pointer-events: auto; padding: 14px 18px; width: 92%; max-width: 760px; background: rgba(15,30,35,.95); animation: drop .15s ease-out; }
   @keyframes drop { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
   #quizScreen .question { font-size: 22px; margin: 4px 0 10px; white-space: pre-line; }
-  .note { display: block; margin-top: 4px; font-weight: 500; color: #556; font-size: 14px; }
-  .course-tag { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 20px; background: #e8f7fb; color: #087a9e; font-weight: 700; font-size: 14px; }
+  .note { display: block; margin-top: 4px; font-weight: 500; color: #a3b8b4; font-size: 14px; }
+  .course-tag { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 20px; background: #302712; color: #e0bc6e; font-weight: 700; font-size: 14px; }
   #quizScreen .answers { grid-template-columns: repeat(4, 1fr); gap: 8px; }
   #quizScreen .answers button { padding: 10px 6px; font-size: 16px; }
   #quizScreen .feedback { margin-top: 6px; min-height: 18px; font-size: 15px; }
   .feedback { margin-top: 14px; font-weight: 700; min-height: 22px; }
   .topics { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 10px 0 4px; }
   .topics label {
-    background: #eef2ff; border-radius: 20px; padding: 6px 14px; cursor: pointer; font-size: 15px;
-    border: 2px solid #c7d2fe;
+    background: #14262c; border-radius: 20px; padding: 6px 14px; cursor: pointer; font-size: 15px;
+    border: 2px solid #3a5a63;
   }
   .topics input { margin-right: 6px; }
-  .help { font-size: 14px; color: #556; margin-top: 10px; line-height: 1.6; }
-  .best { margin-top: 8px; font-size: 15px; color: #4f63d2; font-weight: 600; }
+  .help { font-size: 14px; color: #a3b8b4; margin-top: 10px; line-height: 1.6; }
+  .best { margin-top: 8px; font-size: 15px; color: #e0bc6e; font-weight: 600; }
   @media (max-width: 600px) { .answers { grid-template-columns: 1fr; } .question { font-size: 18px; } }
 </style>
 </head>
@@ -385,12 +385,12 @@ function answer(i) {
     state.score += 10 + bonus;
     state.correct++;
     ob.cleared = true; ob.willJump = true;
-    $("feedback").innerHTML = `<span style="color:#34c759">✅ Chính xác! +${10 + bonus}${bonus >= 7 ? " ⚡ Siêu phản xạ!" : ""}</span>`;
+    $("feedback").innerHTML = `<span style="color:#94d69a">✅ Chính xác! +${10 + bonus}${bonus >= 7 ? " ⚡ Siêu phản xạ!" : ""}</span>`;
   } else {
     state.lives--;
     state.wrong++;
     ob.cleared = true; ob.failed = true;
-    $("feedback").innerHTML = `<span style="color:#ff3b30">${i < 0 ? "⏰ Không kịp!" : "❌ Sai rồi!"} −1 ❤️</span>`;
+    $("feedback").innerHTML = `<span style="color:#f39a8f">${i < 0 ? "⏰ Không kịp!" : "❌ Sai rồi!"} −1 ❤️</span>`;
     if (q.note) {
       const note = document.createElement("span");
       note.className = "note";
@@ -489,17 +489,17 @@ function draw() {
   // Trời
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   const t = Math.min(1, (state.level - 1) / 6);
-  sky.addColorStop(0, lerpColor("#87ceeb", "#ff9a5a", t));
-  sky.addColorStop(1, lerpColor("#e0f6ff", "#ffd4a3", t));
+  sky.addColorStop(0, lerpColor("#0b2026", "#2a2342", t));
+  sky.addColorStop(1, lerpColor("#3f7f79", "#b98a52", t));
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
   // Mặt trời
-  ctx.fillStyle = "#ffe066";
+  ctx.fillStyle = "#f0dca6";
   ctx.beginPath(); ctx.arc(780, 70, 35, 0, Math.PI * 2); ctx.fill();
 
   // Mây
-  ctx.fillStyle = "rgba(255,255,255,.9)";
+  ctx.fillStyle = "rgba(168,214,202,.35)";
   clouds.forEach(c => {
     ctx.beginPath();
     ctx.arc(c.x, c.y, c.s * 0.5, 0, Math.PI * 2);
@@ -509,7 +509,7 @@ function draw() {
   });
 
   // Đồi xa (parallax)
-  ctx.fillStyle = "#7fbf7f";
+  ctx.fillStyle = "#22524f";
   const off = (state.distance * 0.3) % 400;
   for (let i = -1; i < 4; i++) {
     ctx.beginPath();
@@ -518,11 +518,11 @@ function draw() {
   }
 
   // Mặt đất
-  ctx.fillStyle = "#5cb85c";
+  ctx.fillStyle = "#2f6a5c";
   ctx.fillRect(0, GROUND, W, 14);
-  ctx.fillStyle = "#c9a26b";
+  ctx.fillStyle = "#47636a";
   ctx.fillRect(0, GROUND + 14, W, H - GROUND);
-  ctx.fillStyle = "#b08850";
+  ctx.fillStyle = "#3a5a63";
   const goff = state.distance % 40;
   for (let x = -goff; x < W; x += 40) ctx.fillRect(x, GROUND + 30, 20, 4);
 
@@ -634,7 +634,7 @@ function drawPlayer() {
   ctx.fillStyle = "rgba(0,0,0,.2)";
   ctx.beginPath(); ctx.ellipse(x + p.w / 2, GROUND + 2, 20, 5, 0, 0, Math.PI * 2); ctx.fill();
   // Chân
-  ctx.strokeStyle = "#2c3e50"; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.strokeStyle = "#a3b8b4"; ctx.lineWidth = 7; ctx.lineCap = "round";
   ctx.beginPath();
   ctx.moveTo(x + 18, y + 42); ctx.lineTo(x + 18 + leg, y + 58);
   ctx.moveTo(x + 28, y + 42); ctx.lineTo(x + 28 - leg, y + 58);

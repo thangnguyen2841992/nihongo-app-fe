@@ -1090,7 +1090,7 @@ const goToExercisePage =
 
   border-radius: 16px;
 
-  background: white;
+  background: var(--surface);
 
   color: var(--learn-heading);
 
@@ -1098,14 +1098,9 @@ const goToExercisePage =
 
   font-size: 14px;
 
-  border: 1px solid #e3eef4;
+  border: 1px solid var(--line);
 
-  box-shadow: 0 4px 12px rgba(
-    0,
-    0,
-    0,
-    0.05
-  );
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
 
   transition: all .25s ease;
 }
@@ -1114,13 +1109,9 @@ const goToExercisePage =
 
   transform: translateY(-2px);
 
-  border-color: #cbdfe8;
+  border-color: var(--line-strong);
 
-  box-shadow: 0 10px 24px rgba(6,
-    159,
-    205,
-    0.12
-  );
+  box-shadow: 0 10px 24px rgb(var(--jade-rgb) / 12%);
 }
 
 .back-btn:active {
@@ -1187,7 +1178,7 @@ const goToExercisePage =
 
   padding: 24px;
 
-  background: #ffffff;
+  background: var(--surface);
 
   border: 1px solid var(--learn-border);
 
@@ -1251,16 +1242,12 @@ const goToExercisePage =
 
   transform: translateY(-1px);
 
-  box-shadow: 0 8px 24px rgba(6,
-    159,
-    205,
-    0.18
-  );
+  box-shadow: 0 8px 24px rgb(var(--jade-rgb) / 18%);
 
   background: linear-gradient(
     135deg,
     var(--learn-primary-soft),
-    #f3eff6
+    var(--surface-3)
   );
 }
 
@@ -1299,7 +1286,7 @@ const goToExercisePage =
 
   margin-bottom: 10px;
 
-  background: white;
+  background: var(--surface);
 
   border: 1px solid var(--learn-border);
 
@@ -1310,12 +1297,7 @@ const goToExercisePage =
 
   transform: translateY(-2px);
 
-  box-shadow: 0 14px 32px rgba(
-    0,
-    0,
-    0,
-    0.06
-  );
+  box-shadow: 0 14px 32px rgb(0 0 0 / 18%);
 }
 
 .example-row {
@@ -1440,11 +1422,11 @@ const goToExercisePage =
 
   border-radius: 18px;
 
-  background: white;
+  background: var(--surface);
 
   border: 1px dashed var(--learn-border);
 
-  color: #8199a4;
+  color: var(--text-soft);
 
   font-weight: 500;
 }
@@ -1507,7 +1489,7 @@ const goToExercisePage =
 
     box-shadow:
       0 6px 20px
-      rgba(3, 103, 134, .08);
+      rgb(0 0 0 / 24%);
 
     font-size: 26px;
     font-weight: 800;
@@ -1527,7 +1509,7 @@ const goToExercisePage =
 
     padding: 24px;
 
-    background: #ffffff;
+    background: var(--surface);
 
     border: 1px solid var(--learn-border);
 
@@ -1573,28 +1555,20 @@ const goToExercisePage =
     var(--learn-accent)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-weight: 700;
 
   transition: all 0.25s ease;
 
-  box-shadow: 0 10px 24px rgba(6,
-    159,
-    205,
-    0.22
-  );
+  box-shadow: 0 10px 24px rgb(var(--jade-rgb) / 22%);
 }
 
 .add-example-btn:hover {
 
   transform: translateY(-2px);
 
-  box-shadow: 0 16px 32px rgba(6,
-    159,
-    205,
-    0.35
-  );
+  box-shadow: 0 16px 32px rgb(var(--jade-rgb) / 35%);
 }
 
 /* =========================
@@ -1728,7 +1702,7 @@ const goToExercisePage =
     var(--learn-accent)
   );
 
-  color: white;
+  color: var(--on-jade);
 }
 
 
@@ -1744,18 +1718,18 @@ const goToExercisePage =
 
   background: var(--learn-primary-soft);
 
-  color: #0481a8;
+  color: var(--jade);
 
   font-weight: 700;
 
-  border: 1px dashed #accddd;
+  border: 1px dashed var(--line-strong);
 
   transition: all .25s ease;
 }
 
 .lesson-add-tab:hover {
 
-  background: #f2eff5;
+  background: var(--surface-3);
 }
 
 
@@ -1800,14 +1774,14 @@ const goToExercisePage =
     var(--learn-accent)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-size: 20px;
   font-weight: 800;
 
   box-shadow:
     0 6px 16px
-    rgba(3, 103, 134, .3);
+    rgb(0 0 0 / 55%);
 }
 .grammar-title-text {
   flex: 1;
@@ -1883,7 +1857,7 @@ const goToExercisePage =
   margin-bottom: 24px;
   padding: 24px;
 
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--learn-border);
   border-radius: 18px;
 
@@ -2054,7 +2028,7 @@ const goToExercisePage =
 
 .lesson-reading-content::-webkit-scrollbar-thumb {
 
-  background: #cde0e9;
+  background: var(--surface-3);
 
   border-radius: 999px;
 }
@@ -2099,11 +2073,11 @@ const goToExercisePage =
 
   background: linear-gradient(
     135deg,
-    #22c55e,
-    #16a34a
+    var(--moss-fill),
+    var(--moss-fill)
   );
 
-  color: white;
+  color: var(--text-strong);
 
   font-weight: 700;
 
@@ -2210,7 +2184,7 @@ const goToExercisePage =
   border-radius: 10px;
 
   background: var(--learn-text);
-  color: white;
+  color: var(--text-strong);
 
   font-size: 14px;
   font-weight: 500;
@@ -2220,14 +2194,14 @@ const goToExercisePage =
   word-break: break-word;
 
   box-shadow:
-    0 8px 24px rgba(0, 0, 0, .18);
+    0 8px 24px rgb(0 0 0 / 54%);
 
   pointer-events: none;
 }
 .grammar-tab.active {
 
   background: var(--learn-primary);
-  color: white;
+  color: var(--on-jade);
 }
 .grammar-page {
   width: 100%;
@@ -2243,25 +2217,25 @@ const goToExercisePage =
 .jp-text, .vn-text { white-space: pre-line; }
 .jp-text :deep(p), .vn-text :deep(p) { margin: 0; }
 .vn-text::before { display: none; }
-.example-speak { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #bcd7e4; border-radius: 999px; background: var(--learn-primary-softer); color: #00526c; font-size: 12px; font-weight: 650; cursor: pointer; white-space: nowrap; }
-.example-speak:hover { background: #e1ecf2; }
+.example-speak { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--learn-primary-softer); color: var(--jade); font-size: 12px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+.example-speak:hover { background: var(--surface-3); }
 .example-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
 .lesson-tab { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; }
 .lesson-tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lesson-done { color: #2f8a57; flex: none; }
+.lesson-done { color: var(--moss); flex: none; }
 .retry-link { padding: 0; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 @media (max-width: 600px) { .example-actions .action-text { display: none; } .example-actions .example-speak { padding: 8px 10px; } }
 .grammar-title, .example-row { flex-wrap: wrap; }
 .grammar-title .example-speak { margin-left: auto; }
 .example-row .example-content { flex: 1 1 230px; }
 .example-row .example-speak { white-space: normal; }
-.example-practice { margin: 12px 0 4px; padding: 14px; border-radius: 12px; background: #f8f3fb; color: #325260; }
+.example-practice { margin: 12px 0 4px; padding: 14px; border-radius: 12px; background: var(--surface-2); color: var(--text-body); }
 .example-practice .study-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .example-practice audio { display: block; max-width: 100%; margin: 8px 0; }
-.example-practice small { color: #55707c; }
-.example-speak:focus-visible { outline: 3px solid #8dbacf; outline-offset: 2px; }
-.example-speech-error { margin: 8px 0 0; color: #a34141; font-size: 12px; }
-.example-speech-credit { display: block; margin-top: 7px; color: #0c789b; font-size: var(--learn-text-xs); }
+.example-practice small { color: var(--text-soft); }
+.example-speak:focus-visible { outline: 3px solid var(--line-strong); outline-offset: 2px; }
+.example-speech-error { margin: 8px 0 0; color: var(--crimson); font-size: 12px; }
+.example-speech-credit { display: block; margin-top: 7px; color: var(--jade); font-size: var(--learn-text-xs); }
 .example-speech-credit a { color: inherit; text-decoration: underline; }
 
 @media (max-width: 768px) {

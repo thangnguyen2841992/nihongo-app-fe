@@ -79,20 +79,20 @@ table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
-  color: #244b5b;
+  color: var(--text-body);
 }
 th {
   text-align: left;
-  color: #668796;
+  color: var(--text-soft);
   font-weight: 600;
-  background: #f5f8fc;
+  background: var(--surface-2);
   position: sticky;
   top: 0;
 }
 th,
 td {
   padding: 14px 12px;
-  border-bottom: 1px solid #edf1f6;
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 strong {
@@ -105,38 +105,38 @@ small {
   display: block;
   margin-top: 5px;
   font-size: 11px;
-  color: #728a96;
+  color: var(--text-soft);
 }
 .badge {
   border-radius: 6px;
   padding: 5px 8px;
-  background: #eaf4f9;
-  color: #097ba0;
+  background: var(--jade-wash);
+  color: var(--jade);
 }
 .minor {
-  background: #eaf4f9;
-  color: #097ba0;
+  background: var(--jade-wash);
+  color: var(--jade);
 }
 .warning {
-  background: #fff4df;
-  color: #94631f;
+  background: var(--gold-wash);
+  color: var(--gold);
 }
 .critical {
-  background: #ffebe8;
-  color: #a84e49;
+  background: var(--crimson-wash);
+  color: var(--crimson);
 }
 .fatal {
-  background: #d8edf7;
-  color: #8c2453;
-  border: 1px solid #e5b8ce;
+  background: var(--jade-wash);
+  color: var(--rose);
+  border: 1px solid var(--rose-line);
   font-weight: 700;
 }
 tr.live-new td {
-  background: #fff8e1;
+  background: var(--gold-wash);
   transition: background 0.6s;
 }
 .recovered {
-  background: #eaf6ef;
-  color: #307654;
+  background: var(--moss-wash);
+  color: var(--moss);
 }
 </style>

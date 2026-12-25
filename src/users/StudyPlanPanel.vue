@@ -58,27 +58,27 @@ const state = computed(() => {
 </template>
 
 <style scoped>
-.plan-panel { margin: 0 0 16px; padding: 12px; border: 1px solid #d9e9ef; border-radius: 12px; background: #f8fcfd; }
-.plan-panel.soon { border-color: #f6c77c; background: #fff8eb; }
-.plan-panel.done { border-color: #a9dcc5; background: #effaf5; }
-.plan-panel.missed { border-color: #f1c0c4; background: #fff5f5; }
+.plan-panel { margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.plan-panel.soon { border-color: var(--gold-line); background: var(--gold-wash); }
+.plan-panel.done { border-color: var(--moss-line); background: var(--moss-wash); }
+.plan-panel.missed { border-color: var(--crimson-line); background: var(--crimson-wash); }
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.plan-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: #064b60; }
-.plan-head h3 i { color: #e8590c; }
-.plan-edit { padding: 2px 8px; border: 1px solid #c3dbe4; border-radius: 7px; background: #fff; color: #08637f; font-size: 12px; font-weight: 600; }
-.plan-status { margin: 6px 0 8px; color: #3e5d6b; font-size: 13px; line-height: 1.45; }
-.plan-panel.soon .plan-status { color: #b35000; font-weight: 650; }
-.plan-bar { height: 6px; overflow: hidden; border-radius: 999px; background: #e1edf2; }
-.plan-bar span { display: block; height: 100%; border-radius: inherit; background: #16855c; }
+.plan-head h3 { margin: 0; font-size: 15px; font-weight: 650; color: var(--jade-bright); }
+.plan-head h3 i { color: var(--gold); }
+.plan-edit { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); color: var(--jade); font-size: 12px; font-weight: 600; }
+.plan-status { margin: 6px 0 8px; color: var(--text-soft); font-size: 13px; line-height: 1.45; }
+.plan-panel.soon .plan-status { color: var(--gold); font-weight: 650; }
+.plan-bar { height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
+.plan-bar span { display: block; height: 100%; border-radius: inherit; background: var(--moss-fill); }
 .plan-items { display: grid; gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; }
-.plan-items a { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; padding: 5px 6px; border-radius: 7px; color: #24434f; font-size: 13px; text-decoration: none; }
-.plan-items a:hover { background: #e4f6fa; }
-.plan-items i { grid-row: span 2; margin-top: 2px; color: #8fb3c2; }
-.plan-items .finished i { color: #16855c; }
-.plan-items .finished .plan-name { color: #5b7682; text-decoration: line-through; }
+.plan-items a { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; padding: 5px 6px; border-radius: 7px; color: var(--text-body); font-size: 13px; text-decoration: none; }
+.plan-items a:hover { background: var(--jade-wash); }
+.plan-items i { grid-row: span 2; margin-top: 2px; color: var(--text-soft); }
+.plan-items .finished i { color: var(--moss); }
+.plan-items .finished .plan-name { color: var(--text-soft); text-decoration: line-through; }
 .plan-name { overflow-wrap: anywhere; font-weight: 600; }
-.plan-items small { color: #b35000; font-size: 11px; }
-.plan-set { display: inline-flex; align-items: center; gap: 6px; width: 100%; justify-content: center; min-height: 36px; border: 1px dashed #0a7a9e; border-radius: 9px; background: #fff; color: #0a7a9e; font-size: 13px; font-weight: 700; }
-.plan-set:hover { background: #e4f6fa; }
+.plan-items small { color: var(--gold); font-size: 11px; }
+.plan-set { display: inline-flex; align-items: center; gap: 6px; width: 100%; justify-content: center; min-height: 36px; border: 1px dashed var(--jade); border-radius: 9px; background: var(--surface); color: var(--jade); font-size: 13px; font-weight: 700; }
+.plan-set:hover { background: var(--jade-wash); }
 .plan-panel.wide { margin: 0; }
 </style>

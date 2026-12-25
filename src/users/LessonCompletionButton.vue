@@ -111,15 +111,15 @@ watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) =>
 </template>
 
 <style scoped>
-.lesson-complete { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border: 1px solid #b9dcc8; border-radius: 10px; background: #fff; color: var(--learn-success); font-size: var(--learn-text-sm); font-weight: 650; }
+.lesson-complete { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border: 1px solid var(--moss-line); border-radius: 10px; background: var(--surface); color: var(--learn-success); font-size: var(--learn-text-sm); font-weight: 650; }
 .lesson-complete.done { border-color: var(--learn-success); background: var(--learn-success-soft); }
-.lesson-auto { display: inline-grid; gap: 6px; padding: 10px 14px; border: 1px solid #f1d29b; border-radius: 10px; background: #fffaf0; font-size: var(--learn-text-sm); }
+.lesson-auto { display: inline-grid; gap: 6px; padding: 10px 14px; border: 1px solid var(--gold-line); border-radius: 10px; background: var(--gold-wash); font-size: var(--learn-text-sm); }
 .lesson-auto.done { border-color: var(--learn-success); background: var(--learn-success-soft); }
-.lesson-auto-title { margin: 0; font-weight: 650; color: #8a5a00; }
+.lesson-auto-title { margin: 0; font-weight: 650; color: var(--gold); }
 .lesson-auto.done .lesson-auto-title { color: var(--learn-success); }
 .lesson-auto-steps { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.lesson-auto-steps li { display: flex; align-items: center; gap: 6px; color: #3e5d6b; }
+.lesson-auto-steps li { display: flex; align-items: center; gap: 6px; color: var(--text-soft); }
 .lesson-auto-steps li.ok { color: var(--learn-success); }
-.lesson-auto-steps a { margin-left: 4px; font-weight: 650; color: #0a7a9e; }
-.lesson-auto-note { color: #6b7f88; }
+.lesson-auto-steps a { margin-left: 4px; font-weight: 650; color: var(--jade); }
+.lesson-auto-note { color: var(--text-soft); }
 </style>

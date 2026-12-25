@@ -296,10 +296,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .event-rules {
   margin-top: 22px;
-  border: 1px solid #d8e6ec;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #f6f8fc;
-  color: #1a3d4c;
+  background: var(--surface-2);
+  color: var(--text-strong);
 }
 header {
   display: flex;
@@ -307,8 +307,8 @@ header {
   align-items: flex-start;
   gap: 18px;
   padding: 24px 26px;
-  background: white;
-  border-bottom: 1px solid #dee8ed;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 h2 {
   margin: 8px 0;
@@ -324,7 +324,7 @@ p {
   margin: 6px 0;
 }
 .hint {
-  color: #668593;
+  color: var(--text-soft);
   font-size: 12px;
 }
 .body {
@@ -340,18 +340,18 @@ form,
 .rules {
   min-width: 0;
   padding: 20px;
-  background: white;
+  background: var(--surface);
   border-radius: 14px;
-  border: 1px solid #dee8ed;
+  border: 1px solid var(--line);
 }
 article {
   padding: 15px;
-  border: 1px solid #dee8ed;
+  border: 1px solid var(--line);
   border-radius: 12px;
   margin-bottom: 12px;
 }
 .disabled {
-  background: #f6f8fb;
+  background: var(--surface-2);
 }
 .row,
 .actions {
@@ -373,25 +373,25 @@ strong {
   font-size: 11px;
   border-radius: 6px;
   padding: 4px 7px;
-  background: #eaf4f9;
-  color: #097ba0;
+  background: var(--jade-wash);
+  color: var(--jade);
 }
 .minor {
-  background: #eaf4f9;
-  color: #097ba0;
+  background: var(--jade-wash);
+  color: var(--jade);
 }
 .warning {
-  background: #fff4df;
-  color: #94631f;
+  background: var(--gold-wash);
+  color: var(--gold);
 }
 .critical {
-  background: #ffebe8;
-  color: #a84e49;
+  background: var(--crimson-wash);
+  color: var(--crimson);
 }
 .fatal {
-  background: #d8edf7;
-  color: #8c2453;
-  border: 1px solid #e5b8ce;
+  background: var(--jade-wash);
+  color: var(--rose);
+  border: 1px solid var(--rose-line);
   font-weight: 700;
 }
 fieldset {
@@ -411,10 +411,10 @@ select {
   width: 100%;
   box-sizing: border-box;
   padding: 10px;
-  border: 1px solid #d8e6ec;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #f9fbfd;
-  color: #205165;
+  background: var(--surface-2);
+  color: var(--text-body);
   font: inherit;
   font-size: 13px;
 }
@@ -429,11 +429,11 @@ select {
   gap: 8px;
 }
 button {
-  border: 1px solid #d8e6ec;
+  border: 1px solid var(--line);
   padding: 9px 13px;
   border-radius: 8px;
-  background: #f7f9fc;
-  color: #447184;
+  background: var(--surface-2);
+  color: var(--text-soft);
   cursor: pointer;
   font-size: 13px;
 }
@@ -444,16 +444,16 @@ fieldset:disabled {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #adcede;
+  outline: 3px solid var(--line-strong);
   outline-offset: 2px;
 }
 .primary {
-  background: #04789c;
-  color: white;
-  border-color: #04789c;
+  background: var(--jade-fill);
+  color: var(--on-jade);
+  border-color: var(--jade);
 }
 .danger {
-  color: #ab504a;
+  color: var(--crimson);
 }
 .error,
 .success {
@@ -461,12 +461,12 @@ select:focus-visible {
   border-radius: 9px;
 }
 .error {
-  background: #fff1ef;
-  color: #a34f48;
+  background: var(--crimson-wash);
+  color: var(--crimson);
 }
 .success {
-  background: #eaf6ef;
-  color: #307654;
+  background: var(--moss-wash);
+  color: var(--moss);
 }
 @media (max-width: 720px) {
   .layout {

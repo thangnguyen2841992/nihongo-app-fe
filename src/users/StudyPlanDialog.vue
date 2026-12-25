@@ -169,32 +169,32 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.plan-backdrop { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 16px; background: rgb(11 42 53 / 45%); }
-.plan-dialog { display: grid; gap: 16px; width: min(820px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 26px 28px; border-radius: 14px; background: #fff; box-shadow: 0 24px 60px rgb(0 0 0 / 25%); outline: none; }
+.plan-backdrop { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 16px; background: rgb(3 8 10 / 66%); }
+.plan-dialog { display: grid; gap: 16px; width: min(820px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 26px 28px; border-radius: 14px; background: var(--surface); box-shadow: 0 24px 60px rgb(0 0 0 / 55%); outline: none; }
 .plan-dialog-head { display: flex; align-items: center; justify-content: space-between; }
-.plan-dialog-head h2 { margin: 0; font-size: 24px; color: #12313d; }
-.plan-x { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #5b7682; }
-.plan-x:hover { background: #eef5f8; }
+.plan-dialog-head h2 { margin: 0; font-size: 24px; color: var(--text-strong); }
+.plan-x { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text-soft); }
+.plan-x:hover { background: var(--surface-3); }
 .plan-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.plan-row label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: #24434f; }
-.plan-row select, .plan-row input { height: 46px; padding: 0 12px; border: 1px solid #c3dbe4; border-radius: 10px; background: #fff; font-size: 15px; }
-.plan-lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 6px; max-height: min(420px, 50vh); margin: 0; padding: 10px; overflow-y: auto; border: 1px solid #d9e9ef; border-radius: 10px; }
-.plan-lessons legend { float: left; grid-column: 1 / -1; width: 100%; margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #24434f; }
-.plan-lesson { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border: 1px solid #e3eef2; border-radius: 9px; font-size: 15px; cursor: pointer; }
-.plan-lesson:hover { background: #f3fbfd; }
-.plan-lesson.on { background: #e4f6fa; color: #064b60; font-weight: 600; }
-.plan-lesson input { flex-shrink: 0; width: 19px; height: 19px; accent-color: #0a7a9e; }
+.plan-row label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text-body); }
+.plan-row select, .plan-row input { height: 46px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: 15px; }
+.plan-lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 6px; max-height: min(420px, 50vh); margin: 0; padding: 10px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+.plan-lessons legend { float: left; grid-column: 1 / -1; width: 100%; margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text-body); }
+.plan-lesson { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px; cursor: pointer; }
+.plan-lesson:hover { background: var(--surface-2); }
+.plan-lesson.on { background: var(--jade-wash); color: var(--jade-bright); font-weight: 600; }
+.plan-lesson input { flex-shrink: 0; width: 19px; height: 19px; accent-color: var(--jade); }
 .plan-picked { display: flex; flex-wrap: wrap; gap: 6px; }
-.plan-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 6px 5px 12px; border-radius: 999px; background: #e4f6fa; color: #064b60; font-size: 14px; font-weight: 600; }
-.plan-chip button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: transparent; color: #08637f; line-height: 1; }
-.plan-chip button:hover { background: #c7e9f2; }
-.plan-hint { margin: 0; color: #5b7682; font-size: 14px; line-height: 1.5; }
-.plan-error { margin: 0; color: #a92531; font-size: 13px; font-weight: 600; }
+.plan-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 6px 5px 12px; border-radius: 999px; background: var(--jade-wash); color: var(--jade-bright); font-size: 14px; font-weight: 600; }
+.plan-chip button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: transparent; color: var(--jade); line-height: 1; }
+.plan-chip button:hover { background: var(--jade-wash); }
+.plan-hint { margin: 0; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
+.plan-error { margin: 0; color: var(--crimson); font-size: 13px; font-weight: 600; }
 .plan-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.plan-btn { min-height: 44px; padding: 0 20px; font-size: 15px; border: 1px solid #0a7a9e; border-radius: 9px; background: #0a7a9e; color: #fff; font-weight: 650; }
+.plan-btn { min-height: 44px; padding: 0 20px; font-size: 15px; border: 1px solid var(--jade); border-radius: 9px; background: var(--jade-fill); color: var(--on-jade); font-weight: 650; }
 .plan-btn:disabled { opacity: .55; }
-.plan-btn.secondary { background: #fff; color: #0a7a9e; }
-.plan-btn.ghost { margin-right: auto; border-color: transparent; background: transparent; color: #a92531; }
+.plan-btn.secondary { background: var(--surface); color: var(--jade); }
+.plan-btn.ghost { margin-right: auto; border-color: transparent; background: transparent; color: var(--crimson); }
 @media (max-width: 640px) { .plan-row, .plan-lessons { grid-template-columns: minmax(0, 1fr); } .plan-dialog { padding: 20px; } }
 .plan-row.stacked { grid-template-columns: minmax(0, 1fr); }
 </style>

@@ -56,31 +56,32 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(110deg, rgb(244 250 252 / 93%) 0%, rgb(244 250 252 / 82%) 46%, rgb(244 250 252 / 70%) 100%),
-    url('../assets/user-background-v2.webp') center / cover no-repeat;
+    linear-gradient(180deg, rgb(8 18 22 / 38%) 0%, rgb(8 18 22 / 46%) 45%, rgb(8 18 22 / 58%) 100%),
+    var(--canvas) var(--scene-app) 70% bottom / cover no-repeat;
 }
 .layout.user-background::after {
   content: '';
   position: fixed;
-  inset: 64px 0 0 var(--workspace-sidebar);
+  inset: auto 0 0 -1600px;
+  height: 300px;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 85% 12%, rgb(25 180 212 / 10%), transparent 38%);
+  background: var(--scene-mist) 0 bottom / 1600px 300px repeat-x;
+  opacity: .16;
 }
-.user-background .main-content { min-height: calc(100vh - 64px); background: linear-gradient(180deg, transparent, rgb(248 250 251 / 26%)); }
+.user-background .main-content { min-height: calc(100vh - 64px); background: transparent; }
 .user-background .main-content.with-sidebar:not(.signed-in) { background: transparent; }
 .user-background .main-content > :deep(.page) { background: transparent; }
 .main-content { flex: 1; min-width: 0; }
 .main-content.signed-in { margin-top: 64px; padding: 0 20px 20px; }
 .main-content.with-sidebar { margin-left: var(--workspace-sidebar); }
 .staff-workspace .main-content.with-sidebar { margin-left: var(--workspace-sidebar); padding-top: 20px; }
-.main-content.with-sidebar:not(.signed-in) { margin-top: 64px; background: #f4fafc; }
-@media(min-width:769px){.layout.user-background.sidebar-collapsed::before,.layout.user-background.sidebar-collapsed::after{left:0}}
+.main-content.with-sidebar:not(.signed-in) { margin-top: 64px; background: var(--surface-2); }
+@media (prefers-reduced-motion: no-preference) { .layout.user-background::after { animation: mist-drift 120s linear infinite; } }
+@media(min-width:769px){.layout.user-background.sidebar-collapsed::before{left:0}}
 @media (max-width: 768px) {
   .main-content.signed-in { padding: 0 12px 16px; }
   .layout.user-background::before { left: 0; }
-  .layout.user-background::after { left: 0; }
   .main-content.with-sidebar, .main-content.with-sidebar:not(.signed-in) { margin-left: 0; }
   .staff-workspace .main-content.with-sidebar { margin-left: 0; }
 }

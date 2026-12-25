@@ -353,7 +353,7 @@ function historyLink() {
   max-width: 1400px;
   margin: auto;
   padding: 30px 24px;
-  color: #1b3945;
+  color: var(--text-strong);
 }
 header,
 .results-heading {
@@ -367,7 +367,7 @@ header,
   font-size: 11px;
   letter-spacing: 1.5px;
   font-weight: 700;
-  color: #7c94a0;
+  color: var(--text-soft);
 }
 h1 {
   font-size: 27px;
@@ -381,17 +381,17 @@ p,
 .hint {
   font-size: 13px;
   line-height: 1.7;
-  color: #728a96;
+  color: var(--text-soft);
 }
 .connection {
   font-size: 12px;
-  color: #7b939f;
+  color: var(--text-soft);
 }
 .live {
-  color: #287864;
+  color: var(--text-body);
 }
 .offline {
-  color: #a5642a;
+  color: var(--gold);
 }
 .filters {
   display: flex;
@@ -399,9 +399,9 @@ p,
   flex-wrap: wrap;
   gap: 16px;
   padding: 22px;
-  border: 1px solid #e3e8ef;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
 }
 .filters > div {
   flex: 1;
@@ -418,24 +418,24 @@ input {
   box-sizing: border-box;
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #d8e5eb;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  color: #2d5465;
-  background: #f9fbfd;
+  color: var(--text-body);
+  background: var(--surface-2);
   font-size: 13px;
 }
 button {
   cursor: pointer;
   padding: 11px 16px;
-  border: 1px solid #d8e5eb;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: #f7f9fc;
-  color: #447184;
+  background: var(--surface-2);
+  color: var(--text-soft);
   font-size: 13px;
 }
 .primary {
-  background: #04789c;
-  color: white;
+  background: var(--jade-fill);
+  color: var(--on-jade);
   border: 0;
 }
 button:disabled {
@@ -445,13 +445,13 @@ button:disabled {
 button:focus-visible,
 select:focus-visible,
 input:focus-visible {
-  outline: 3px solid #adcede;
+  outline: 3px solid var(--line-strong);
   outline-offset: 3px;
 }
 .results {
   padding: 24px;
-  background: white;
-  border: 1px solid #e3e8ef;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 17px;
   margin-top: 22px;
 }
@@ -461,14 +461,14 @@ input:focus-visible {
 .empty {
   padding: 28px;
   text-align: center;
-  background: #f5f8fc;
+  background: var(--surface-2);
   border-radius: 12px;
 }
 .error {
   padding: 15px 18px;
-  color: #a34f48;
-  background: #fff1ef;
-  border: 1px solid #efd8d3;
+  color: var(--crimson);
+  background: var(--crimson-wash);
+  border: 1px solid var(--crimson-line);
   border-radius: 12px;
 }
 .error button {

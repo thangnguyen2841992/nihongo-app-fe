@@ -1,14 +1,14 @@
-.navbar-custom, .guest-navbar { background: rgb(255 255 255 / 96%); border-bottom: 1px solid #d9e9ef; box-shadow: 0 1px 2px rgba(18, 49, 61, .04); backdrop-filter: blur(10px); }
-.menu-toggle, .navbar-custom > .btn { background: #fff; border-color: #d9e9ef; color: #24434f; }
-.menu-toggle:hover, .navbar-custom > .btn:hover { background: #f3fbfd; color: #12313d; }
-.guest-actions a { border-radius: 8px; border-color: #c3dbe4; }
-.guest-actions .login-link { background: #fff; color: #08637f; }
-.guest-actions .login-link:hover { background: #f3fbfd; }
-.guest-actions .register-link { background: #0a7a9e; border-color: #0a7a9e; color: #fff; }
-.guest-actions .register-link:hover { background: #08637f; border-color: #08637f; color: #fff; }
-.navbar-custom .user-name { color: #12313d; }
-.navbar-custom .user-email { color: #5b7682; }
-.navbar-custom .avatar { background: #0a7a9e; color: #fff; box-shadow: 0 0 0 3px #e4f6fa; }
-.navbar-custom .wallet-btn { border-color: #d9e9ef; background: #fff; box-shadow: none; }
-.navbar-custom .wallet-icon { background: #fff6d6; color: #7a5000; }
-.navbar-custom .search-ai-btn { background: #0a7a9e; }
+.navbar-custom, .guest-navbar { background: rgb(var(--surface-rgb) / 96%); border-bottom: 1px solid var(--line); box-shadow: 0 1px 2px rgb(0 0 0 / 12%); backdrop-filter: blur(10px); }
+.menu-toggle, .navbar-custom > .btn { background: var(--surface); border-color: var(--line); color: var(--text-body); }
+.menu-toggle:hover, .navbar-custom > .btn:hover { background: var(--surface-2); color: var(--text-strong); }
+.guest-actions a { border-radius: 8px; border-color: var(--line-strong); }
+.guest-actions .login-link { background: var(--surface); color: var(--jade); }
+.guest-actions .login-link:hover { background: var(--surface-2); }
+.guest-actions .register-link { background: var(--jade-fill); border-color: var(--jade); color: var(--on-jade); }
+.guest-actions .register-link:hover { background: var(--jade-fill-hover); border-color: var(--jade); color: var(--on-jade); }
+.navbar-custom .user-name { color: var(--text-strong); }
+.navbar-custom .user-email { color: var(--text-soft); }
+.navbar-custom .avatar { background: var(--jade-fill); color: var(--on-jade); box-shadow: 0 0 0 3px var(--line); }
+.navbar-custom .wallet-btn { border-color: var(--line); background: var(--surface); box-shadow: none; }
+.navbar-custom .wallet-icon { background: var(--gold-wash); color: var(--gold); }
+.navbar-custom .search-ai-btn { background: var(--jade-fill); }

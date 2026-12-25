@@ -37,17 +37,17 @@ const { running, pause, resume } = useMinuteTicker(lane, line, visible)
 </template>
 
 <style scoped>
-.nav-plan { display: flex; align-items: center; flex: 1 1 auto; min-width: 120px; height: 42px; margin: 0 16px; border: 1px solid #f5c2c7; border-radius: 999px; background: #fff5f5; overflow: hidden; }
+.nav-plan { display: flex; align-items: center; flex: 1 1 auto; min-width: 120px; height: 42px; margin: 0 16px; border: 1px solid var(--crimson-line); border-radius: 999px; background: var(--crimson-wash); overflow: hidden; }
 .nav-plan-lane { position: relative; flex: 1; height: 100%; overflow: hidden; contain: layout paint; }
 .nav-plan-link { position: absolute; inset: 0; display: block; text-decoration: none; cursor: pointer; }
 .nav-plan-link:hover :is(.nav-plan-line, .nav-plan-still) { text-decoration: underline; }
-.nav-plan-link:focus-visible { outline: 3px solid rgb(212 20 45 / 35%); outline-offset: -3px; border-radius: 999px; }
+.nav-plan-link:focus-visible { outline: 3px solid rgb(0 0 0 / 40%); outline-offset: -3px; border-radius: 999px; }
 .nav-plan-line {
   position: absolute;
   top: 50%;
   left: 0;
   width: max-content;
-  color: #d4142d;
+  color: var(--crimson);
   font-size: 15px;
   font-weight: 800;
   line-height: 42px;
@@ -57,9 +57,9 @@ const { running, pause, resume } = useMinuteTicker(lane, line, visible)
   will-change: transform;
 }
 .nav-plan-line.moving { visibility: visible; }
-.nav-plan-still { position: absolute; inset: 0 12px; overflow: hidden; color: #d4142d; font-size: 14px; font-weight: 700; line-height: 42px; text-overflow: ellipsis; white-space: nowrap; }
-.nav-plan-close { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; margin-right: 6px; border: 0; border-radius: 50%; background: transparent; color: #a61b2b; }
-.nav-plan-close:hover { background: #fde2e4; }
+.nav-plan-still { position: absolute; inset: 0 12px; overflow: hidden; color: var(--crimson); font-size: 14px; font-weight: 700; line-height: 42px; text-overflow: ellipsis; white-space: nowrap; }
+.nav-plan-close { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; margin-right: 6px; border: 0; border-radius: 50%; background: transparent; color: var(--crimson); }
+.nav-plan-close:hover { background: var(--crimson-wash); }
 /* Phones: the navbar has no room; the bar under it (StudyPlanTicker) shows the reminder instead. */
 @media (max-width: 768px) { .nav-plan { display: none; } }
 </style>

@@ -229,8 +229,8 @@ async function renderChart(points: PerformancePoint[]) {
           {
             label: `${object.value?.objectName || 'Object'} (${metric.value?.unit || ''})`,
             data: points.map((p) => p.value),
-            borderColor: '#0884ab',
-            backgroundColor: '#0884ab18',
+            borderColor: '#6fd3b4',
+            backgroundColor: '#6fd3b41f',
             borderWidth: 2,
             pointRadius: 0,
             fill: true,
@@ -244,7 +244,10 @@ async function renderChart(points: PerformancePoint[]) {
         animation: false,
         scales: {
           x: {
+            // Canvas không đọc được biến CSS: các mã màu ở đây khớp với theme-tokens.css.
+            grid: { color: '#26404a' },
             ticks: {
+              color: '#a3b8b4',
               maxTicksLimit: 5,
               maxRotation: 0,
               callback: (value) => {
@@ -257,7 +260,11 @@ async function renderChart(points: PerformancePoint[]) {
               },
             },
           },
-          y: { title: { display: true, text: metric.value?.unit || 'Giá trị' } },
+          y: {
+            grid: { color: '#26404a' },
+            ticks: { color: '#a3b8b4' },
+            title: { display: true, text: metric.value?.unit || 'Giá trị', color: '#a3b8b4' },
+          },
         },
         plugins: { legend: { display: false } },
       },
@@ -552,19 +559,19 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 .auto.live {
-  color: #287864;
+  color: var(--text-body);
 }
 .auto.offline {
-  color: #a5642a;
+  color: var(--gold);
 }
 .object-row small.stale {
-  color: #b07837;
+  color: var(--gold);
 }
 .perf-page {
   max-width: 1320px;
   margin: auto;
   padding: 30px 24px;
-  color: #1b3945;
+  color: var(--text-strong);
 }
 header {
   display: flex;
@@ -577,7 +584,7 @@ header {
   font-size: 11px;
   letter-spacing: 1.5px;
   font-weight: 700;
-  color: #7c94a0;
+  color: var(--text-soft);
 }
 h1 {
   font-size: 27px;
@@ -588,13 +595,13 @@ header p,
 .hint {
   font-size: 13px;
   line-height: 1.7;
-  color: #728a96;
+  color: var(--text-soft);
   margin: 0;
 }
 .link-button,
 button.primary {
-  background: #04789c;
-  color: #fff;
+  background: var(--jade-fill);
+  color: var(--on-jade);
   border-radius: 10px;
   padding: 12px 16px;
   text-decoration: none;
@@ -607,8 +614,8 @@ button.primary {
   display: flex;
   align-items: flex-end;
   gap: 18px;
-  background: #fff;
-  border: 1px solid #e3e8ef;
+  background: var(--surface);
+  border: 1px solid var(--line);
   padding: 22px;
   border-radius: 16px;
 }
@@ -625,10 +632,10 @@ label {
 select {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #d8e5eb;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  color: #2d5465;
-  background: #f9fbfd;
+  color: var(--text-body);
+  background: var(--surface-2);
   font-size: 13px;
 }
 button {
@@ -641,7 +648,7 @@ button:disabled {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-  outline: 3px solid #adcede;
+  outline: 3px solid var(--line-strong);
   outline-offset: 3px;
 }
 .status-line {
@@ -650,22 +657,22 @@ select:focus-visible {
   gap: 16px;
   flex-wrap: wrap;
   margin: 20px 0;
-  color: #7b939f;
+  color: var(--text-soft);
   font-size: 12px;
 }
 .state {
   padding: 6px 10px;
   border-radius: 8px;
-  background: #e9eef5;
-  color: #627f8c;
+  background: var(--surface-3);
+  color: var(--text-soft);
 }
 .state.up {
-  color: #347a60;
-  background: #e8f5ef;
+  color: var(--moss);
+  background: var(--moss-wash);
 }
 .state.down {
-  color: #a44e48;
-  background: #fff0ed;
+  color: var(--crimson);
+  background: var(--crimson-wash);
 }
 .auto {
   display: flex;
@@ -681,8 +688,8 @@ select:focus-visible {
 }
 .panel {
   padding: 24px;
-  background: #fff;
-  border: 1px solid #e3e8ef;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 17px;
   min-width: 0;
 }
@@ -693,8 +700,8 @@ h2 {
 }
 h2 > span {
   font-size: 12px;
-  color: #628fa3;
-  background: #eef3f9;
+  color: var(--text-soft);
+  background: var(--surface-3);
   border-radius: 6px;
   padding: 3px 7px;
   margin-left: 6px;
@@ -712,15 +719,15 @@ h2 > span {
   text-align: left;
   width: 100%;
   padding: 16px 12px;
-  background: #fff;
-  border: 1px solid #edf0f5;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 10px;
-  color: #244b5b;
+  color: var(--text-body);
   margin-bottom: 10px;
 }
 .object-row.selected {
-  border-color: #87b3c7;
-  background: #f0f6fc;
+  border-color: var(--line-strong);
+  background: var(--surface-2);
 }
 .object-row strong {
   font-size: 13px;
@@ -729,7 +736,7 @@ h2 > span {
 .object-row small {
   display: block;
   font-size: 11px;
-  color: #7a94a1;
+  color: var(--text-soft);
   margin-top: 6px;
   overflow-wrap: anywhere;
 }
@@ -757,16 +764,16 @@ h2 > span {
 .empty {
   padding: 35px 24px;
   text-align: center;
-  background: #f5f8fc;
-  color: #76909c;
+  background: var(--surface-2);
+  color: var(--text-soft);
   border-radius: 13px;
   font-size: 14px;
 }
 .error-message {
   padding: 15px 18px;
-  color: #a34f48;
-  background: #fff1ef;
-  border: 1px solid #efd8d3;
+  color: var(--crimson);
+  background: var(--crimson-wash);
+  border: 1px solid var(--crimson-line);
   border-radius: 12px;
   font-size: 13px;
   margin-bottom: 18px;

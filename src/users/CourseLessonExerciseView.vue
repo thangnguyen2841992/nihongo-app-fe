@@ -1098,12 +1098,12 @@ const scrollToGroup =
 </template>
 
 <style scoped>
-.exercise-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid #cadee7; border-radius: 10px; background: var(--learn-primary-softer); color: var(--learn-heading); font-size: 14px; }
-.exercise-notice.warning { border-color: #f3d19c; background: #fff8eb; color: #7a4b00; }
-.exercise-notice.error { border-color: #f1b4b4; background: #fff1f1; color: #9b1c1c; }
+.exercise-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--learn-primary-softer); color: var(--learn-heading); font-size: 14px; }
+.exercise-notice.warning { border-color: var(--gold-line); background: var(--gold-wash); color: var(--gold); }
+.exercise-notice.error { border-color: var(--crimson-line); background: var(--crimson-wash); color: var(--crimson); }
 .notice-actions { display: flex; gap: 8px; }
-.notice-actions button, .practice-btn { padding: 7px 12px; border: 1px solid #9fc7d9; border-radius: 9px; background: #fff; color: #015772; font-weight: 600; cursor: pointer; }
-.confirm-submit-btn { background: #036786 !important; border-color: #036786 !important; color: #fff !important; }
+.notice-actions button, .practice-btn { padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--jade); font-weight: 600; cursor: pointer; }
+.confirm-submit-btn { background: var(--jade-fill-hover) !important; border-color: var(--jade) !important; color: var(--on-jade) !important; }
 .practice-btn:disabled { opacity: .5; cursor: not-allowed; }
 .start-btn:disabled, .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -1128,14 +1128,14 @@ const scrollToGroup =
 
   padding: 18px 24px;
 
-  background: #ffffff;
+  background: var(--surface);
 
   border-radius: 22px;
 
-  border: 1px solid rgba(3, 103, 134, .15);
+  border: 1px solid rgb(var(--jade-rgb) / 22%);
 
-  box-shadow: 0 12px 40px rgba(36, 62, 73, .12),
-  0 2px 8px rgba(36, 62, 73, .08);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 36%),
+  0 2px 8px rgb(0 0 0 / 24%);
 
   margin-bottom: 30px;
 }
@@ -1148,7 +1148,7 @@ const scrollToGroup =
 
   border-radius: 14px;
 
-  background: white;
+  background: var(--surface);
 
   font-weight: 600;
   cursor: pointer;
@@ -1170,7 +1170,7 @@ const scrollToGroup =
     var(--learn-accent)
   );
 
-  color: white;
+  color: var(--on-jade);
 }
 
 .empty-state {
@@ -1184,7 +1184,7 @@ const scrollToGroup =
 .empty-state-icon { font-size: 36px; margin-bottom: 12px; }
 .empty-state-title { color: var(--learn-heading); font-size: 20px; font-weight: 700; }
 .empty-state p { margin: 10px 0 20px; }
-.empty-retry-btn { margin-top: 16px; padding: 10px 18px; border: 0; border-radius: 10px; background: #f3eff6; color: var(--learn-primary); font-weight: 600; cursor: pointer; }
+.empty-retry-btn { margin-top: 16px; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--surface-3); color: var(--learn-primary); font-weight: 600; cursor: pointer; }
 
 .page-title {
 
@@ -1208,7 +1208,7 @@ const scrollToGroup =
 
 .exercise-card {
 
-  background: white;
+  background: var(--surface);
 
   border: 1px solid var(--learn-border);
 
@@ -1223,11 +1223,7 @@ const scrollToGroup =
 
   border: 2px solid var(--learn-primary);
 
-  box-shadow: 0 0 0 6px rgba(6,
-    159,
-    205,
-    .15
-  );
+  box-shadow: 0 0 0 6px rgb(var(--jade-rgb) / 15%);
 
   transform: scale(1.02);
 }
@@ -1236,12 +1232,7 @@ const scrollToGroup =
 
   transform: translateY(-2px);
 
-  box-shadow: 0 10px 30px rgba(
-    0,
-    0,
-    0,
-    .08
-  );
+  box-shadow: 0 10px 30px rgb(0 0 0 / 24%);
 }
 
 .exercise-header {
@@ -1308,11 +1299,11 @@ const scrollToGroup =
 
 .answer-item.wrong {
 
-  background: #fee2e2;
+  background: var(--crimson-wash);
 
-  border: 2px solid #ef4444;
+  border: 2px solid var(--crimson);
 
-  color: #991b1b;
+  color: var(--crimson);
 
   font-weight: 700;
 
@@ -1349,7 +1340,7 @@ const scrollToGroup =
   border-radius: 16px;
   padding: 0 0 6px;
   margin: 16px 0;
-  background: #fff;
+  background: var(--surface);
 }
 .audio-block-player {
   position: sticky;
@@ -1410,16 +1401,12 @@ const scrollToGroup =
     var(--learn-accent)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-size: 22px;
   font-weight: 700;
 
-  box-shadow: 0 8px 24px rgba(6,
-    159,
-    205,
-    .25
-  );
+  box-shadow: 0 8px 24px rgb(var(--jade-rgb) / 25%);
 }
 
 .exercise-title-wrapper {
@@ -1489,12 +1476,12 @@ const scrollToGroup =
   border: none;
   padding: 12px 18px;
   border-radius: 14px;
-  background: white;
+  background: var(--surface);
   font-weight: 600;
   cursor: pointer;
   font-size: 18px;
   background: linear-gradient(135deg, var(--learn-primary), var(--learn-primary));
-  color: white;
+  color: var(--on-jade);
 }
 
 .timer {
@@ -1511,7 +1498,7 @@ const scrollToGroup =
 }
 
 .time {
-  color: #dc2626;
+  color: var(--crimson);
   font-size: 26px;
   font-weight: 800;
   min-width: 70px;
@@ -1527,26 +1514,26 @@ const scrollToGroup =
 @keyframes blink {
 
   0% {
-    background: #fff;
+    background: var(--surface);
   }
 
   50% {
-    background: #fee2e2;
+    background: var(--crimson-wash);
   }
 
   100% {
-    background: #fff;
+    background: var(--surface);
   }
 
 }
 
 .answer-item.wrong {
 
-  background: #fee2e2;
+  background: var(--crimson-wash);
 
-  border-color: #dc2626;
+  border-color: var(--crimson);
 
-  color: #dc2626;
+  color: var(--crimson);
 
 }
 
@@ -1622,7 +1609,7 @@ const scrollToGroup =
     var(--learn-primary)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-size: 17px;
 
@@ -1638,7 +1625,7 @@ const scrollToGroup =
 
   transform: translateY(-2px);
 
-  box-shadow: 0 10px 20px rgba(3, 103, 134, .35);
+  box-shadow: 0 10px 20px rgb(0 0 0 / 55%);
 
 }
 
@@ -1735,17 +1722,17 @@ const scrollToGroup =
 
 .summary-item.correct {
 
-  background: #dcfce7;
+  background: var(--moss-wash);
 
-  color: #15803d;
+  color: var(--moss);
 
 }
 
 .summary-item.wrong {
 
-  background: #fee2e2;
+  background: var(--crimson-wash);
 
-  color: #dc2626;
+  color: var(--crimson);
 
 }
 
@@ -1822,9 +1809,9 @@ const scrollToGroup =
 
   border-radius: 12px;
 
-  background: #f59e0b;
+  background: var(--gold-fill);
 
-  color: white;
+  color: var(--on-gold);
 
   font-weight: 700;
 
@@ -1836,7 +1823,7 @@ const scrollToGroup =
 
 .restart-btn:hover {
 
-  background: #d97706;
+  background: var(--gold-fill);
 
   transform: translateY(-2px);
 
@@ -1858,9 +1845,9 @@ const scrollToGroup =
 
   padding: 40px;
 
-  background: white;
+  background: var(--surface);
 
-  box-shadow: 0 25px 70px rgba(0, 0, 0, .2);
+  box-shadow: 0 25px 70px rgb(0 0 0 / 55%);
 
 }
 
@@ -1892,7 +1879,7 @@ const scrollToGroup =
 
   transform: translateY(-4px);
 
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 24%);
 
 }
 
@@ -1915,11 +1902,11 @@ const scrollToGroup =
 
   background: linear-gradient(135deg, var(--learn-primary), var(--learn-accent));
 
-  color: white;
+  color: var(--on-jade);
 
   font-weight: 800;
 
-  box-shadow: 0 18px 40px rgba(3, 103, 134, .35);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 55%);
 
   animation: zoom .5s ease;
 
@@ -1933,7 +1920,7 @@ const scrollToGroup =
 
   border-radius: 999px;
 
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .08);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 24%);
 
   overflow: hidden;
 
@@ -1945,7 +1932,7 @@ const scrollToGroup =
 
 .progress-correct {
 
-  background: #22c55e;
+  background: var(--moss-fill);
 
   transition: 1s;
   animation: fillGreen 1s ease;
@@ -1953,7 +1940,7 @@ const scrollToGroup =
 
 .progress-wrong {
 
-  background: #ef4444;
+  background: var(--crimson-fill);
 
   transition: 1s;
   animation: fillRed 1s ease;
@@ -1983,25 +1970,25 @@ const scrollToGroup =
 
 .badge.excellent {
 
-  background: #fef3c7;
+  background: var(--gold-wash);
 
-  color: #ca8a04;
+  color: var(--gold);
 
 }
 
 .badge.good {
 
-  background: #dcfce7;
+  background: var(--moss-wash);
 
-  color: #15803d;
+  color: var(--moss);
 
 }
 
 .badge.normal {
 
-  background: #fee2e2;
+  background: var(--crimson-wash);
 
-  color: #dc2626;
+  color: var(--crimson);
 
 }
 
@@ -2082,7 +2069,7 @@ const scrollToGroup =
 
   border-radius: 12px;
 
-  background: white;
+  background: var(--surface);
 
   color: var(--learn-heading);
 
@@ -2129,11 +2116,11 @@ const scrollToGroup =
 
 }
 
-.book-review .exercise-list { background: #fff; border: 1px solid var(--learn-border); border-radius: 12px; padding: 28px; }
+.book-review .exercise-list { background: var(--surface); border: 1px solid var(--learn-border); border-radius: 12px; padding: 28px; }
 .book-review .exercise-group { margin-bottom: 36px; }
-.book-review .exercise-card { border: 0; border-radius: 0; box-shadow: none; padding: 20px 0; margin: 0; border-bottom: 1px solid #f1edf5; background: #fff; }
+.book-review .exercise-card { border: 0; border-radius: 0; box-shadow: none; padding: 20px 0; margin: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
 .book-review .exercise-header { gap: 16px; }
-.book-review .question-number { min-width: 34px; width: 34px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid var(--learn-subtle); border-radius: 0; background: #fff; color: var(--learn-text); font-size: 16px; flex-shrink: 0; }
+.book-review .question-number { min-width: 34px; width: 34px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid var(--learn-subtle); border-radius: 0; background: var(--surface); color: var(--learn-text); font-size: 16px; flex-shrink: 0; }
 .book-review .exercise-title { font-size: 18px; font-weight: 400; line-height: 1.9; }
 .book-review .answer-grid { grid-template-columns: repeat(var(--choice-columns, 2), minmax(0, 1fr)); margin-top: 16px; gap: 12px; }
 .book-review .answer-item { font-size: 16px; line-height: 1.8; padding: 8px 12px; overflow-wrap: anywhere; }
@@ -2155,14 +2142,14 @@ const scrollToGroup =
   .tabs-left { flex: 1 1 100%; min-width: 0; gap: 6px; padding-bottom: 4px; }
   .exercise-tab { flex: 0 0 auto; min-height: 44px; padding: 10px 14px; white-space: nowrap; }
   .timer { flex: 0 0 auto; min-width: 0; padding: 8px; font-size: 14px; }
-  .submit-wrap { flex: 1 1 0; min-width: 0; gap: 6px; }
+  .submit-wrap { flex: 1 1 100%; flex-wrap: wrap; min-width: 0; gap: 6px; }
   .start-btn, .submit-btn { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 8px; font-size: 13px; line-height: 1.4; border-radius: 10px; }
   .exercise-tabs .restart-btn { min-height: 44px; padding: 8px 10px; font-size: 13px; }
   .group-header { padding: 12px; font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 14px; }
   .exercise-group { margin-bottom: 24px; scroll-margin-top: 200px; }
   .exercise-list { gap: 12px; }
   .exercise-card { min-width: 0; padding: 14px; border-radius: 14px; }
-  .exercise-card.highlight { transform: none; box-shadow: 0 0 0 3px #069fcd20; }
+  .exercise-card.highlight { transform: none; box-shadow: 0 0 0 3px rgb(var(--jade-rgb) / 13%); }
   .exercise-title-wrapper { width: 100%; gap: 8px; }
   .question-number { flex-shrink: 0; min-width: 48px; padding: 6px 8px; font-size: 12px; }
   .exercise-title { min-width: 0; font-size: 16px; line-height: 1.9; }

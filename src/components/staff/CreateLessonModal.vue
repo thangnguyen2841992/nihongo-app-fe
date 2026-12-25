@@ -377,11 +377,7 @@ const submit = async () => {
 
   padding: 20px;
 
-  background: rgba(0,
-    27,
-    38,
-    0.45
-  );
+  background: rgb(3 8 10 / 66%);
 
   backdrop-filter: blur(6px);
 }
@@ -392,7 +388,7 @@ const submit = async () => {
 
   max-width: 900px;
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 24px;
 
@@ -405,12 +401,7 @@ const submit = async () => {
   max-height: 90vh;
 
   box-shadow:
-    0 25px 60px rgba(
-      0,
-      0,
-      0,
-      0.18
-    );
+    0 25px 60px rgb(0 0 0 / 54%);
 }
 
 .modal-header {
@@ -424,7 +415,7 @@ const submit = async () => {
   padding: 22px 24px;
 
   border-bottom:
-    1px solid #eef2f7;
+    1px solid var(--line);
 
   flex-shrink: 0;
 }
@@ -452,7 +443,7 @@ const submit = async () => {
   padding: 18px 24px;
 
   border-top:
-    1px solid #eef2f7;
+    1px solid var(--line);
 
   display: flex;
 
@@ -471,7 +462,7 @@ const submit = async () => {
 
   font-weight: 700;
 
-  color: #294451;
+  color: var(--text-body);
 }
 
 .form-control {
@@ -480,21 +471,17 @@ const submit = async () => {
 
   padding: 12px 16px;
 
-  border: 1px solid #d6e5ec;
+  border: 1px solid var(--line);
 
   transition: all .2s ease;
 }
 
 .form-control:focus {
 
-  border-color: #069fcd;
+  border-color: var(--jade);
 
   box-shadow:
-    0 0 0 4px rgba(6,
-      159,
-      205,
-      0.12
-    );
+    0 0 0 4px rgb(var(--jade-rgb) / 12%);
 }
 
 textarea.form-control {
@@ -528,9 +515,9 @@ textarea.form-control {
 
   border-radius: 999px;
 
-  background: #e9f6fc;
+  background: var(--jade-wash);
 
-  color: #0286ae;
+  color: var(--jade);
 
   font-size: 13px;
 

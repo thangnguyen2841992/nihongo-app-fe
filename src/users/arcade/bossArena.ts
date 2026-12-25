@@ -38,8 +38,8 @@ export function createBossArena(canvas: HTMLCanvasElement, kind: BossKind): Boss
 
   function drawBackground(time: number) {
     const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT)
-    sky.addColorStop(0, '#1a1033')
-    sky.addColorStop(1, '#3b1f4f')
+    sky.addColorStop(0, '#081216')
+    sky.addColorStop(1, '#235654')
     ctx.fillStyle = sky
     ctx.fillRect(0, 0, WIDTH, HEIGHT)
     for (const star of stars) {
@@ -51,7 +51,7 @@ export function createBossArena(canvas: HTMLCanvasElement, kind: BossKind): Boss
     }
     ctx.globalAlpha = 1
     // Moon
-    ctx.fillStyle = '#fff3bf'
+    ctx.fillStyle = '#f0dca6'
     ctx.beginPath()
     ctx.arc(820, 80, 42, 0, Math.PI * 2)
     ctx.fill()
@@ -62,7 +62,7 @@ export function createBossArena(canvas: HTMLCanvasElement, kind: BossKind): Boss
     ctx.fillRect(90, 240, 200, 16)
     ctx.fillRect(100, 270, 180, 10)
     // Ground
-    ctx.fillStyle = '#2b1b36'
+    ctx.fillStyle = '#0c2529'
     ctx.fillRect(0, 400, WIDTH, HEIGHT - 400)
   }
 

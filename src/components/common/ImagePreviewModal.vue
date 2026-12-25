@@ -310,7 +310,7 @@ onBeforeUnmount(() => {
 .counter-badge {
   background: rgba(255, 255, 255, 0.12);
 
-  color: white;
+  color: var(--text-strong);
 
   padding: 10px 18px;
 
@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
 
   background: rgba(255, 255, 255, 0.14);
 
-  color: white;
+  color: var(--text-strong);
 
   font-size: 18px;
   font-weight: bold;
@@ -405,7 +405,7 @@ onBeforeUnmount(() => {
 
   background: rgba(255, 255, 255, 0.15);
 
-  color: white;
+  color: var(--text-strong);
 
   font-size: 34px;
   font-weight: bold;
@@ -484,12 +484,12 @@ onBeforeUnmount(() => {
 }
 
 .mini-thumbnail.active {
-  border-color: #0286ae;
+  border-color: var(--jade);
   opacity: 1;
 
   transform: scale(1.06);
 
-  box-shadow: 0 0 16px rgba(2, 134, 174, 0.6);
+  box-shadow: 0 0 16px rgb(var(--jade-rgb) / 60%);
 }
 
 /* =========================

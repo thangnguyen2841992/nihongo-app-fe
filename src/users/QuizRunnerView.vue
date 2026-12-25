@@ -124,8 +124,8 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 .quiz-runner-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 18px; }
 .quiz-runner-bar label { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
 .quiz-runner-bar select { padding: 6px 10px; border: 1px solid var(--study-border); border-radius: 8px; }
-.quiz-runner-status { color: #5b7682; font-size: 14px; }
-.quiz-runner-status.warn { color: #9a5b00; }
+.quiz-runner-status { color: var(--text-soft); font-size: 14px; }
+.quiz-runner-status.warn { color: var(--gold); }
 .quiz-runner-frame { margin-top: 12px; padding: 0; overflow: hidden; }
 .quiz-runner-frame iframe { display: block; width: 100%; height: min(640px, 80vh); min-height: 480px; border: 0; }
 </style>

@@ -38,19 +38,19 @@ function status(value: string) {
 </template>
 
 <style scoped>
-.refund-requests { margin-top: 20px; padding: 16px 18px; border: 1px solid #d2e2e9; border-radius: 16px; background: #fffffff0; }
-.refund-requests summary { color: #3c5763; font-weight: 650; cursor: pointer; }
+.refund-requests { margin-top: 20px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: rgb(var(--surface-rgb) / 94%); }
+.refund-requests summary { color: var(--text-body); font-weight: 650; cursor: pointer; }
 .refund-list { display: grid; margin-top: 10px; }
-.refund-list article { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 2px; border-top: 1px solid #e2ecf2; }
+.refund-list article { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--line); }
 .refund-list article > div:first-child { display: grid; min-width: 0; gap: 4px; }
-.refund-list strong { color: #455f6a; font-size: 13px; }
-.refund-list span { color: #79929e; font-size: 12px; }
+.refund-list strong { color: var(--text-soft); font-size: 13px; }
+.refund-list span { color: var(--text-soft); font-size: 12px; }
 .refund-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
-.refund-status { padding: 3px 8px; border-radius: 999px; background: #f1eef3; font-weight: 650; }
-.refund-status.approved { background: #eaf5ef; color: #2f6b47; }
-.refund-status.pending { background: #fff6e5; color: #8a5a00; }
-.refund-status.rejected, .refund-status.cancelled { background: #fdecec; color: #9b1c1c; }
-.refund-empty { margin: 10px 0 0; color: #69838f; font-size: 13px; }
-.refund-error { color: #b42318; }
+.refund-status { padding: 3px 8px; border-radius: 999px; background: var(--surface-3); font-weight: 650; }
+.refund-status.approved { background: var(--moss-wash); color: var(--moss); }
+.refund-status.pending { background: var(--gold-wash); color: var(--gold); }
+.refund-status.rejected, .refund-status.cancelled { background: var(--crimson-wash); color: var(--crimson); }
+.refund-empty { margin: 10px 0 0; color: var(--text-soft); font-size: 13px; }
+.refund-error { color: var(--crimson); }
 @media (max-width: 600px) { .refund-list article { flex-direction: column; align-items: flex-start; } .refund-side { align-items: flex-start; } }
 </style>

@@ -671,7 +671,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .topology-page {
-  color: #133a49;
+  color: var(--text-strong);
   min-width: 0;
 }
 .topology-heading {
@@ -685,7 +685,7 @@ onBeforeUnmount(() => {
   font-size: 10px;
   letter-spacing: 1.5px;
   font-weight: 750;
-  color: #608799;
+  color: var(--text-soft);
   margin: 0 0 7px;
 }
 .topology-heading h1 {
@@ -695,7 +695,7 @@ onBeforeUnmount(() => {
 }
 .topology-heading p:last-child {
   font-size: 13px;
-  color: #6d8996;
+  color: var(--text-soft);
   margin: 0;
 }
 .primary-link {
@@ -704,8 +704,8 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 8px;
   padding: 11px 15px;
-  background: #017092;
-  color: white;
+  background: var(--jade-fill-hover);
+  color: var(--on-jade);
   border-radius: 10px;
   text-decoration: none;
   font-size: 12px;
@@ -715,8 +715,8 @@ onBeforeUnmount(() => {
 .create-notice {
   padding: 12px 16px;
   border-radius: 10px;
-  background: #ecf9f1;
-  color: #23664e;
+  background: var(--moss-wash);
+  color: var(--moss);
   font-size: 13px;
 }
 .overview {
@@ -730,8 +730,8 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  background: #fff;
-  border: 1px solid #e2e9ef;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 13px;
   padding: 17px;
 }
@@ -742,20 +742,20 @@ onBeforeUnmount(() => {
   font-size: 27px;
 }
 .up {
-  color: #14815b;
+  color: var(--moss);
 }
 .down {
-  color: #c03b48;
+  color: var(--crimson);
 }
 .unknown {
-  color: #718690;
+  color: var(--text-soft);
 }
 .map-toolbar button,
 .load-error button {
-  border: 1px solid #c7d9e1;
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: white;
-  color: #28596e;
+  background: var(--surface);
+  color: var(--text-body);
   padding: 9px 12px;
   font-size: 11px;
 }
@@ -778,8 +778,8 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr) 250px;
 }
 .map-card {
-  background: white;
-  border: 1px solid #dbe7ed;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 15px;
   overflow: hidden;
   min-width: 0;
@@ -790,7 +790,7 @@ button:disabled {
   justify-content: space-between;
   gap: 10px;
   padding: 12px 15px;
-  border-bottom: 1px solid #e6edf2;
+  border-bottom: 1px solid var(--line);
   font-size: 11px;
 }
 .map-toolbar > div {
@@ -802,7 +802,7 @@ button:disabled {
 .map-toolbar output {
   min-width: 38px;
   text-align: center;
-  color: #6f8a97;
+  color: var(--text-soft);
 }
 .map-toolbar button {
   padding: 6px 9px;
@@ -813,8 +813,8 @@ button:disabled {
   overflow: hidden;
   touch-action: none;
   cursor: grab;
-  background-color: #f8fbfd;
-  background-image: radial-gradient(#cedfe7 1px, transparent 1px);
+  background-color: var(--surface-2);
+  background-image: radial-gradient(var(--surface-3) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 .map-viewport:active {
@@ -831,10 +831,10 @@ button:disabled {
   z-index: 10;
   width: 216px;
   padding: 6px;
-  border: 1px solid #d3e3ea;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 8px 28px #03425726;
+  background: var(--surface);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
   cursor: default;
 }
 .map-context-menu :is(button, a) {
@@ -846,14 +846,14 @@ button:disabled {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #28596e;
+  color: var(--text-body);
   font-size: 12px;
   text-align: left;
   text-decoration: none;
 }
 .map-context-menu :is(button, a):hover,
 .map-context-menu :is(button, a):focus-visible {
-  background: #e9f4fa;
+  background: var(--jade-wash);
 }
 .target-node {
   position: absolute;
@@ -884,34 +884,34 @@ button:disabled {
   flex-shrink: 0;
   border: 2px solid currentColor;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 4px 15px #03425712;
+  background: var(--surface);
+  box-shadow: 0 4px 15px rgb(0 0 0 / 21%);
 }
 .target-node.up .target-circle {
-  background: #effbf5;
+  background: var(--moss-wash);
 }
 .target-node.down .target-circle {
-  background: #fff2f3;
+  background: var(--crimson-wash);
 }
 .target-node.unknown .target-circle {
-  background: #f0f4f8;
+  background: var(--surface-2);
 }
 /* Màu icon theo event cấp cao nhất đang mở; chấm trạng thái vẫn giữ màu UP/DOWN. */
 .severity-minor {
-  --severity-color: #0484ac;
-  --severity-bg: #eaf4f9;
+  --severity-color: var(--azure);
+  --severity-bg: var(--azure-wash);
 }
 .severity-warning {
-  --severity-color: #d08a16;
-  --severity-bg: #fff4df;
+  --severity-color: var(--gold);
+  --severity-bg: var(--gold-wash);
 }
 .severity-critical {
-  --severity-color: #d4473c;
-  --severity-bg: #ffebe8;
+  --severity-color: var(--crimson);
+  --severity-bg: var(--crimson-wash);
 }
 .severity-fatal {
-  --severity-color: #8c2453;
-  --severity-bg: #d8edf7;
+  --severity-color: var(--rose);
+  --severity-bg: var(--rose-wash);
 }
 .target-node.has-event .target-circle {
   border-color: var(--severity-color);
@@ -939,8 +939,8 @@ button:disabled {
 }
 .target-node:hover .target-circle,
 .target-node.selected .target-circle {
-  outline: 4px solid #91bfd74d;
-  box-shadow: 0 5px 18px #01709229;
+  outline: 4px solid rgb(var(--jade-rgb) / 30%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 48%);
 }
 .target-icon {
   font-size: 30px;
@@ -954,7 +954,7 @@ button:disabled {
   overflow-wrap: anywhere;
   font-size: 12px;
   line-height: 1.35;
-  color: #1a4151;
+  color: var(--text-strong);
 }
 .state-dot,
 .legend-dot {
@@ -971,7 +971,7 @@ button:disabled {
   right: 3px;
   width: 13px;
   height: 13px;
-  border: 2px solid white;
+  border: 2px solid var(--surface);
 }
 .node-state {
   font-size: 8px;
@@ -979,8 +979,8 @@ button:disabled {
   font-weight: 750;
 }
 .type-tree {
-  background: white;
-  border: 1px solid #dbe7ed;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 15px;
   padding: 14px 10px;
   align-self: start;
@@ -1001,7 +1001,7 @@ button:disabled {
   padding: 0;
 }
 .type-tree button {
-  color: #436878;
+  color: var(--text-soft);
   border: 0;
   background: transparent;
   font-size: 11px;
@@ -1026,10 +1026,10 @@ button:disabled {
   flex: 1;
 }
 .type-tree small {
-  background: #eff4f8;
+  background: var(--surface-3);
   border-radius: 10px;
   padding: 1px 6px;
-  color: #658492;
+  color: var(--text-soft);
   font-size: 10px;
 }
 .tree-type-row {
@@ -1038,8 +1038,8 @@ button:disabled {
   min-height: 38px;
 }
 .type-tree .active {
-  background: #e9f4fa;
-  color: #017092;
+  background: var(--jade-wash);
+  color: var(--jade);
 }
 .tree-toggle {
   padding: 10px 5px;
@@ -1053,13 +1053,13 @@ button:disabled {
   font-size: 14px;
 }
 .type-tree button:hover {
-  background: #f0f6fa;
+  background: var(--surface-2);
   border-radius: 7px;
 }
 .tree-targets {
   margin: 2px 0 7px 12px !important;
   padding-left: 8px !important;
-  border-left: 1px solid #dee9ee;
+  border-left: 1px solid var(--line);
 }
 .tree-targets button {
   gap: 7px;
@@ -1081,7 +1081,7 @@ button:disabled {
   left: 10px;
   top: 50%;
   transform: translateY(-50%);
-  color: #859da8;
+  color: var(--text-soft);
   font-size: 11px;
   pointer-events: none;
 }
@@ -1089,23 +1089,23 @@ button:disabled {
   width: 100%;
   box-sizing: border-box;
   padding: 8px 10px 8px 28px;
-  border: 1px solid #d6e2e8;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
-  color: #133a49;
+  background: var(--surface);
+  color: var(--text-strong);
   font: inherit;
   font-size: 11px;
   min-height: 34px;
 }
 .tree-search input:focus {
-  outline: 2px solid #98cbe2;
+  outline: 2px solid var(--jade-line);
   outline-offset: 0;
-  border-color: #3aafdb;
+  border-color: var(--jade);
 }
 .tree-search-result {
   margin: 0 4px 8px;
   font-size: 10px;
-  color: #658492;
+  color: var(--text-soft);
 }
 .visually-hidden {
   position: absolute;
@@ -1116,9 +1116,9 @@ button:disabled {
   white-space: nowrap;
 }
 .tree-targets button.found {
-  background: #fff6db;
-  color: #7a5600;
-  box-shadow: inset 2px 0 0 #e0a800;
+  background: var(--gold-wash);
+  color: var(--gold);
+  box-shadow: inset 2px 0 0 var(--gold);
   font-weight: 700;
 }
 .tree-targets .legend-dot {
@@ -1126,7 +1126,7 @@ button:disabled {
 }
 .tree-empty {
   font-size: 10px;
-  color: #859da8;
+  color: var(--text-soft);
   padding: 8px;
 }
 .map-footer {
@@ -1135,9 +1135,9 @@ button:disabled {
   gap: 10px;
   flex-wrap: wrap;
   font-size: 10px;
-  color: #7f959f;
+  color: var(--text-soft);
   padding: 12px 15px;
-  border-top: 1px solid #e6edf2;
+  border-top: 1px solid var(--line);
 }
 .legend-dot {
   margin: 0 3px 0 9px;
@@ -1148,7 +1148,7 @@ button:disabled {
 .map-note {
   font-size: 11px;
   line-height: 1.6;
-  color: #8198a3;
+  color: var(--text-soft);
   margin: 12px 0;
 }
 .map-empty {
@@ -1158,7 +1158,7 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #708d9a;
+  color: var(--text-soft);
   font-size: 13px;
   padding: 20px;
   text-align: center;
@@ -1167,13 +1167,13 @@ button:disabled {
   font-size: 36px;
 }
 .map-empty a {
-  color: #017092;
+  color: var(--jade);
 }
 .target-detail {
   position: relative;
-  border: 1px solid #dbe7ed;
+  border: 1px solid var(--line);
   border-radius: 15px;
-  background: white;
+  background: var(--surface);
   padding: 24px 20px;
   align-self: start;
   min-width: 0;
@@ -1185,13 +1185,13 @@ button:disabled {
   background: none;
   border: 0;
   font-size: 24px;
-  color: #678491;
+  color: var(--text-soft);
 }
 .detail-icon {
   width: 52px;
   height: 52px;
-  background: #e9f3f8;
-  color: #017092;
+  background: var(--jade-wash);
+  color: var(--jade);
   border-radius: 14px;
   display: grid;
   place-items: center;
@@ -1216,7 +1216,7 @@ button:disabled {
   font-size: 12px;
 }
 .target-detail dt {
-  color: #8198a3;
+  color: var(--text-soft);
   font-size: 10px;
   font-weight: 500;
   margin-top: 15px;
@@ -1232,18 +1232,18 @@ button:disabled {
   display: block;
   text-align: center;
   font-size: 12px;
-  color: #017092;
+  color: var(--jade);
   margin-top: 14px;
 }
 .load-error {
-  background: #fff4ec;
+  background: var(--gold-wash);
   border-radius: 10px;
   padding: 12px;
-  color: #a35c25;
+  color: var(--gold);
   font-size: 12px;
 }
 :is(button, a, input, select, .map-viewport):focus-visible {
-  outline: 3px solid #52bee9;
+  outline: 3px solid var(--jade);
   outline-offset: 3px;
 }
 @media (max-width: 1250px) {

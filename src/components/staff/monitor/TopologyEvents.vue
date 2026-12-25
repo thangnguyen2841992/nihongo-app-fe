@@ -220,8 +220,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .topology-events {
   margin-top: 16px;
-  background: white;
-  border: 1px solid #dbe7ed;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 15px;
   padding: 16px 18px;
 }
@@ -239,12 +239,12 @@ h2 {
   align-items: center;
   margin: 0;
   font-size: 15px;
-  color: #133a49;
+  color: var(--text-strong);
 }
 header p {
   margin: 4px 0 0;
   font-size: 11px;
-  color: #74919e;
+  color: var(--text-soft);
 }
 .actions {
   display: flex;
@@ -257,42 +257,42 @@ header p {
   gap: 4px;
   font-size: 10px;
   font-weight: 650;
-  color: #436878;
+  color: var(--text-soft);
 }
 select {
   padding: 7px 10px;
-  border: 1px solid #d6e2e8;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
-  color: #133a49;
+  background: var(--surface);
+  color: var(--text-strong);
   font: inherit;
   font-size: 11px;
 }
 button {
-  border: 1px solid #c7d9e1;
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: white;
-  color: #28596e;
+  background: var(--surface);
+  color: var(--text-body);
   padding: 8px 12px;
   font-size: 11px;
 }
 button.show-all {
-  background: #e9f4fa;
-  color: #017092;
-  border-color: #b7d8e8;
+  background: var(--jade-wash);
+  color: var(--jade);
+  border-color: var(--jade-line);
 }
 button:disabled {
   opacity: 0.55;
 }
 .events-empty {
   font-size: 12px;
-  color: #859da8;
+  color: var(--text-soft);
   padding: 18px 4px;
   margin: 0;
 }
 .events-error {
   font-size: 12px;
-  color: #a84e49;
+  color: var(--crimson);
 }
 .live-status {
   display: inline-flex;
@@ -301,7 +301,7 @@ button:disabled {
   align-self: center;
   font-size: 10px;
   font-weight: 700;
-  color: #718690;
+  color: var(--text-soft);
 }
 .live-status i {
   width: 8px;
@@ -310,13 +310,13 @@ button:disabled {
   background: currentColor;
 }
 .live-status.live {
-  color: #2e8a5c;
+  color: var(--moss);
 }
 .live-status.live i {
   animation: live-pulse 1.6s ease-in-out infinite;
 }
 .live-status.offline {
-  color: #c03b48;
+  color: var(--crimson);
 }
 @keyframes live-pulse {
   50% {

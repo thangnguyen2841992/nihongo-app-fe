@@ -83,7 +83,7 @@ onBeforeUnmount(stop)
 }
 .sidebar-resizer:hover::after,
 .sidebar-resizer:focus-visible::after,
-:global(body.sidebar-resizing) .sidebar-resizer::after { background: #19b4d4; }
+:global(body.sidebar-resizing) .sidebar-resizer::after { background: var(--jade-fill); }
 .sidebar-resizer:focus-visible { outline: none; }
 :global(body.sidebar-resizing) { cursor: col-resize; user-select: none; }
 :global(body.sidebar-resizing iframe) { pointer-events: none; }

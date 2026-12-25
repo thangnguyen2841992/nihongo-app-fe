@@ -50,15 +50,15 @@ onBeforeUnmount(() => {
   margin: auto;
   padding: 0;
   overflow: auto;
-  border: 1px solid #dbe7ed;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fff;
-  color: #133a49;
-  box-shadow: 0 20px 80px #02283640;
+  background: var(--surface);
+  color: var(--text-strong);
+  box-shadow: 0 20px 80px rgb(0 0 0 / 55%);
   overscroll-behavior: contain;
 }
 .target-create-dialog::backdrop {
-  background: #02283680;
+  background: rgb(3 8 10 / 66%);
   backdrop-filter: blur(3px);
 }
 .create-heading {
@@ -70,8 +70,8 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 16px;
   padding: 20px 24px;
-  background: #fff;
-  border-bottom: 1px solid #e3eaf0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 .create-heading h2 {
   font-size: 21px;
@@ -79,7 +79,7 @@ onBeforeUnmount(() => {
 }
 .create-heading p {
   font-size: 12px;
-  color: #768f9b;
+  color: var(--text-soft);
   margin: 0;
 }
 .create-heading button {
@@ -90,15 +90,15 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   border: 0;
   border-radius: 9px;
-  background: #edf4f9;
-  color: #3e697c;
+  background: var(--surface-3);
+  color: var(--text-soft);
 }
 .create-body {
   padding: 24px;
   min-width: 0;
 }
 .create-heading button:focus-visible {
-  outline: 3px solid #52bee9;
+  outline: 3px solid var(--jade);
   outline-offset: 2px;
 }
 @media (max-width: 600px) {

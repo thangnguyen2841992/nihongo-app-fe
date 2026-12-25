@@ -307,12 +307,12 @@ const uploadFile = async (
 
   padding: 10px 12px;
 
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--line);
   border-radius: 10px;
 
   margin-bottom: 10px;
 
-  background: #f8f9fa;
+  background: var(--surface-2);
 }
 
 .file-name {

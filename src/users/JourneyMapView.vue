@@ -83,21 +83,21 @@ function sceneLink(id: string) {
         <svg :viewBox="`0 0 100 ${board.height}`" class="map" role="img" :aria-label="`Đã đi ${journey.doneStops} trên ${journey.totalStops} chặng`">
           <defs>
             <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#d0ebff" />
-              <stop offset="1" stop-color="#a5d8ff" />
+              <stop offset="0" stop-color="#1c4448" />
+              <stop offset="1" stop-color="#0c2529" />
             </linearGradient>
             <pattern id="waves" width="8" height="4" patternUnits="userSpaceOnUse">
-              <path d="M0 2 Q2 0 4 2 T8 2" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width=".3" />
+              <path d="M0 2 Q2 0 4 2 T8 2" fill="none" stroke="#a8d6ca" stroke-opacity=".22" stroke-width=".3" />
             </pattern>
           </defs>
           <rect width="100" :height="board.height" fill="url(#sea)" />
           <rect width="100" :height="board.height" fill="url(#waves)" />
           <!-- Stylised islands under the route -->
-          <path :d="path" fill="none" stroke="#e9dcc3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
-          <path :d="path" fill="none" stroke="#d8c7a6" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path :d="path" fill="none" stroke="#22524f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <path :d="path" fill="none" stroke="#2f6a5c" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
           <!-- Route: dashed ahead, solid where travelled -->
-          <path :d="path" fill="none" stroke="#8d6e3f" stroke-width=".6" stroke-dasharray="1.2 1.2" />
-          <path :d="reachedPath" fill="none" stroke="#e8590c" stroke-width="1.1" stroke-linecap="round" />
+          <path :d="path" fill="none" stroke="#a9d8c8" stroke-width=".6" stroke-dasharray="1.2 1.2" />
+          <path :d="reachedPath" fill="none" stroke="#e0bc6e" stroke-width="1.1" stroke-linecap="round" />
           <g v-for="city in cities" :key="city.id" class="city" :class="{ reached: city.reached, selected: selected?.id === city.id }"
              role="button" tabindex="0" :aria-label="`${city.name}: ${city.done}/${city.stops} bài`"
              @click="selectedId = city.id" @keydown.enter="selectedId = city.id" @keydown.space.prevent="selectedId = city.id">
@@ -107,7 +107,7 @@ function sceneLink(id: string) {
             <text :x="city.x" :y="city.y - 4.6" class="city-jp-label">{{ city.japanese }}</text>
           </g>
           <g v-if="here" class="traveller" :transform="`translate(${here.x + 6} ${here.y})`">
-            <circle r="2.6" fill="#fff" stroke="#e8590c" stroke-width=".5" />
+            <circle r="2.6" fill="#0f1e23" stroke="#e0bc6e" stroke-width=".5" />
             <text y="1" class="traveller-icon">🎒</text>
           </g>
         </svg>
@@ -146,38 +146,37 @@ function sceneLink(id: string) {
 </template>
 
 <style scoped>
-.journey-hero { background: linear-gradient(135deg, #fff4e6, #ffffff 65%); border-color: #ffe0b3; }
 .journey-progress { display: flex; align-items: center; gap: 14px; margin-top: 16px; max-width: 520px; }
 .journey-progress .study-progress { flex: 1; }
-.journey-progress .study-progress span { background: #e8590c; }
-.journey-progress strong { color: #6b3d00; white-space: nowrap; }
+.journey-progress .study-progress span { background: var(--gold-fill); }
+.journey-progress strong { color: var(--gold); white-space: nowrap; }
 .journey-xp { margin-top: 12px !important; }
 .journey-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 16px; margin-top: 18px; align-items: start; }
-.map-panel { border-radius: 16px; overflow: hidden; border: 1px solid #bcdcf5; box-shadow: 0 6px 20px rgb(20 70 110 / 12%); }
+.map-panel { border-radius: 16px; overflow: hidden; border: 1px solid var(--azure-line); box-shadow: 0 6px 20px rgb(0 0 0 / 36%); }
 .map { display: block; width: 100%; height: auto; }
-.city-jp-label { font-size: 2.6px; text-anchor: middle; fill: #c92a2a; font-weight: 700; pointer-events: none; }
+.city-jp-label { font-size: 2.6px; text-anchor: middle; fill: var(--crimson); font-weight: 700; pointer-events: none; }
 .city { cursor: pointer; outline: none; }
-.city-dot { fill: #fff; stroke: #adb5bd; stroke-width: .6; transition: r .15s; }
-.city.reached .city-dot { stroke: #e8590c; fill: #fff4e6; }
-.city.selected .city-dot, .city:focus-visible .city-dot { r: 4; stroke-width: .9; stroke: #c92a2a; }
-.city-count { font-size: 2px; text-anchor: middle; fill: #495057; font-weight: 700; pointer-events: none; }
-.city-name { font-size: 2.6px; text-anchor: middle; fill: #343a40; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: .6px; pointer-events: none; }
+.city-dot { fill: var(--text-strong); stroke: var(--text-soft); stroke-width: .6; transition: r .15s; }
+.city.reached .city-dot { stroke: var(--gold); fill: var(--text-strong); }
+.city.selected .city-dot, .city:focus-visible .city-dot { r: 4; stroke-width: .9; stroke: var(--crimson); }
+.city-count { font-size: 2px; text-anchor: middle; fill: var(--text-body); font-weight: 700; pointer-events: none; }
+.city-name { font-size: 2.6px; text-anchor: middle; fill: var(--text-body); font-weight: 700; paint-order: stroke; stroke: var(--text-strong); stroke-width: .6px; pointer-events: none; }
 .traveller-icon { font-size: 3.2px; text-anchor: middle; dominant-baseline: middle; }
 .traveller { animation: bob 1.6s ease-in-out infinite; }
 @keyframes bob { 50% { translate: 0 -1px; } }
 .city-panel h2 { display: flex; align-items: center; gap: 8px; }
-.city-panel h3 { margin: 18px 0 8px; font-size: 15px; color: #12313d; }
-.city-jp { margin: 0 !important; font-size: 28px; font-weight: 700; color: #c92a2a !important; line-height: 1.2 !important; }
+.city-panel h3 { margin: 18px 0 8px; font-size: 15px; color: var(--text-strong); }
+.city-jp { margin: 0 !important; font-size: 28px; font-weight: 700; color: var(--crimson) !important; line-height: 1.2 !important; }
 .scene-links { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .scene-links .study-button { width: 100%; justify-content: flex-start; }
 .scene-links .locked { opacity: .55; cursor: not-allowed; }
-.quest-tag { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: #f1e8ff; color: #5b2ca0; font-size: 12px; }
+.quest-tag { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: var(--violet-wash); color: var(--violet); font-size: 12px; }
 .stop-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 320px; overflow: auto; }
 .stop-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
-.stop-list li.done i { color: #2f9e44; }
-.stop-list li.current { background: #fff4e6; }
-.stop-list li.current i { color: #e8590c; }
-.stop-list a { color: #24434f; text-decoration: none; }
+.stop-list li.done i { color: var(--moss); }
+.stop-list li.current { background: var(--gold-wash); }
+.stop-list li.current i { color: var(--gold); }
+.stop-list a { color: var(--text-body); text-decoration: none; }
 .stop-list a:hover { text-decoration: underline; }
 @media (max-width: 860px) { .journey-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .traveller { animation: none; } }

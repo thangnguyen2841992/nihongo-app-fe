@@ -116,26 +116,26 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.game-chip { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border: 1px solid #ffd9a8; border-radius: 999px; background: linear-gradient(180deg, #fffaf2, #fff3e0); color: #6b3d00; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.game-chip:hover { border-color: #ffb257; color: #4a2a00; }
-.game-chip:focus-visible { outline: 3px solid rgb(255 150 30 / 45%); outline-offset: 2px; }
-.streak { display: inline-flex; align-items: center; gap: 3px; color: #e8590c; }
-.streak.cold { color: #a3a3a3; }
-.freeze { display: inline-flex; align-items: center; gap: 2px; color: #1c7ed6; }
+.game-chip { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border: 1px solid var(--gold-line); border-radius: 999px; background: linear-gradient(180deg, var(--gold-wash), var(--gold-wash)); color: var(--gold); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.game-chip:hover { border-color: var(--gold); color: var(--gold); }
+.game-chip:focus-visible { outline: 3px solid rgb(var(--gold-rgb) / 55%); outline-offset: 2px; }
+.streak { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); }
+.streak.cold { color: var(--text-soft); }
+.freeze { display: inline-flex; align-items: center; gap: 2px; color: var(--azure); }
 .level { display: inline-flex; flex-direction: column; gap: 2px; line-height: 1; }
-.level-text { font-size: 12px; color: #6b3d00; }
-.level-bar { display: block; width: 46px; height: 4px; border-radius: 4px; background: #ffe2b8; overflow: hidden; }
-.level-bar span { display: block; height: 100%; background: #f08c00; border-radius: inherit; }
-.event { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 999px; background: #ffdeeb; color: #c2255c; font-size: 12px; }
-.toast-link { align-self: center; color: #c2410c; font-weight: 700; }
-.quests { display: inline-flex; align-items: center; gap: 3px; color: #8a5a00; font-size: 13px; }
-.quests.done { color: #2b8a3e; }
+.level-text { font-size: 12px; color: var(--gold); }
+.level-bar { display: block; width: 46px; height: 4px; border-radius: 4px; background: var(--gold-wash); overflow: hidden; }
+.level-bar span { display: block; height: 100%; background: var(--gold-fill); border-radius: inherit; }
+.event { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 999px; background: var(--rose-wash); color: var(--rose); font-size: 12px; }
+.toast-link { align-self: center; color: var(--crimson); font-weight: 700; }
+.quests { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); font-size: 13px; }
+.quests.done { color: var(--moss); }
 .game-toasts { position: fixed; top: 76px; right: 18px; z-index: 2000; display: grid; gap: 10px; width: min(360px, calc(100vw - 36px)); }
-.game-toast { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: start; padding: 14px 16px; border: 1px solid #ffd9a8; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgb(80 40 0 / 18%); animation: toast-in .25s ease-out; }
-.game-toast > i { font-size: 26px; color: #f08c00; }
-.game-toast strong { display: block; color: #4a2a00; font-size: 15px; }
-.game-toast p { margin: 2px 0 0; color: #6b5a45; font-size: 13px; line-height: 1.45; }
-.game-toast button { border: 0; background: transparent; color: #8a7a65; }
+.game-toast { display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: start; padding: 14px 16px; border: 1px solid var(--gold-line); border-radius: 14px; background: var(--surface); box-shadow: 0 10px 30px rgb(0 0 0 / 54%); animation: toast-in .25s ease-out; }
+.game-toast > i { font-size: 26px; color: var(--gold); }
+.game-toast strong { display: block; color: var(--gold); font-size: 15px; }
+.game-toast p { margin: 2px 0 0; color: var(--gold); font-size: 13px; line-height: 1.45; }
+.game-toast button { border: 0; background: transparent; color: var(--gold); }
 @keyframes toast-in { from { transform: translateY(-12px); opacity: 0; } }
 @media (max-width: 720px) { .level, .quests { display: none; } .game-chip { gap: 6px; padding: 0 10px; } }
 @media (prefers-reduced-motion: reduce) { .game-toast { animation: none; } }

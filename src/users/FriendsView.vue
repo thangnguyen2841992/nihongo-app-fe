@@ -150,27 +150,26 @@ onMounted(load)
 </template>
 
 <style scoped>
-.friends-hero { background: linear-gradient(135deg, #e6fcf5, #ffffff 65%); border-color: #c3fae8; }
 .my-code { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
-.my-code > span { color: #087f5b; font-weight: 700; }
-.my-code .code { padding: 6px 18px; border: 2px dashed #12b886; border-radius: 12px; background: #f3fffb; color: #087f5b; font: 800 26px/1.1 ui-monospace, monospace; letter-spacing: 6px; cursor: copy; }
-.my-code small { color: #5b7682; }
+.my-code > span { color: var(--moss); font-weight: 700; }
+.my-code .code { padding: 6px 18px; border: 2px dashed var(--moss); border-radius: 12px; background: var(--moss-wash); color: var(--moss); font: 800 26px/1.1 ui-monospace, monospace; letter-spacing: 6px; cursor: copy; }
+.my-code small { color: var(--text-soft); }
 .friends-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; margin-top: 18px; align-items: start; }
 .column { display: grid; gap: 16px; }
 .add-form { display: flex; gap: 8px; }
-.add-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #c3dbe4; border-radius: 8px; font: 700 18px ui-monospace, monospace; letter-spacing: 3px; text-transform: uppercase; }
+.add-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; font: 700 18px ui-monospace, monospace; letter-spacing: 3px; text-transform: uppercase; }
 .plain-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .plain-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .actions { display: inline-flex; gap: 6px; }
-.invites { border-color: #ffd43b; background: #fffbea; }
-.course-pick { display: grid; gap: 4px; font-size: 13px; color: #547888; }
+.invites { border-color: var(--gold); background: var(--gold-wash); }
+.course-pick { display: grid; gap: 4px; font-size: 13px; color: var(--text-soft); }
 .friend-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.friend-list li { display: grid; grid-template-columns: 26px auto 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e3eef2; border-radius: 12px; }
-.rank { color: #6b8590; text-align: center; font-variant-numeric: tabular-nums; }
-.avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #0a7a9e; color: #fff; font-weight: 700; }
+.friend-list li { display: grid; grid-template-columns: 26px auto 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.rank { color: var(--text-soft); text-align: center; font-variant-numeric: tabular-nums; }
+.avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--jade-fill); color: var(--on-jade); font-weight: 700; }
 .who { display: grid; gap: 2px; min-width: 0; }
-.who small { color: #6b8590; }
-.who .active { color: #2b8a3e; font-weight: 700; }
+.who small { color: var(--text-soft); }
+.who .active { color: var(--moss); font-weight: 700; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 900px) { .friends-grid { grid-template-columns: minmax(0, 1fr); } .friend-list li { grid-template-columns: auto 1fr; } .friend-list .rank { display: none; } .friend-list .actions { grid-column: 1 / -1; } }
 </style>

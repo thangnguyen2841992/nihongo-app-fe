@@ -91,8 +91,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="auth-container">
-    <div class="card shadow-lg p-4 auth-card">
+  <div class="auth-container scene-auth">
+    <div class="card shadow-lg p-4 auth-card ornate-card">
       <h3 class="text-center mb-4 fw-bold text-primary">
         🔐 Đặt lại mật khẩu
       </h3>
@@ -168,11 +168,11 @@ onMounted(async () => {
 
 <style scoped>
 .auth-container {
-  height: 100vh;
+  min-height: 100vh;
+  padding: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: url('@/assets/images/register.webp') no-repeat center/cover;
 }
 
 .auth-card {
@@ -191,7 +191,7 @@ onMounted(async () => {
 }
 
 .form-control:focus {
-  border-color: #0286ae;
-  box-shadow: 0 0 5px rgba(2, 134, 174, 0.5);
+  border-color: var(--jade);
+  box-shadow: 0 0 5px rgb(var(--jade-rgb) / 50%);
 }
 </style>

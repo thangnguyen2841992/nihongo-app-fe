@@ -71,9 +71,9 @@ const source = computed(() => importedAudioUrl(selected.value?.url))
 .group-name { display: flex; flex-direction: column; line-height: 1.3; color: var(--learn-heading); font-weight: 650; font-size: 15px; }
 .group-name small { color: var(--learn-muted); font-size: 12px; font-weight: 500; }
 .track-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-.track-buttons button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 12px; border: 1px solid var(--learn-border); border-radius: 999px; background: #fff; color: var(--learn-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.track-buttons button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 12px; border: 1px solid var(--learn-border); border-radius: 999px; background: var(--surface); color: var(--learn-text); font-size: 14px; font-weight: 600; cursor: pointer; }
 .track-buttons button:hover { border-color: var(--learn-primary); color: var(--learn-primary); }
-.track-buttons button[aria-pressed='true'] { border-color: var(--learn-primary); background: var(--learn-primary); color: #fff; }
+.track-buttons button[aria-pressed='true'] { border-color: var(--learn-primary); background: var(--learn-primary); color: var(--on-jade); }
 .track-buttons button:focus-visible { outline: 3px solid var(--learn-focus); outline-offset: 2px; }
 .lesson-tracks :deep(.book-audio) { margin-top: 12px; }
 @media (max-width: 600px) {

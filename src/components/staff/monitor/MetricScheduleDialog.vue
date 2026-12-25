@@ -81,16 +81,16 @@ onBeforeUnmount(() => {
   width: min(1040px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
   padding: 0;
-  border: 1px solid #d8e6ec;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  color: #1a3d4c;
-  background: #f6f8fc;
-  box-shadow: 0 24px 80px #01334440;
+  color: var(--text-strong);
+  background: var(--surface-2);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 55%);
   overflow: auto;
   overscroll-behavior: contain;
 }
 .schedule-dialog::backdrop {
-  background: #01283770;
+  background: rgb(3 8 10 / 66%);
   backdrop-filter: blur(3px);
 }
 .dialog-heading {
@@ -99,8 +99,8 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 18px;
   padding: 24px 26px;
-  background: #fff;
-  border-bottom: 1px solid #dee8ed;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
   z-index: 1;
@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #58869b;
+  color: var(--text-soft);
 }
 h2 {
   font-size: 23px;
@@ -117,14 +117,14 @@ h2 {
 }
 p {
   font-size: 13px;
-  color: #668593;
+  color: var(--text-soft);
   margin: 0;
   line-height: 1.5;
 }
 .dialog-close {
-  border: 1px solid #d8e6ec;
-  background: #f7f9fc;
-  color: #447184;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text-soft);
   padding: 9px 12px;
   border-radius: 9px;
   font: inherit;
@@ -140,10 +140,10 @@ p {
 }
 footer {
   padding: 14px 26px;
-  border-top: 1px solid #dee8ed;
-  background: #fff;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
   font-size: 12px;
-  color: #668593;
+  color: var(--text-soft);
 }
 @media (max-width: 600px) {
   .schedule-dialog {

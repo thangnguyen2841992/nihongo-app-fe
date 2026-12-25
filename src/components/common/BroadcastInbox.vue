@@ -101,5 +101,5 @@ function more() { loadMore?.() }
   </section>
 </template>
 <style scoped>
-.broadcast-inbox { padding: 10px; font-size: 12px; } h4 { font-size: 14px; } article { padding: 12px; border-radius: 10px; margin: 8px 0; background: #f7f8fa; } article.unread { background: #e6f5fc; } .content { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; } small { color: #5a7886; }
+.broadcast-inbox { padding: 10px; font-size: 12px; } h4 { font-size: 14px; } article { padding: 12px; border-radius: 10px; margin: 8px 0; background: var(--surface-2); } article.unread { background: var(--jade-wash); } .content { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; } small { color: var(--text-soft); }
 </style>

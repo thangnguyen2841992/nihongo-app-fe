@@ -105,21 +105,17 @@ onUnmounted(() => {
 
   font-size: 22px;
 
-  color: white;
+  color: var(--on-jade);
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
   box-shadow:
     0 8px 20px
-    rgba(6,
-      159,
-      205,
-      .35
-    );
+    rgb(var(--jade-rgb) / 35%);
 
   transition: .2s;
 }

@@ -97,8 +97,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="register-wrapper">
-    <div class="register-card shadow-lg">
+  <div class="register-wrapper scene-auth">
+    <div class="register-card shadow-lg ornate-card">
 
       <!-- TITLE -->
       <div class="text-center mb-3">
@@ -228,20 +228,12 @@ onMounted(async () => {
 
 <style scoped>
 .register-wrapper {
-  height: 100vh;
+  min-height: 100vh;
+  padding: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
 
-  background: url('@/assets/images/register.webp') no-repeat center/cover;
-}
-
-/* overlay */
-.register-wrapper::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0.45);
 }
 
 /* card */
@@ -249,20 +241,18 @@ onMounted(async () => {
   position: relative;
   width: 420px;
   border-radius: 20px;
-  backdrop-filter: blur(15px);
-  background: rgba(255, 255, 255, 0.9);
   padding: 30px;
   z-index: 1;
 }
 
 .title {
   font-weight: bold;
-  color: #dc2626;
+  color: var(--gold);
 }
 
 .icon {
   font-size: 2.5rem;
-  color:#dc2626;
+  color:var(--gold);
 }
 
 .form-control {
@@ -274,14 +264,14 @@ onMounted(async () => {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: linear-gradient(135deg, var(--jade-fill), var(--jade-fill));
   border: none;
   border-radius: 12px;
   font-weight: 500;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  background: linear-gradient(135deg, var(--jade-fill), var(--jade-fill));
 }
 
 .footer {
@@ -290,7 +280,7 @@ onMounted(async () => {
 }
 
 .login-link {
-  color: #dc2626;
+  color: var(--jade);
   font-weight: 500;
   text-decoration: none;
 }
@@ -306,13 +296,13 @@ onMounted(async () => {
   justify-content: center;
   gap: 10px;
 
-  background: #fff;
-  border: 1px solid #ddd;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px;
 
   font-weight: 500;
-  color: #444;
+  color: var(--text-body);
 
   cursor: pointer;
   transition: all 0.25s ease;
@@ -321,9 +311,9 @@ onMounted(async () => {
 
 /* Hover effect */
 .btn-google:hover {
-  background: #f8f9fa;
+  background: var(--surface-2);
   transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 6px 15px rgb(0 0 0 / 30%);
 }
 
 /* Click effect */
@@ -343,8 +333,8 @@ onMounted(async () => {
 .spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(0,0,0,0.2);
-  border-top: 2px solid #444;
+  border: 2px solid rgb(var(--jade-rgb) / 30%);
+  border-top: 2px solid var(--line-strong);
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
 }

@@ -306,45 +306,44 @@ onBeforeUnmount(stopAudio)
 </template>
 
 <style scoped>
-.shadow-hero { background: linear-gradient(135deg, #fff0f6, #ffffff 65%); border-color: #fcc2d7; }
 .shadow-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 18px 0 12px; }
-.shadow-toolbar label { display: inline-flex; align-items: center; gap: 8px; color: #24434f; font-weight: 600; }
-.shadow-toolbar select { padding: 6px 10px; border: 1px solid #c3dbe4; border-radius: 8px; }
+.shadow-toolbar label { display: inline-flex; align-items: center; gap: 8px; color: var(--text-body); font-weight: 600; }
+.shadow-toolbar select { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 8px; }
 .shadow-toolbar .study-meta { margin-left: auto; }
 .stage { text-align: center; }
-.karaoke { margin: 12px 0 8px !important; font-size: clamp(26px, 4.2vw, 40px); font-weight: 700; line-height: 1.5 !important; color: #7d8b91 !important; letter-spacing: .02em; }
+.karaoke { margin: 12px 0 8px !important; font-size: clamp(26px, 4.2vw, 40px); font-weight: 700; line-height: 1.5 !important; color: var(--text-soft) !important; letter-spacing: .02em; }
 .karaoke span { transition: color .12s; }
-.karaoke span.lit { color: #c2255c; }
-.mode-switch { display: inline-flex; border: 1px solid #f3c2d6; border-radius: 999px; overflow: hidden; }
-.mode-switch button { padding: 6px 12px; border: 0; background: #fff; color: #a61e4d; font-weight: 600; }
-.mode-switch button.on { background: #c2255c; color: #fff; }
-.hidden-line span { color: #ced4da; }
-.hidden-line span.lit { color: #c2255c; }
+.karaoke span.lit { color: var(--rose); }
+.mode-switch { display: inline-flex; border: 1px solid var(--rose-line); border-radius: 999px; overflow: hidden; }
+.mode-switch button { padding: 6px 12px; border: 0; background: var(--surface); color: var(--rose); font-weight: 600; }
+.mode-switch button.on { background: var(--rose-fill); color: var(--text-strong); }
+.hidden-line span { color: var(--text-body); }
+.hidden-line span.lit { color: var(--rose); }
 .dictation-form { display: grid; gap: 8px; max-width: 620px; margin: 10px auto 0; text-align: left; }
-.dictation-form label { color: #24434f; font-weight: 600; }
-.dictation-form textarea { padding: 10px 12px; border: 1px solid #c3dbe4; border-radius: 10px; font-size: 20px; resize: vertical; }
+.dictation-form label { color: var(--text-body); font-weight: 600; }
+.dictation-form textarea { padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 20px; resize: vertical; }
 .dictation-form .study-button { justify-self: start; }
-.translation { color: #24434f !important; font-size: 17px; }
-.hint { color: #7a6a55 !important; font-size: 14px; }
+.translation { color: var(--text-body) !important; font-size: 17px; }
+.hint { color: var(--gold) !important; font-size: 14px; }
 .controls { display: flex; justify-content: center; gap: 22px; margin: 18px 0 10px; }
-.round-button { display: grid; place-items: center; width: 76px; height: 76px; border: 0; border-radius: 50%; color: #fff; font-size: 32px; box-shadow: 0 6px 18px rgb(0 0 0 / 15%); transition: transform .12s; }
+.round-button { display: grid; place-items: center; width: 76px; height: 76px; border: 0; border-radius: 50%; color: var(--text-strong); font-size: 32px; box-shadow: 0 6px 18px rgb(0 0 0 / 45%); transition: transform .12s; }
 .round-button:hover:not(:disabled) { transform: scale(1.06); }
-.round-button:focus-visible { outline: 4px solid rgb(194 37 92 / 35%); outline-offset: 3px; }
-.round-button.listen { background: #1c7ed6; }
-.round-button.mic { background: #c2255c; }
-.round-button.mic.active { animation: pulse 1.1s infinite; background: #e03131; }
+.round-button:focus-visible { outline: 4px solid rgb(242 171 199 / 50%); outline-offset: 3px; }
+.round-button.listen { background: var(--jade-fill); color: var(--on-jade); }
+.round-button.mic { background: var(--rose-fill); }
+.round-button.mic.active { animation: pulse 1.1s infinite; background: var(--crimson-fill); }
 @keyframes pulse { 50% { box-shadow: 0 0 0 14px rgb(224 49 49 / 18%); } }
-.listening { color: #c2255c !important; font-weight: 600; }
-.interim { color: #adb5bd; }
-.result { display: flex; align-items: center; gap: 18px; max-width: 620px; margin: 16px auto 0; padding: 16px 18px; border: 1px solid #ffd8a8; border-radius: 14px; background: #fff9f0; text-align: left; }
-.result.passed { border-color: #b2f2bb; background: #f4fcf5; }
-.score-ring { --score: 0; display: grid; place-items: center; flex-shrink: 0; width: 82px; height: 82px; border-radius: 50%; background: conic-gradient(#2f9e44 calc(var(--score) * 1%), #e9ecef 0); }
-.result:not(.passed) .score-ring { background: conic-gradient(#f08c00 calc(var(--score) * 1%), #e9ecef 0); }
-.score-ring strong { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff; color: #12313d; font-size: 24px; }
+.listening { color: var(--rose) !important; font-weight: 600; }
+.interim { color: var(--text-soft); }
+.result { display: flex; align-items: center; gap: 18px; max-width: 620px; margin: 16px auto 0; padding: 16px 18px; border: 1px solid var(--gold-line); border-radius: 14px; background: var(--gold-wash); text-align: left; }
+.result.passed { border-color: var(--moss-line); background: var(--surface-2); }
+.score-ring { --score: 0; display: grid; place-items: center; flex-shrink: 0; width: 82px; height: 82px; border-radius: 50%; background: conic-gradient(var(--moss-fill) calc(var(--score) * 1%), var(--surface-3) 0); }
+.result:not(.passed) .score-ring { background: conic-gradient(var(--gold-fill) calc(var(--score) * 1%), var(--surface-3) 0); }
+.score-ring strong { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface); color: var(--text-strong); font-size: 24px; }
 .result-body { display: grid; gap: 4px; }
 .kana { margin: 4px 0 !important; font-size: 20px; }
-.kana .ok { color: #2b8a3e; }
-.kana .miss { color: #e03131; text-decoration: underline wavy; }
+.kana .ok { color: var(--moss); }
+.kana .miss { color: var(--crimson); text-decoration: underline wavy; }
 .nav-actions { justify-content: center; margin-top: 22px; }
 @media (prefers-reduced-motion: reduce) { .round-button.mic.active { animation: none; } .karaoke span { transition: none; } }
 </style>

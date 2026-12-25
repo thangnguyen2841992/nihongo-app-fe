@@ -395,7 +395,7 @@ defineExpose({
 
   margin-bottom: 14px;
 
-  color: #2f444d;
+  color: var(--text-body);
 }
 
 .image-grid {
@@ -414,9 +414,9 @@ defineExpose({
 
   overflow: hidden;
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
 
-  background: white;
+  background: var(--surface);
 
   transition: 0.2s ease;
 }
@@ -425,7 +425,7 @@ defineExpose({
   transform: translateY(-2px);
 
   box-shadow:
-    0 8px 20px rgba(0,0,0,0.08);
+    0 8px 20px rgb(0 0 0 / 24%);
 }
 
 .preview-image {
@@ -465,9 +465,9 @@ defineExpose({
   border: none;
   border-radius: 50%;
 
-  background: #dc3545;
+  background: var(--crimson-fill);
 
-  color: white;
+  color: var(--text-strong);
 
   font-size: 18px;
   font-weight: bold;
@@ -489,7 +489,7 @@ defineExpose({
 
   text-align: center;
 
-  color: #64757d;
+  color: var(--text-soft);
 
   white-space: nowrap;
   overflow: hidden;
@@ -502,9 +502,9 @@ defineExpose({
   top: 8px;
   left: 8px;
 
-  background: #198754;
+  background: var(--moss-fill);
 
-  color: white;
+  color: var(--text-strong);
 
   font-size: 10px;
   font-weight: 700;

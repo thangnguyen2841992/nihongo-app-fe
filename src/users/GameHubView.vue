@@ -201,67 +201,66 @@ const zoneLabel = { PROMOTE: 'Vùng thăng hạng', STAY: '', DEMOTE: 'Vùng xu�
 </template>
 
 <style scoped>
-.hub-hero { background: linear-gradient(135deg, #fff8ec 0%, #ffffff 60%); border-color: #ffe0b3; }
 .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 20px; }
-.stat { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid #f3e2c7; border-radius: 12px; background: #fff; }
-.stat-label { color: #8a6d45; font-size: 13px; font-weight: 600; }
-.stat strong { color: #3d2600; font-size: 22px; }
-.stat strong .bi-fire { color: #e8590c; }
-.stat strong.cold, .stat strong.cold .bi-fire { color: #9aa5ab; }
-.stat strong.freeze { color: #1c7ed6; letter-spacing: 2px; }
-.stat small { color: #7a6a55; line-height: 1.45; }
-.stat .study-progress span { background: #f08c00; }
+.stat { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--gold-line); border-radius: 12px; background: var(--surface); }
+.stat-label { color: var(--gold); font-size: 13px; font-weight: 600; }
+.stat strong { color: var(--gold); font-size: 22px; }
+.stat strong .bi-fire { color: var(--gold); }
+.stat strong.cold, .stat strong.cold .bi-fire { color: var(--text-soft); }
+.stat strong.freeze { color: var(--azure); letter-spacing: 2px; }
+.stat small { color: var(--gold); line-height: 1.45; }
+.stat .study-progress span { background: var(--gold-fill); }
 .hub-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: 20px; align-items: start; }
 .hub-column { display: grid; gap: 16px; min-width: 0; }
 .game-links { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.game-links a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #e3eef2; border-radius: 12px; color: #24434f; text-decoration: none; }
-.game-links a:hover { border-color: #8fc5d6; background: #f3fbfd; }
-.game-links i { font-size: 22px; color: #0a7a9e; }
+.game-links a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--text-body); text-decoration: none; }
+.game-links a:hover { border-color: var(--jade); background: var(--surface-2); }
+.game-links i { font-size: 22px; color: var(--jade); }
 .game-links span { display: grid; gap: 2px; }
-.game-links small { color: #6b8590; }
+.game-links small { color: var(--text-soft); }
 .quest-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.quest { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #e3eef2; border-radius: 12px; }
-.quest.done { border-color: #b9e4cb; background: #f3fbf6; }
-.quest-icon { font-size: 22px; color: #0a7a9e; }
-.quest.done .quest-icon { color: #2b8a3e; }
+.quest { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.quest.done { border-color: var(--moss-line); background: var(--surface-2); }
+.quest-icon { font-size: 22px; color: var(--jade); }
+.quest.done .quest-icon { color: var(--moss); }
 .quest-body { display: grid; gap: 6px; min-width: 0; }
-.quest-body strong { color: #12313d; }
-.quest-body small { color: #6b8590; }
-.quest.done .study-progress span { background: #2f9e44; }
-.event-card { border-color: #fcc2d7; background: linear-gradient(160deg, #fff0f6, #ffffff); }
-.event-card.active { border-color: #f06595; box-shadow: 0 0 0 2px rgb(240 101 149 / 20%); }
-.event-card h2 { color: #a61e4d; }
-.event-card .study-progress span { background: #e64980; }
-.event-when { margin: 0 0 4px !important; color: #c2255c !important; font-size: 13px; font-weight: 700; }
-.boss-card { background: linear-gradient(160deg, #2b1d3a, #44205a); border-color: #3e2a55; color: #f1e6ff; }
-.boss-card h2, .boss-card p, .boss-card b { color: #f6efff; }
-.boss-card .study-meta { color: #cdb7ea; }
-.boss-card .study-button { border-color: #ff6b6b; background: #e03131; }
-.league-icon { font-size: 34px; color: #c08a2b; }
-.league-outcome { font-weight: 600; color: #24434f !important; }
+.quest-body strong { color: var(--text-strong); }
+.quest-body small { color: var(--text-soft); }
+.quest.done .study-progress span { background: var(--moss-fill); }
+.event-card { border-color: var(--rose-line); background: linear-gradient(160deg, var(--rose-wash), var(--surface)); }
+.event-card.active { border-color: var(--rose); box-shadow: 0 0 0 2px rgb(242 171 199 / 18%); }
+.event-card h2 { color: var(--rose); }
+.event-card .study-progress span { background: var(--rose-fill); }
+.event-when { margin: 0 0 4px !important; color: var(--rose) !important; font-size: 13px; font-weight: 700; }
+.boss-card { background: linear-gradient(160deg, var(--violet-wash), var(--surface)); border-color: var(--violet-line); color: var(--text-strong); }
+.boss-card h2, .boss-card p, .boss-card b { color: var(--text-strong); }
+.boss-card .study-meta { color: var(--violet); }
+.boss-card .study-button { border-color: var(--crimson); background: var(--crimson-fill); color: var(--text-strong); }
+.league-icon { font-size: 34px; color: var(--gold); }
+.league-outcome { font-weight: 600; color: var(--text-body) !important; }
 .tier-track { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
-.tier-track li { padding: 4px 10px; border-radius: 999px; background: #f1f5f7; color: #7a8b93; font-size: 12px; font-weight: 600; }
-.tier-track li.passed { background: #e3f6ee; color: #116b4a; }
-.tier-track li.current { background: #ffd24d; color: #4a3600; }
+.tier-track li { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-soft); font-size: 12px; font-weight: 600; }
+.tier-track li.passed { background: var(--moss-wash); color: var(--moss); }
+.tier-track li.current { background: var(--gold-fill); color: var(--on-gold); }
 .league-table { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
-.league-table li { display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: #f8fbfc; }
-.league-table li.promote { background: #effaf3; }
-.league-table li.demote { background: #fff1f1; }
-.league-table li.me { outline: 2px solid #0a7a9e; font-weight: 700; }
-.league-table .rank { color: #6b8590; font-variant-numeric: tabular-nums; text-align: center; }
-.league-table .xp { color: #12313d; font-variant-numeric: tabular-nums; }
-.league-table .zone .bi-arrow-up-circle-fill { color: #2f9e44; }
-.league-table .zone .bi-arrow-down-circle-fill { color: #e03131; }
+.league-table li { display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); }
+.league-table li.promote { background: var(--moss-wash); }
+.league-table li.demote { background: var(--crimson-wash); }
+.league-table li.me { outline: 2px solid var(--jade); font-weight: 700; }
+.league-table .rank { color: var(--text-soft); font-variant-numeric: tabular-nums; text-align: center; }
+.league-table .xp { color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.league-table .zone .bi-arrow-up-circle-fill { color: var(--moss); }
+.league-table .zone .bi-arrow-down-circle-fill { color: var(--crimson); }
 .badges { grid-column: 1 / -1; }
-.badges h2 small { color: #6b8590; font-weight: 500; }
+.badges h2 small { color: var(--text-soft); font-weight: 500; }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.badge-tile { display: grid; justify-items: center; gap: 4px; padding: 14px 10px; border: 1px dashed #d4dee2; border-radius: 12px; color: #9aa5ab; text-align: center; }
+.badge-tile { display: grid; justify-items: center; gap: 4px; padding: 14px 10px; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--text-soft); text-align: center; }
 .badge-tile i { font-size: 28px; }
-.badge-tile strong { font-size: 14px; color: #6b7a80; }
+.badge-tile strong { font-size: 14px; color: var(--text-soft); }
 .badge-tile small { font-size: 12px; line-height: 1.4; }
-.badge-tile.earned { border: 1px solid #ffd59a; background: linear-gradient(180deg, #fffaf0, #fff); color: #8a5a00; }
-.badge-tile.earned i { color: #f08c00; }
-.badge-tile.earned strong { color: #4a2a00; }
+.badge-tile.earned { border: 1px solid var(--gold-line); background: linear-gradient(180deg, var(--gold-wash), var(--surface)); color: var(--gold); }
+.badge-tile.earned i { color: var(--gold); }
+.badge-tile.earned strong { color: var(--gold); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 900px) { .hub-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .quest { grid-template-columns: auto 1fr; } .quest .study-button { grid-column: 1 / -1; } }

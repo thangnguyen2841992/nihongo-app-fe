@@ -1,11 +1,11 @@
 <template>
-  <div class="google-setup-wrapper">
+  <div class="google-setup-wrapper scene-auth">
 
     <!-- Overlay -->
     <div class="background-overlay"></div>
 
     <!-- Card -->
-    <div class="google-setup-card shadow-lg">
+    <div class="google-setup-card shadow-lg ornate-card">
 
       <!-- Header -->
       <div class="text-center header-section">
@@ -260,8 +260,6 @@ const setupPassword = async (): Promise<void> => {
 
   position: relative;
 
-  background: url('@/assets/images/register.webp')
-  no-repeat center center / cover;
 
   padding: 30px 15px;
 }
@@ -274,7 +272,7 @@ const setupPassword = async (): Promise<void> => {
   position: absolute;
   inset: 0;
 
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.15);
 }
 
 /* =========================
@@ -292,13 +290,11 @@ const setupPassword = async (): Promise<void> => {
 
   border-radius: 22px;
 
-  background: rgba(255, 255, 255, 0.93);
-
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.25);
+    0 20px 50px rgb(0 0 0 / 55%);
 }
 
 /* =========================
@@ -321,10 +317,10 @@ const setupPassword = async (): Promise<void> => {
 
   border-radius: 50%;
 
-  background: #fff;
+  background: var(--surface);
 
   box-shadow:
-    0 5px 18px rgba(0, 0, 0, 0.12);
+    0 5px 18px rgb(0 0 0 / 36%);
 }
 
 .google-icon svg {
@@ -338,13 +334,13 @@ const setupPassword = async (): Promise<void> => {
   font-size: 25px;
   font-weight: 700;
 
-  color: #dc2626;
+  color: var(--text-strong);
 }
 
 .subtitle {
   margin: 7px 0 0;
 
-  color: #777;
+  color: var(--text-soft);
   font-size: 14px;
 }
 
@@ -364,9 +360,9 @@ const setupPassword = async (): Promise<void> => {
 
   border-radius: 13px;
 
-  background: #f8f9fa;
+  background: var(--surface-2);
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
 }
 
 .account-icon {
@@ -381,12 +377,12 @@ const setupPassword = async (): Promise<void> => {
 
   border-radius: 50%;
 
-  background: white;
+  background: var(--surface);
 
-  color: #0197c4;
+  color: var(--jade);
 
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.08);
+    0 2px 8px rgb(0 0 0 / 24%);
 }
 
 .account-info {
@@ -398,14 +394,14 @@ const setupPassword = async (): Promise<void> => {
 
 .account-label {
   font-size: 12px;
-  color: #888;
+  color: var(--text-soft);
 
   margin-bottom: 2px;
 }
 
 .account-info strong {
   font-size: 14px;
-  color: #333;
+  color: var(--text-strong);
 
   overflow: hidden;
   text-overflow: ellipsis;
@@ -428,11 +424,11 @@ const setupPassword = async (): Promise<void> => {
   font-size: 14px;
   font-weight: 600;
 
-  color: #444;
+  color: var(--text-body);
 }
 
 .form-group label i {
-  color: #dc2626;
+  color: var(--jade);
   margin-right: 5px;
 }
 
@@ -452,7 +448,7 @@ const setupPassword = async (): Promise<void> => {
 
   transform: translateY(-50%);
 
-  color: #999;
+  color: var(--text-soft);
 
   pointer-events: none;
 }
@@ -462,7 +458,7 @@ const setupPassword = async (): Promise<void> => {
 
   height: 46px;
 
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
 
   border-radius: 11px;
 
@@ -472,7 +468,7 @@ const setupPassword = async (): Promise<void> => {
 
   font-size: 14px;
 
-  background: #fff;
+  background: var(--surface);
 
   transition:
     border-color 0.2s ease,
@@ -480,14 +476,14 @@ const setupPassword = async (): Promise<void> => {
 }
 
 .input-wrapper input:focus {
-  border-color: #dc2626;
+  border-color: var(--crimson);
 
   box-shadow:
-    0 0 0 3px rgba(220, 38, 38, 0.1);
+    0 0 0 3px var(--crimson-wash);
 }
 
 .input-wrapper input::placeholder {
-  color: #aaa;
+  color: var(--text-soft);
 }
 
 .password-hint {
@@ -497,7 +493,7 @@ const setupPassword = async (): Promise<void> => {
 
   font-size: 12px;
 
-  color: #888;
+  color: var(--text-soft);
 }
 
 /* =========================
@@ -516,11 +512,11 @@ const setupPassword = async (): Promise<void> => {
 
   border-radius: 10px;
 
-  color: #dc2626;
+  color: var(--crimson);
 
-  background: #fef2f2;
+  background: var(--crimson-wash);
 
-  border: 1px solid #fecaca;
+  border: 1px solid var(--crimson-line);
 
   font-size: 13px;
 }
@@ -546,13 +542,13 @@ const setupPassword = async (): Promise<void> => {
   border: none;
   border-radius: 12px;
 
-  color: white;
+  color: var(--on-jade);
 
   background:
     linear-gradient(
       135deg,
-      #ef4444,
-      #dc2626
+      var(--jade-fill),
+      var(--jade-fill)
     );
 
   font-size: 15px;
@@ -572,12 +568,12 @@ const setupPassword = async (): Promise<void> => {
   background:
     linear-gradient(
       135deg,
-      #dc2626,
-      #b91c1c
+      var(--jade-fill),
+      var(--jade-fill)
     );
 
   box-shadow:
-    0 7px 18px rgba(220, 38, 38, 0.3);
+    0 7px 18px rgb(var(--jade-rgb) / 30%);
 }
 
 .create-button:active:not(:disabled) {
@@ -599,7 +595,7 @@ const setupPassword = async (): Promise<void> => {
 
   border: 2px solid rgba(255, 255, 255, 0.4);
 
-  border-top-color: white;
+  border-top-color: var(--surface);
 
   border-radius: 50%;
 
@@ -625,7 +621,7 @@ const setupPassword = async (): Promise<void> => {
 
   margin-top: 17px;
 
-  color: #777;
+  color: var(--text-soft);
 
   font-size: 12px;
 
@@ -633,7 +629,7 @@ const setupPassword = async (): Promise<void> => {
 }
 
 .security-note i {
-  color: #16a34a;
+  color: var(--moss);
 
   font-size: 15px;
 }
@@ -649,7 +645,7 @@ const setupPassword = async (): Promise<void> => {
 
   padding-top: 17px;
 
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--line);
 }
 
 .back-button {
@@ -657,7 +653,7 @@ const setupPassword = async (): Promise<void> => {
 
   background: transparent;
 
-  color: #dc2626;
+  color: var(--jade);
 
   font-size: 13px;
   font-weight: 500;

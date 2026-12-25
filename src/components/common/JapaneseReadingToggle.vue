@@ -38,7 +38,7 @@ const props = withDefaults(defineProps<{ meaning?: boolean }>(), { meaning: true
 <style scoped>
 .jr-toggle { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--learn-border); border-radius: 999px; background: var(--learn-surface-muted); }
 .jr-toggle button { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 2px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--learn-muted); font-size: var(--learn-text-xs); font-weight: 650; cursor: pointer; }
-.jr-toggle button[aria-pressed='true'] { background: var(--learn-primary); color: #fff; }
+.jr-toggle button[aria-pressed='true'] { background: var(--learn-primary); color: var(--on-jade); }
 .jr-toggle button:focus-visible { outline: 3px solid var(--learn-focus); outline-offset: 1px; }
 .jr-toggle .meaning-toggle { margin-left: 2px; border-left: 1px solid var(--learn-border); border-radius: 0 999px 999px 0; }
 .jr-toggle .meaning-toggle[aria-pressed='true'] { border-radius: 999px; }

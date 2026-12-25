@@ -45,16 +45,16 @@ onUnmounted(() => timers.forEach(timer => clearTimeout(timer)))
 
 <style scoped>
 .expense-alerts { position: fixed; left: 50%; top: 72px; z-index: 1045; display: grid; gap: 8px; width: min(440px, calc(100vw - 24px)); transform: translateX(-50%); }
-.expense-alert { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid #f1dfb8; border-left: 5px solid #c58a1d; border-radius: 14px; background: #fffbf2; box-shadow: 0 10px 34px #3a2a1022; color: #5b4a2a; }
-.expense-alert.exceeded { border-color: #f0cfd4; border-left-color: #c2414f; background: #fff6f7; color: #6b2f39; }
-.expense-alert > i { font-size: 20px; color: #c58a1d; }
-.expense-alert.exceeded > i { color: #c2414f; }
+.expense-alert { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1px solid var(--gold-line); border-left: 5px solid var(--gold); border-radius: 14px; background: var(--gold-wash); box-shadow: 0 10px 34px rgb(0 0 0 / 40%); color: var(--gold); }
+.expense-alert.exceeded { border-color: var(--crimson-line); border-left-color: var(--crimson); background: var(--crimson-wash); color: var(--crimson); }
+.expense-alert > i { font-size: 20px; color: var(--gold); }
+.expense-alert.exceeded > i { color: var(--crimson); }
 .alert-text { display: grid; flex: 1; gap: 2px; min-width: 0; color: inherit; text-decoration: none; }
 .alert-text strong { font-size: 14px; line-height: 1.4; }
 .alert-text span { font-size: 12px; text-decoration: underline; opacity: .8; }
 .alert-close { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 9px; background: transparent; color: inherit; opacity: .7; cursor: pointer; }
 .alert-close:hover { opacity: 1; background: #0000000d; }
-.alert-text:focus-visible, .alert-close:focus-visible { outline: 2px solid #0a87af; outline-offset: 2px; }
+.alert-text:focus-visible, .alert-close:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
 .expense-alert-enter-active, .expense-alert-leave-active { transition: opacity .18s, transform .18s; }
 .expense-alert-enter-from, .expense-alert-leave-to { opacity: 0; transform: translateY(-8px); }
 @media (prefers-reduced-motion: reduce) { .expense-alert-enter-active, .expense-alert-leave-active { transition: none; } }

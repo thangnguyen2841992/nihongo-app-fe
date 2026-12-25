@@ -244,19 +244,18 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.boss-hero { background: linear-gradient(135deg, #2b1d3a, #4a2366); border-color: #3e2a55; }
-.boss-hero h1, .boss-hero p { color: #f6efff; }
-.boss-hero .study-eyebrow { color: #ffc9c9 !important; }
-.arena-wrap { max-width: 860px; margin: 18px auto 0; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgb(30 10 50 / 30%); }
+.boss-hero h1, .boss-hero p { color: var(--text-strong); }
+.boss-hero .study-eyebrow { color: var(--crimson) !important; }
+.arena-wrap { max-width: 860px; margin: 18px auto 0; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgb(0 0 0 / 55%); }
 .arena { display: block; width: 100%; aspect-ratio: 960 / 440; }
 .study-panel { margin-top: 16px; }
-.boss-button { border-color: #e03131; background: #e03131; }
-.boss-button:hover { border-color: #b02525; background: #b02525; }
+.boss-button { border-color: var(--crimson); background: var(--crimson-fill); }
+.boss-button:hover { border-color: var(--crimson); background: var(--crimson-fill); }
 .boss-question h2 { font-size: 22px; line-height: 1.6; }
-.option.correct { border-color: #2f9e44 !important; background: #ebfbee !important; color: #1b5e2a !important; opacity: 1; }
+.option.correct { border-color: var(--moss) !important; background: var(--moss-wash) !important; color: var(--moss) !important; opacity: 1; }
 .option.wrong { opacity: .5; }
-.study-feedback.hit { background: #ebfbee; color: #1b5e2a; font-weight: 600; }
-.study-feedback.miss { background: #fff0f0; color: #a51111; }
-.victory { border-color: #ffd43b; background: #fffbea; }
-.victory h2 { color: #8a5a00; }
+.study-feedback.hit { background: var(--moss-wash); color: var(--moss); font-weight: 600; }
+.study-feedback.miss { background: var(--crimson-wash); color: var(--crimson); }
+.victory { border-color: var(--gold); background: var(--gold-wash); }
+.victory h2 { color: var(--gold); }
 </style>

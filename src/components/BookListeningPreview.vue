@@ -21,11 +21,11 @@ import BookAudioPlayer from '@/components/BookAudioPlayer.vue'
 </template>
 
 <style scoped>
-.book-listening { background: #fff; border: 1px solid var(--learn-border); border-radius: 12px; padding: 28px; margin-top: 28px; color: var(--learn-text); scroll-margin-top: 170px; }
+.book-listening { background: var(--surface); border: 1px solid var(--learn-border); border-radius: 12px; padding: 28px; margin-top: 28px; color: var(--learn-text); scroll-margin-top: 170px; }
 h3 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 20px; font-weight: 700; margin: 0; }
-h3 > span { background: var(--learn-text); color: #fff; padding: 6px 15px; border-radius: 6px; font-size: 17px; }
+h3 > span { background: var(--learn-text); color: var(--text-strong); padding: 6px 15px; border-radius: 6px; font-size: 17px; }
 small { font-size: 14px; color: var(--learn-muted); font-weight: 400; }
-.audio-status { font-size: 14px; color: #765b2e; padding: 12px 16px; background: #fff9e9; border-radius: 8px; margin: 20px 0; }
+.audio-status { font-size: 14px; color: var(--gold); padding: 12px 16px; background: var(--gold-wash); border-radius: 8px; margin: 20px 0; }
 .instruction { font-size: 17px; line-height: 1.9; margin: 24px 0; }
 .listening-question { margin-bottom: 28px; }
 .question-meta { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--learn-muted); margin-bottom: 14px; }

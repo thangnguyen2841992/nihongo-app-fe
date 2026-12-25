@@ -256,7 +256,7 @@ const save = async () => {
           />
 
           <small
-            :style="{ color: keywordValid ? '#16a34a' : '#ef4444' }"
+            :style="{ color: keywordValid ? 'var(--moss)' : 'var(--crimson)' }"
           >
             Keyword: {{ keywordCount }} (phải đúng 1)
           </small>
@@ -334,7 +334,7 @@ const save = async () => {
 .modal-backdrop-custom {
   position: fixed;
   inset: 0;
-  background: rgba(0, 27, 38, 0.45);
+  background: rgb(3 8 10 / 66%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -368,7 +368,7 @@ const save = async () => {
 }
 
 .answer-card {
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--line);
   border-radius: 14px;
   padding: 10px;
   display: flex;
@@ -378,8 +378,8 @@ const save = async () => {
 }
 
 .answer-card.active {
-  border-color: #069fcd;
-  background: #e9f6fc;
+  border-color: var(--jade);
+  background: var(--jade-wash);
 }
 
 .answer-label {
@@ -390,12 +390,12 @@ const save = async () => {
   justify-content: center;
   align-items: center;
   font-weight: 700;
-  background: #f3f4f6;
+  background: var(--surface-2);
 }
 
 .answer-card.active .answer-label {
-  background: #069fcd;
-  color: white;
+  background: var(--jade-fill);
+  color: var(--on-jade);
 }
 
 .answer-input {
@@ -410,7 +410,7 @@ const save = async () => {
 
   padding: 0 16px;
 
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--line);
 
   border-radius: 14px;
 
@@ -418,23 +418,19 @@ const save = async () => {
 
   font-weight: 500;
 
-  color: #132c37;
+  color: var(--text-strong);
 
-  background-color: #fff;
+  background-color: var(--surface);
 
   transition: all .2s ease;
 }
 
 .exercise-type-select:focus {
-  border-color: #069fcd;
+  border-color: var(--jade);
 
   box-shadow:
     0 0 0 4px
-    rgba(6,
-      159,
-      205,
-      .12
-    );
+    rgb(var(--jade-rgb) / 12%);
 
   outline: none;
 }
@@ -447,6 +443,6 @@ const save = async () => {
 
   font-weight: 700;
 
-  color: #294451;
+  color: var(--text-body);
 }
 </style>

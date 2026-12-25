@@ -99,14 +99,14 @@ watch(() => activeNotice.value?.id, async (_, __, cleanup) => {
   width: max-content;
   max-width: none;
   margin: 0;
-  color: #d4142d;
+  color: var(--crimson);
   font-size: 17px;
   font-weight: 700;
   line-height: 34px;
   white-space: nowrap;
   text-align: center;
-  text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff,
-    1px 1px 0 #fff, 0 2px 5px rgba(0, 0, 0, .24);
+  text-shadow: -1px -1px 0 var(--canvas), 1px -1px 0 var(--canvas), -1px 1px 0 var(--canvas),
+    1px 1px 0 var(--canvas), 0 2px 5px rgba(0, 0, 0, .24);
   animation: ticker-readable-right-to-left var(--ticker-duration, 120s) linear infinite;
   /* This explicitly requested ticker stays slow under the global .01ms motion rule. */
   animation-duration: var(--ticker-duration, 120s) !important;

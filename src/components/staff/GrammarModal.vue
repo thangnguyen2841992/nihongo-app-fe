@@ -587,11 +587,7 @@ onBeforeUnmount(() => {
   inset: 0;
 
   background:
-    rgba(0,
-      27,
-      38,
-      0.45
-    );
+    rgb(3 8 10 / 66%);
 
   display: flex;
 
@@ -622,7 +618,7 @@ onBeforeUnmount(() => {
   max-height:
     calc(100vh - 32px);
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 24px;
 
@@ -651,7 +647,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
 
   background:
-    #dfe9ee;
+    var(--surface-3);
 
   z-index: 100;
 }
@@ -665,9 +661,9 @@ onBeforeUnmount(() => {
   background:
     linear-gradient(
       90deg,
-      #069fcd,
-      #008fb9,
-      #069fcd
+      var(--jade-fill),
+      var(--jade-fill),
+      var(--jade-fill)
     );
 
   animation:
@@ -721,7 +717,7 @@ onBeforeUnmount(() => {
 
   font-weight: 700;
 
-  color: #132c37;
+  color: var(--text-strong);
 }
 
 .close-btn {
@@ -735,10 +731,10 @@ onBeforeUnmount(() => {
   border-radius: 12px;
 
   background:
-    #f1f5f9;
+    var(--surface-2);
 
   color:
-    #3e5865;
+    var(--text-body);
 
   font-size: 18px;
 
@@ -749,7 +745,7 @@ onBeforeUnmount(() => {
 .close-btn:hover:not(:disabled) {
 
   background:
-    #dfe9ee;
+    var(--surface-3);
 }
 
 .close-btn:disabled {
@@ -771,7 +767,7 @@ onBeforeUnmount(() => {
 
   border:
     1px solid
-    #d7e5eb;
+    var(--line);
 
   padding:
     12px 16px;
@@ -784,20 +780,16 @@ onBeforeUnmount(() => {
 
   box-shadow:
     0 0 0 4px
-    rgba(6,
-      159,
-      205,
-      0.1
-    );
+    rgb(var(--jade-rgb) / 10%);
 
   border-color:
-    #069fcd;
+    var(--jade);
 }
 
 .form-control:disabled {
 
   background:
-    #f8fafc;
+    var(--surface-2);
 
   cursor:
     not-allowed;
@@ -826,7 +818,7 @@ onBeforeUnmount(() => {
 
   font-weight: 600;
 
-  color: #294451;
+  color: var(--text-body);
 }
 
 .upload-card {
@@ -839,12 +831,12 @@ onBeforeUnmount(() => {
 
   border:
     2px dashed
-    #d7e5eb;
+    var(--line);
 
   border-radius: 18px;
 
   background:
-    #fafcff;
+    var(--surface-2);
 
   cursor: pointer;
 
@@ -865,10 +857,10 @@ onBeforeUnmount(() => {
 .upload-card:hover {
 
   border-color:
-    #069fcd;
+    var(--jade);
 
   background:
-    #f8fbff;
+    var(--surface-2);
 }
 
 .upload-card.upload-disabled {
@@ -914,7 +906,7 @@ onBeforeUnmount(() => {
   font-weight: 700;
 
   color:
-    #132c37;
+    var(--text-strong);
 }
 
 .upload-subtitle {
@@ -922,7 +914,7 @@ onBeforeUnmount(() => {
   margin-top: 6px;
 
   color:
-    #8ca7b3;
+    var(--text-soft);
 
   font-size: 13px;
 }
@@ -971,9 +963,9 @@ onBeforeUnmount(() => {
   border-radius: 50%;
 
   background:
-    #037ca1;
+    var(--jade-fill);
 
-  color: white;
+  color: var(--on-jade);
 
   font-size: 18px;
 
@@ -985,11 +977,7 @@ onBeforeUnmount(() => {
 
   box-shadow:
     0 8px 20px
-    rgba(3,
-      124,
-      161,
-      0.35
-    );
+    rgb(var(--jade-rgb) / 35%);
 
   transition:
     all .2s ease;
@@ -1040,10 +1028,10 @@ onBeforeUnmount(() => {
     14px;
 
   background:
-    #eef2f7;
+    var(--surface-3);
 
   color:
-    #3e5865;
+    var(--text-body);
 
   font-weight: 700;
 
@@ -1054,7 +1042,7 @@ onBeforeUnmount(() => {
 .cancel-btn:hover:not(:disabled) {
 
   background:
-    #dfe9ee;
+    var(--surface-3);
 }
 
 .cancel-btn:disabled {
@@ -1084,21 +1072,17 @@ onBeforeUnmount(() => {
   background:
     linear-gradient(
       135deg,
-      #069fcd,
-      #008fb9
+      var(--jade-fill),
+      var(--jade-fill)
     );
 
-  color: white;
+  color: var(--on-jade);
 
   font-weight: 700;
 
   box-shadow:
     0 10px 24px
-    rgba(6,
-      159,
-      205,
-      0.25
-    );
+    rgb(var(--jade-rgb) / 25%);
 
   display: flex;
 
@@ -1159,7 +1143,7 @@ onBeforeUnmount(() => {
     );
 
   border-top-color:
-    white;
+    var(--surface);
 
   border-radius:
     50%;

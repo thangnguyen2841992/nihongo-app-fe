@@ -271,7 +271,7 @@ const closeLessonModal =
           "
         >
 
-          <thead class="table-light">
+          <thead>
 
           <tr>
 
@@ -564,7 +564,7 @@ const closeLessonModal =
 
   border-radius: 10px;
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--line);
 
   transition: transform 0.25s ease;
 }
@@ -582,7 +582,7 @@ const closeLessonModal =
   background:
     rgba(0, 0, 0, 0.55);
 
-  color: white;
+  color: var(--text-strong);
 
   display: flex;
 
@@ -625,14 +625,14 @@ const closeLessonModal =
 
   cursor: pointer;
 
-  color: #0286ae;
+  color: var(--jade);
 
   transition: 0.2s;
 }
 
 .book-name:hover {
 
-  color: #046b8b;
+  color: var(--jade);
 
   text-decoration: underline;
 }
@@ -676,27 +676,22 @@ const closeLessonModal =
 
 .add-btn {
 
-  background: #e8f7ee;
+  background: var(--moss-wash);
 
-  color: #198754;
+  color: var(--moss);
 }
 
 .add-btn:hover {
 
-  background: #198754;
+  background: var(--moss-fill);
 
-  color: white;
+  color: var(--text-strong);
 
   transform: translateY(-2px);
 
   box-shadow:
     0 6px 16px
-    rgba(
-      25,
-      135,
-      84,
-      0.25
-    );
+    rgb(0 0 0 / 55%);
 }
 
 </style>

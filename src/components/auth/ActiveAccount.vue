@@ -43,8 +43,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="wrapper">
-    <div class="card">
+  <div class="wrapper scene-auth">
+    <div class="card ornate-card">
       <div class="spinner"></div>
       <p>Đang kích hoạt tài khoản...</p>
     </div>
@@ -53,17 +53,23 @@ onMounted(async () => {
 
 <style scoped>
 .wrapper {
-  height: 100vh;
+  min-height: 100vh;
+  padding: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
+.card {
+  align-items: center;
+  padding: 36px 40px;
+}
+
 .spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #ddd;
-  border-top: 4px solid #0088b1;
+  border: 4px solid var(--line);
+  border-top: 4px solid var(--jade);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 10px;

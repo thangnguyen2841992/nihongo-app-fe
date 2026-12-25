@@ -1046,7 +1046,7 @@ const goToExercisePage =
 <style scoped>
 
 .container-fluid {
-  background: #f4f7fb;
+  background: var(--surface-2);
 }
 
 .back-btn {
@@ -1061,22 +1061,17 @@ const goToExercisePage =
 
   border-radius: 16px;
 
-  background: white;
+  background: var(--surface);
 
-  color: #294451;
+  color: var(--text-body);
 
   font-weight: 600;
 
   font-size: 14px;
 
-  border: 1px solid #e4eff4;
+  border: 1px solid var(--line);
 
-  box-shadow: 0 4px 12px rgba(
-    0,
-    0,
-    0,
-    0.05
-  );
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
 
   transition: all .25s ease;
 }
@@ -1085,13 +1080,9 @@ const goToExercisePage =
 
   transform: translateY(-2px);
 
-  border-color: #baddee;
+  border-color: var(--jade-line);
 
-  box-shadow: 0 10px 24px rgba(6,
-    159,
-    205,
-    0.12
-  );
+  box-shadow: 0 10px 24px rgb(var(--jade-rgb) / 12%);
 }
 
 .back-btn:active {
@@ -1115,11 +1106,11 @@ const goToExercisePage =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-size: 14px;
 
@@ -1129,11 +1120,11 @@ const goToExercisePage =
 }
 
 .sub-title {
-  color: #758891;
+  color: var(--text-soft);
 }
 
 .grammar-panel {
-  background: white;
+  background: var(--surface);
   border-radius: 24px;
   padding: 24px;
 }
@@ -1147,11 +1138,11 @@ const goToExercisePage =
 .add-btn {
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
   padding: 10px 18px;
 }
 
@@ -1201,11 +1192,11 @@ const goToExercisePage =
 
   background: linear-gradient(
     135deg,
-    #f4f8ff,
-    #e7f5fc
+    var(--surface-2),
+    var(--jade-wash)
   );
 
-  color: #027193;
+  color: var(--jade);
 
   padding: 12px 18px;
 
@@ -1223,23 +1214,19 @@ const goToExercisePage =
 
   gap: 10px;
 
-  border: 1px solid #cfecf9;
+  border: 1px solid var(--line);
 }
 
 .expand-btn:hover {
 
   transform: translateY(-1px);
 
-  box-shadow: 0 8px 24px rgba(6,
-    159,
-    205,
-    0.18
-  );
+  box-shadow: 0 8px 24px rgb(var(--jade-rgb) / 18%);
 
   background: linear-gradient(
     135deg,
-    #e9f6fc,
-    #ddf1fb
+    var(--jade-wash),
+    var(--jade-wash)
   );
 }
 
@@ -1251,13 +1238,13 @@ const goToExercisePage =
 
   background: linear-gradient(
     180deg,
-    #fcfdff,
-    #f7f9ff
+    var(--surface-2),
+    var(--surface-2)
   );
 
   border-radius: 24px;
 
-  border: 1px solid #e1eef4;
+  border: 1px solid var(--line);
 
   padding: 24px;
 }
@@ -1266,9 +1253,9 @@ const goToExercisePage =
 
 .example-card {
 
-  background: white;
+  background: var(--surface);
 
-  border: 1px solid #e5f0f5;
+  border: 1px solid var(--line);
 
   border-radius: 18px;
 
@@ -1281,12 +1268,7 @@ const goToExercisePage =
 
   transform: translateY(-2px);
 
-  box-shadow: 0 14px 32px rgba(
-    0,
-    0,
-    0,
-    0.06
-  );
+  box-shadow: 0 14px 32px rgb(0 0 0 / 18%);
 }
 
 .example-row {
@@ -1339,8 +1321,8 @@ const goToExercisePage =
 
   background: linear-gradient(
     180deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 }
 
@@ -1355,7 +1337,7 @@ const goToExercisePage =
 
   line-height: 1.8;
 
-  color: #023a4d;
+  color: var(--jade-bright);
 }
 
 /* VIETNAMESE */
@@ -1366,7 +1348,7 @@ const goToExercisePage =
 
   padding-left: 18px;
 
-  color: #5b747f;
+  color: var(--text-soft);
 
   line-height: 1.8;
 
@@ -1389,7 +1371,7 @@ const goToExercisePage =
 
   border-radius: 50%;
 
-  background: #008fb9;
+  background: var(--jade-fill);
 }
 
 /* EMPTY */
@@ -1402,11 +1384,11 @@ const goToExercisePage =
 
   border-radius: 18px;
 
-  background: white;
+  background: var(--surface);
 
-  border: 1px dashed #d2e1e8;
+  border: 1px dashed var(--line);
 
-  color: #8199a4;
+  color: var(--text-soft);
 
   font-weight: 500;
 }
@@ -1453,9 +1435,9 @@ const goToExercisePage =
 
   font-weight: 700;
 
-  color: #5b747f;
+  color: var(--text-soft);
 
-  background: #e8f6fc;
+  background: var(--jade-wash);
 
   padding: 10px 16px;
 
@@ -1474,32 +1456,24 @@ const goToExercisePage =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   font-weight: 700;
 
   transition: all 0.25s ease;
 
-  box-shadow: 0 10px 24px rgba(6,
-    159,
-    205,
-    0.22
-  );
+  box-shadow: 0 10px 24px rgb(var(--jade-rgb) / 22%);
 }
 
 .add-example-btn:hover {
 
   transform: translateY(-2px);
 
-  box-shadow: 0 16px 32px rgba(6,
-    159,
-    205,
-    0.35
-  );
+  box-shadow: 0 16px 32px rgb(var(--jade-rgb) / 35%);
 }
 
 /* =========================
@@ -1509,9 +1483,9 @@ const goToExercisePage =
 
   border: none;
 
-  background: #f8faff;
+  background: var(--surface-2);
 
-  color: #069fcd;
+  color: var(--jade);
 
   padding: 8px 14px;
 
@@ -1526,7 +1500,7 @@ const goToExercisePage =
 
 .edit-example-btn:hover {
 
-  background: #e9f6fc;
+  background: var(--jade-wash);
 
   transform: translateY(-1px);
 }
@@ -1544,11 +1518,11 @@ const goToExercisePage =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   display: flex;
 
@@ -1592,14 +1566,14 @@ const goToExercisePage =
 
 .lesson-tabs::-webkit-scrollbar-thumb {
 
-  background: #d2e1e8;
+  background: var(--surface-3);
 
   border-radius: 999px;
 }
 
 .lesson-tab {
 
-  background: white;
+  background: var(--surface);
 
   border-radius: 16px;
 
@@ -1609,7 +1583,7 @@ const goToExercisePage =
 
   font-weight: 600;
 
-  color: #4e636c;
+  color: var(--text-soft);
 
   transition: all 0.25s ease;
 
@@ -1622,31 +1596,22 @@ const goToExercisePage =
 
   transform: translateY(-1px);
 
-  box-shadow: 0 8px 20px rgba(
-    0,
-    0,
-    0,
-    0.06
-  );
+  box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
 }
 
 .lesson-tab.active {
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 
   border-color: transparent;
 
-  box-shadow: 0 10px 24px rgba(6,
-    159,
-    205,
-    0.25
-  );
+  box-shadow: 0 10px 24px rgb(var(--jade-rgb) / 25%);
 }
 
 
@@ -1660,20 +1625,20 @@ const goToExercisePage =
 
   flex-shrink: 0;
 
-  background: #e9f6fc;
+  background: var(--jade-wash);
 
-  color: #027193;
+  color: var(--jade);
 
   font-weight: 700;
 
-  border: 1px dashed #3bcaff;
+  border: 1px dashed var(--jade);
 
   transition: all .25s ease;
 }
 
 .lesson-add-tab:hover {
 
-  background: #ddf1fb;
+  background: var(--jade-wash);
 }
 
 
@@ -1707,7 +1672,7 @@ const goToExercisePage =
   font-size: 22px;
   font-weight: 700;
 
-  color: #132c37;
+  color: var(--text-strong);
 }
 
 .grammar-actions {
@@ -1733,19 +1698,19 @@ const goToExercisePage =
 }
 
 .edit-btn {
-  background: #e9f6fc;
+  background: var(--jade-wash);
 }
 
 .edit-btn:hover {
-  background: #d4edf9;
+  background: var(--jade-wash);
 }
 
 .delete-btn {
-  background: #fff1f2;
+  background: var(--crimson-wash);
 }
 
 .delete-btn:hover {
-  background: #ffe4e6;
+  background: var(--crimson-wash);
 }
 
 .grammar-description {
@@ -1758,11 +1723,11 @@ const goToExercisePage =
 
   border-radius: 20px;
 
-  background: #f8fafc;
+  background: var(--surface-2);
 
-  border: 1px solid #dfe9ee;
+  border: 1px solid var(--line);
 
-  color: #294451;
+  color: var(--text-body);
 
   font-family: "Noto Sans JP",
   "Noto Sans",
@@ -1788,7 +1753,7 @@ const goToExercisePage =
 
   font-weight: 700;
 
-  color: #047092;
+  color: var(--jade);
 
 
   letter-spacing: .5px;
@@ -1798,9 +1763,9 @@ const goToExercisePage =
 
   border: none;
 
-  background: #e9f6fc;
+  background: var(--jade-wash);
 
-  color: #027193;
+  color: var(--jade);
 
   padding: 8px 14px;
 
@@ -1815,7 +1780,7 @@ const goToExercisePage =
 
 .lesson-edit-btn:hover {
 
-  background: #d4edf9;
+  background: var(--jade-wash);
 
   transform: translateY(-1px);
 }
@@ -1839,22 +1804,17 @@ const goToExercisePage =
 
   background: linear-gradient(
     180deg,
-    #ffffff,
-    #fafcff
+    var(--surface),
+    var(--surface-2)
   );
 
-  border: 1px solid #e1eef4;
+  border: 1px solid var(--line);
 
   border-radius: 24px;
 
   overflow: hidden;
 
-  box-shadow: 0 10px 30px rgba(
-    0,
-    0,
-    0,
-    0.04
-  );
+  box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
 }
 
 .lesson-reading-header {
@@ -1867,7 +1827,7 @@ const goToExercisePage =
 
   padding: 20px 24px;
 
-  border-bottom: 1px solid #eef2f7;
+  border-bottom: 1px solid var(--line);
 }
 
 .lesson-reading-icon {
@@ -1880,8 +1840,8 @@ const goToExercisePage =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
   display: flex;
@@ -1892,7 +1852,7 @@ const goToExercisePage =
 
   font-size: 24px;
 
-  color: white;
+  color: var(--on-jade);
 }
 
 .lesson-reading-title {
@@ -1901,14 +1861,14 @@ const goToExercisePage =
 
   font-weight: 700;
 
-  color: #132c37;
+  color: var(--text-strong);
 }
 
 .lesson-reading-subtitle {
 
   font-size: 13px;
 
-  color: #5a7886;
+  color: var(--text-soft);
 }
 
 .lesson-reading-content {
@@ -1921,7 +1881,7 @@ const goToExercisePage =
 
   font-size: 18px;
 
-  color: #294451;
+  color: var(--text-body);
 
   font-family: "Noto Sans JP",
   "Noto Sans",
@@ -1941,7 +1901,7 @@ const goToExercisePage =
 
 .lesson-reading-content::-webkit-scrollbar-thumb {
 
-  background: #cee0e8;
+  background: var(--surface-3);
 
   border-radius: 999px;
 }
@@ -1988,9 +1948,9 @@ const goToExercisePage =
 
   padding: 10px 18px;
 
-  background: #f59e0b;
+  background: var(--gold-fill);
 
-  color: white;
+  color: var(--on-gold);
 
   font-weight: 600;
 
@@ -2039,12 +1999,12 @@ const goToExercisePage =
 
   padding: 0 16px;
 
-  border: 1px solid #dfe9ee;
+  border: 1px solid var(--line);
   border-radius: 12px;
 
-  background: #f8fafc;
+  background: var(--surface-2);
 
-  color: #294451;
+  color: var(--text-body);
 
   font-weight: 600;
 
@@ -2072,9 +2032,9 @@ const goToExercisePage =
 }
 .grammar-tab:hover {
 
-  background: #e9f6fc;
-  border-color: #069fcd;
-  color: #037ca1;
+  background: var(--jade-wash);
+  border-color: var(--jade);
+  color: var(--jade);
 
   z-index: 1000;
 }
@@ -2083,34 +2043,34 @@ const goToExercisePage =
 
   background: linear-gradient(
     135deg,
-    #069fcd,
-    #008fb9
+    var(--jade-fill),
+    var(--jade-fill)
   );
 
-  color: white;
+  color: var(--on-jade);
 }
 
 .grammar-panel, .grammar-scroll, .grammar-card { min-width: 0; }
-.grammar-card { border: 1px solid #dfe9ee; border-radius: 16px; padding: 24px; scroll-margin-top: 100px; }
+.grammar-card { border: 1px solid var(--line); border-radius: 16px; padding: 24px; scroll-margin-top: 100px; }
 .grammar-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.grammar-title { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 21px; font-weight: 700; color: #132c37; overflow-wrap: anywhere; }
-.grammar-number { flex: 0 0 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: #e7f5fc; color: #027193; font-size: 14px; }
+.grammar-title { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 21px; font-weight: 700; color: var(--text-strong); overflow-wrap: anywhere; }
+.grammar-number { flex: 0 0 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--jade-wash); color: var(--jade); font-size: 14px; }
 .grammar-actions, .edit-example-btn { flex-shrink: 0; }
 .top-actions, .selected-lesson-wrapper, .page-header { flex-wrap: wrap; gap: 16px; }
 .grammar-tab { flex: 0 0 auto; max-width: 240px; }
 .example-section { margin-top: 20px; }
-.example-expand { padding: 16px; border-radius: 12px; background: #f8fafc; margin-top: 12px; }
+.example-expand { padding: 16px; border-radius: 12px; background: var(--surface-2); margin-top: 12px; }
 .example-topbar { margin-bottom: 14px; }
 .example-card { position: relative; overflow: hidden; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
 .example-card:last-child { margin-bottom: 0; }
-.example-card::before { background: #d3eaf6; width: 3px; }
+.example-card::before { background: var(--jade-wash); width: 3px; }
 .example-card:hover { transform: none; box-shadow: none; }
 .example-content { flex: 1; min-width: 0; }
 .jp-text { font-size: 19px; line-height: 1.85; white-space: pre-line; overflow-wrap: anywhere; }
 .jp-text :deep(p), .vn-text :deep(p) { margin: 0; }
-.vn-text { font-size: 15px; line-height: 1.8; color: #4a6774; margin-top: 8px; padding-left: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.vn-text { font-size: 15px; line-height: 1.8; color: var(--text-soft); margin-top: 8px; padding-left: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .vn-text::before { display: none; }
-.example-number { width: 28px; height: 28px; font-size: 12px; background: #e7f5fc; color: #076d8e; }
+.example-number { width: 28px; height: 28px; font-size: 12px; background: var(--jade-wash); color: var(--jade); }
 .lesson-reading-content { white-space: normal; }
 @media (max-width: 900px) {
   .grammar-panel { padding: 16px; }.grammar-card { padding: 18px; }.grammar-title { font-size: 19px; }

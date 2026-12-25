@@ -208,29 +208,28 @@ onMounted(load) // the character watcher opens the first kanji
 </template>
 
 <style scoped>
-.kanji-hero { background: linear-gradient(135deg, #f8f0fc, #ffffff 65%); border-color: #eebefa; }
 .kanji-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); gap: 16px; margin-top: 18px; align-items: start; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 12px; }
-.toolbar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #24434f; }
-.toolbar select { padding: 5px 8px; border: 1px solid #c3dbe4; border-radius: 8px; }
+.toolbar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-body); }
+.toolbar select { padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 8px; }
 .toolbar .study-meta { margin-left: auto; }
-.board { display: block; width: min(100%, 420px); aspect-ratio: 1; margin: 0 auto; border: 2px solid #e5dbff; border-radius: 16px; background: #fffdf8; touch-action: none; cursor: crosshair; transition: border-color .2s; }
-.board.ok { border-color: #51cf66; }
-.board.wrong { border-color: #ff6b6b; animation: shake .25s; }
+.board { display: block; width: min(100%, 420px); aspect-ratio: 1; margin: 0 auto; border: 2px solid var(--violet-line); border-radius: 16px; background: var(--surface-2); touch-action: none; cursor: crosshair; transition: border-color .2s; }
+.board.ok { border-color: var(--moss); }
+.board.wrong { border-color: var(--crimson); animation: shake .25s; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-.grid { stroke: #f1e3d3; stroke-width: .5; stroke-dasharray: 2 2; }
-.guide { fill: none; stroke: #e9ecef; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.stroke { fill: none; stroke: #212529; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.ink { fill: none; stroke: #5f3dc4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.hint { fill: none; stroke: #ff6b6b; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 4 3; }
-.hint-start { fill: #ff6b6b; }
-.animate { fill: none; stroke: #e64980; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .6s forwards; }
+.grid { stroke: var(--gold); stroke-width: .5; stroke-dasharray: 2 2; }
+.guide { fill: none; stroke: var(--text-body); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.stroke { fill: none; stroke: var(--text-strong); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.ink { fill: none; stroke: var(--violet); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.hint { fill: none; stroke: var(--crimson); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 4 3; }
+.hint-start { fill: var(--crimson); }
+.animate { fill: none; stroke: var(--rose); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .6s forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-.feedback { min-height: 26px; margin: 12px 0 0 !important; text-align: center; color: #24434f !important; }
+.feedback { min-height: 26px; margin: 12px 0 0 !important; text-align: center; color: var(--text-body) !important; }
 .study-actions { justify-content: center; }
-.info .big { margin: 0 !important; font-size: 96px; line-height: 1.1 !important; color: #212529 !important; text-align: center; }
+.info .big { margin: 0 !important; font-size: 96px; line-height: 1.1 !important; color: var(--text-strong) !important; text-align: center; }
 .examples { padding-left: 18px; line-height: 1.8; }
-.credit { margin-top: 18px !important; font-size: 12px; color: #868e96 !important; }
+.credit { margin-top: 18px !important; font-size: 12px; color: var(--text-soft) !important; }
 @media (max-width: 860px) { .kanji-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .board.wrong { animation: none; } .animate { animation-duration: .01s; } }
 </style>

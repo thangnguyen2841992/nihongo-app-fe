@@ -1,0 +1,96 @@
+/*
+ * Theme "Tiên hiệp" (tối toàn bộ): nguồn màu duy nhất của ứng dụng.
+ * Các file khác chỉ dùng biến ở đây, không ghi mã màu trực tiếp.
+ *
+ * Mỗi sắc có: --<sắc> (chữ/biểu tượng), --<sắc>-wash (nền nhạt), --<sắc>-line (viền), --<sắc>-fill (nền nút, chấm, thanh).
+ * Chữ trên nền --jade-fill / --gold-fill dùng --on-jade / --on-gold; trên các --*-fill còn lại dùng --text-strong.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Mực: nền trang → thẻ → thẻ nổi → vùng chọn */
+  --canvas-deep: #050c0f;
+  --canvas: #081216;
+  --surface: #0f1e23;
+  --surface-2: #14262c;
+  --surface-3: #1d343b;
+  --surface-rgb: 15 30 35;
+  --slate-fill: #47636a;
+
+  --text-strong: #eaf2ec;
+  --text-body: #cfdeda;
+  --text-soft: #a3b8b4;
+  --text-faint: #8ba19e;
+  --text-rgb: 207 222 218;
+
+  --line: #26404a;
+  --line-strong: #3a5a63;
+
+  /* Ngọc bích: hành động chính, liên kết, đang chọn */
+  --jade: #6fd3b4;
+  --jade-bright: #a9f0d8;
+  --jade-rgb: 111 211 180;
+  --jade-wash: #14332f;
+  --jade-line: #2f6a5c;
+  --jade-deep: #24564c;
+  --jade-fill: #6fd3b4;
+  --jade-fill-hover: #92e6cc;
+  --on-jade: #06231c;
+
+  /* Vàng kim: tiến độ, nhãn, điểm nhấn */
+  --gold: #e0bc6e;
+  --gold-rgb: 224 188 110;
+  --gold-wash: #302712;
+  --gold-line: #6b5626;
+  --gold-fill: #e0bc6e;
+  --gold-fill-hover: #efd08a;
+  --on-gold: #2a1e04;
+
+  /* Trạng thái và phân loại */
+  --moss: #94d69a;
+  --moss-wash: #16321d;
+  --moss-line: #35623f;
+  --moss-fill: #25713f;
+  --crimson: #f39a8f;
+  --crimson-wash: #3a1b1b;
+  --crimson-line: #77403d;
+  --crimson-fill: #bd433e;
+  --azure: #92c7f0;
+  --azure-wash: #132a3c;
+  --azure-line: #2f5672;
+  --azure-fill: #2f74ad;
+  --violet: #c5b4f4;
+  --violet-wash: #292342;
+  --violet-line: #55488a;
+  --violet-fill: #7259c4;
+  --rose: #f2abc7;
+  --rose-wash: #3a1d2c;
+  --rose-line: #70405a;
+  --rose-fill: #b04678;
+
+  /* Nghĩa tiếng Việt của câu ví dụ: tách khỏi câu tiếng Nhật bằng sắc đào ấm. */
+  --meaning: #f0b9a2;
+
+  --font-display: "Philosopher", "Be Vietnam Pro", "Noto Sans JP", "Times New Roman", serif;
+
+  /*
+   * Ảnh nền. Muốn dùng ảnh riêng: đặt file vào src/assets/scenes rồi đổi đường dẫn ở đây.
+   * --scene-auth: các trang đăng nhập; --scene-app: nền khu học viên; --scene-hero: đầu trang.
+   */
+  --scene-auth: url('./scenes/mountain-mist.svg');
+  --scene-app: url('./scenes/quiet-mountains.svg');
+  --scene-hero: url('./scenes/mountain-mist.svg');
+  --scene-mist: url('./scenes/mist.svg');
+  --ornament-corners: url('./scenes/corner-tl.svg') top 9px left 9px / 34px no-repeat, url('./scenes/corner-br.svg') bottom 9px right 9px / 34px no-repeat;
+  /* Đầu trang: chữ nằm trên phần tối bên trái, trăng và núi ở bên phải. */
+  --hero-position: 0 17%;
+  --hero-veil: linear-gradient(90deg, rgb(10 22 27 / 92%) 0%, rgb(10 22 27 / 70%) 45%, rgb(10 22 27 / 25%) 100%);
+  --hero-background: var(--ornament-corners), var(--hero-veil), var(--surface) var(--scene-hero) var(--hero-position) / max(125%, 900px) auto no-repeat;
+}
+@media (max-width: 720px) {
+  :root {
+    --hero-position: 52% 12%;
+    /* Màn hẹp: chữ phủ hết chiều ngang nên nền phải tối đều. */
+    --hero-veil: linear-gradient(180deg, rgb(10 22 27 / 74%), rgb(10 22 27 / 84%));
+  }
+}

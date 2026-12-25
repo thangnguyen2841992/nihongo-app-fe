@@ -230,7 +230,7 @@ onBeforeUnmount(() => {
 }
 .accent-switch button[aria-pressed='true'] {
   background: var(--learn-primary);
-  color: #fff;
+  color: var(--on-jade);
 }
 .pronunciation-panel textarea {
   width: 100%;
