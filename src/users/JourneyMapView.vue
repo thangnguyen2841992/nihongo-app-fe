@@ -64,7 +64,7 @@ function sceneLink(id: string) {
 
 <template>
   <main class="study-page journey-page">
-    <header class="study-hero journey-hero">
+    <header class="study-hero journey-hero character-art art-han-lap">
       <p class="study-eyebrow">{{ journey?.courseName ?? 'Khóa học' }} · Hành trình</p>
       <h1>Hành trình qua Nhật Bản</h1>
       <p>Mỗi bài học là một chặng đường từ Tokyo đến Okinawa. Học xong bài để đi tiếp (+20 XP mỗi chặng), đến thành phố mới để mở khóa tình huống hội thoại AI diễn ra ở đó.</p>

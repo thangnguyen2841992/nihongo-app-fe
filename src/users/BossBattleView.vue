@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="study-page boss-page">
-    <header class="study-hero boss-hero">
+    <header class="study-hero boss-hero character-art art-nguyen-dao">
       <p class="study-eyebrow">Boss tuần · {{ state ? `${state.weekStart.slice(8, 10)}/${state.weekStart.slice(5, 7)} – ${state.weekEnd.slice(8, 10)}/${state.weekEnd.slice(5, 7)}` : '' }}</p>
       <h1>{{ state?.bossName ?? 'Boss tuần' }}</h1>
       <p>Boss được tạo từ chính những câu bạn từng làm sai. Trả lời đúng một câu là chém trúng một nhát, sai thì boss đánh trả. Hạ gục boss để nhận +{{ state?.defeatXp ?? 50 }} XP và huy hiệu.</p>

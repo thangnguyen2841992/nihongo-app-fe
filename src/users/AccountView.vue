@@ -31,7 +31,7 @@ onMounted(()=>load());onUnmounted(()=>{setup.value=undefined;backupCodes.value=[
 </script>
 <template>
   <div class="account-page">
-    <header class="account-hero">
+    <header class="account-hero character-art art-tu-linh">
       <div class="hero-copy"><span class="eyebrow">Tài khoản và bảo mật</span><h1>{{ sectionTitle }}</h1><p>Cập nhật hồ sơ và quản lý cách bạn đăng nhập vào Nihongo.</p></div>
       <div class="identity"><div class="account-avatar" aria-hidden="true">{{ initials }}</div><div><strong>{{ displayName }}</strong><span>{{ profile?.email || 'Hồ sơ Nihongo' }}</span></div></div>
     </header>

@@ -269,12 +269,12 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 <template>
   <div class="page" :class="{ 'authenticated-page': isAuthenticated }">
 
-    <div v-if="!isAuthenticated" class="guest-intro">
+    <div v-if="!isAuthenticated" class="guest-intro character-art art-han-lap art-frameless">
       <span class="intro-label">HỌC TIẾNG NHẬT CÙNG NIHONGO</span>
       <h1>Bắt đầu hành trình tiếng Nhật của bạn</h1>
       <p>Khám phá khóa học và chọn gói học phù hợp. Đăng nhập khi bạn sẵn sàng đăng ký.</p>
     </div>
-    <div class="catalog-heading"><span class="catalog-icon"><i class="bi bi-compass" aria-hidden="true"></i></span><div><p class="catalog-eyebrow">LỘ TRÌNH THEO TRÌNH ĐỘ</p><h2 class="title">Khóa học tiếng Nhật</h2><p>Chọn khóa học và gói phù hợp với mục tiêu của bạn.</p></div></div>
+    <div class="catalog-heading" :class="{ 'character-art art-han-lap art-frameless': isAuthenticated }"><span class="catalog-icon"><i class="bi bi-compass" aria-hidden="true"></i></span><div><p class="catalog-eyebrow">LỘ TRÌNH THEO TRÌNH ĐỘ</p><h2 class="title">Khóa học tiếng Nhật</h2><p>Chọn khóa học và gói phù hợp với mục tiêu của bạn.</p></div></div>
     <p v-if="loading" role="status" class="empty">Đang tải khóa học...</p>
     <div v-else-if="loadError" role="alert" class="learn-alert warning">
       <i class="bi bi-wifi-off" aria-hidden="true"></i><span>{{ loadError }}</span> <button type="button" @click="loadCourses">Thử lại</button>
@@ -490,7 +490,10 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 .syllabus ul { margin: 6px 0 0; padding-left: 18px; }
 .syllabus small { color: var(--text-soft); }
 .btn.renew-early { margin-top: 8px; background: transparent; border: 1px solid var(--line-strong); color: var(--jade); }
-.guest-intro { padding: 36px 0 30px; max-width: 760px; }
+.guest-intro { min-height: 260px; padding: 36px 0 30px; }
+.guest-intro > * { max-width: 760px; }
+@media (min-width: 721px) { .guest-intro { padding-right: var(--art-width, 300px); } }
+@media (max-width: 720px) { .guest-intro { min-height: 0; } }
 .intro-label { color: var(--jade); font-size: var(--learn-text-xs); font-weight: 750; letter-spacing: 1.5px; }
 .guest-intro h1 { color: var(--text-body); font-size: clamp(28px, 4vw, 42px); font-weight: 750; margin: 14px 0; line-height: 1.25; }
 .guest-intro p { color: var(--text-soft); font-size: 16px; line-height: 1.7; }
@@ -503,6 +506,7 @@ onUnmounted(() => { catalogRequest?.abort(); subscriptionRequest?.abort() })
 }
 
 .catalog-heading { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 22px; }
+@media (min-width: 721px) { .catalog-heading.character-art { align-items: center; min-height: 200px; padding-right: var(--art-width, 300px); } }
 .catalog-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: var(--surface-3); color: var(--jade); font-size: 20px; }
 .catalog-eyebrow { margin: 0 0 3px; color: var(--text-soft); font-size: var(--learn-text-xs); font-weight: 750; }
 .catalog-heading > div > p:last-child { margin: 6px 0 0; color: var(--text-soft); font-size: 13px; }

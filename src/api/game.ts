@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { gatewayUrl } from '@/api/authApi'
+import type { RealmView } from '@/api/cultivation'
 
 /**
  * Game layer of the learner app (nihongo-user `gamification`): XP and level, daily quests, streak freezes, badges,
@@ -33,6 +34,9 @@ export interface GameToday {
   frame: string | null
   title: string | null
   event: SeasonEvent | null
+  /** Missing while the server is older than realms. */
+  realm?: RealmView | null
+  tribulationReady?: boolean
 }
 /** A seasonal event running today (active) or the next one. */
 export interface SeasonEvent {
@@ -294,7 +298,7 @@ export function frameClass(frame: string | null | undefined) {
 
 // ------------------------------------------------------------------ friends
 
-export interface FriendView { id: number; name: string; title: string | null; frame: string | null; level: number; weekXp: number; lastActive: string | null; activeToday: boolean }
+export interface FriendView { id: number; name: string; title: string | null; frame: string | null; level: number; weekXp: number; lastActive: string | null; activeToday: boolean; realm?: RealmView | null }
 export interface FriendRequest { id: number; name: string; title: string | null; createdAt: string }
 export interface DuelInvite { duelId: string; courseId: number; code: string; mode: string; from: string }
 export interface Friends { myCode: string; friends: FriendView[]; incoming: FriendRequest[]; outgoing: FriendRequest[]; invites: DuelInvite[] }

@@ -40,7 +40,7 @@ onMounted(load)
 
 <template>
   <div class="study-page">
-    <header class="study-hero"><p class="study-eyebrow">Học tập</p><h1>Lộ trình của tôi</h1><p>Gợi ý bước học tiếp theo dựa trên lịch ôn, kết quả gần nhất và quyền truy cập khóa học.</p></header>
+    <header class="study-hero character-art art-han-lap"><p class="study-eyebrow">Học tập</p><h1>Lộ trình của tôi</h1><p>Gợi ý bước học tiếp theo dựa trên lịch ôn, kết quả gần nhất và quyền truy cập khóa học.</p></header>
     <p v-if="error" class="study-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>{{ error }} <button type="button" @click="load">Tải lại</button></p>
     <div v-if="loading" class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span><span>Đang xây dựng lộ trình của bạn...</span></div>
 

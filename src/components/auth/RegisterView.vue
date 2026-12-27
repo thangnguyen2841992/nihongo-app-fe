@@ -97,7 +97,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="register-wrapper scene-auth">
+  <div class="register-wrapper scene-auth character-art art-nam-cung-uyen art-frameless">
     <div class="register-card shadow-lg ornate-card">
 
       <!-- TITLE -->

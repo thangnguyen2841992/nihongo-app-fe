@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { gameToday, levelPercent, markBadgesSeen, refreshToday, type BadgeView } from '@/api/game'
+import { realmLabel } from '@/api/cultivation'
 import { connectAuthenticatedRealtime } from '@/services/authenticatedRealtime'
 
 /**
@@ -17,7 +18,7 @@ let disposed = false
 const today = gameToday
 const doneQuests = computed(() => today.value?.quests.filter((q) => q.done).length ?? 0)
 const label = computed(() => today.value
-  ? `Chuỗi ${today.value.streak} ngày, cấp ${today.value.level}, ${doneQuests.value}/${today.value.quests.length} nhiệm vụ hôm nay`
+  ? `Chuỗi ${today.value.streak} ngày, ${today.value.realm?.fullName ?? `cấp ${today.value.level}`}, ${doneQuests.value}/${today.value.quests.length} nhiệm vụ hôm nay${today.value.tribulationReady ? ', có thể độ thiên kiếp' : ''}`
   : 'Góc thi đua')
 
 function toast(icon: string, title: string, text: string) {
@@ -91,9 +92,10 @@ onBeforeUnmount(() => {
       <i class="bi bi-snow" aria-hidden="true"></i>{{ today.freezes }}
     </span>
     <span class="level">
-      <span class="level-text">Lv {{ today?.level ?? 1 }}</span>
+      <span class="level-text">{{ realmLabel(today ?? { level: 1 }) }}</span>
       <span class="level-bar" aria-hidden="true"><span :style="{ width: `${today ? levelPercent(today) : 0}%` }"></span></span>
     </span>
+    <span v-if="today?.tribulationReady" class="tribulation-dot" title="Có thể độ thiên kiếp"><i class="bi bi-cloud-lightning-fill" aria-hidden="true"></i></span>
     <span v-if="today?.event?.active" class="event" :title="`${today.event.title}: XP x${today.event.multiplier}`"><i class="bi" :class="today.event.icon" aria-hidden="true"></i>x{{ today.event.multiplier }}</span>
     <span v-if="today" class="quests" :class="{ done: today.allQuestsDone }">
       <i class="bi" :class="today.allQuestsDone ? 'bi-check2-circle' : 'bi-list-check'" aria-hidden="true"></i>{{ doneQuests }}/{{ today.quests.length }}
@@ -124,7 +126,8 @@ onBeforeUnmount(() => {
 .freeze { display: inline-flex; align-items: center; gap: 2px; color: var(--azure); }
 .level { display: inline-flex; flex-direction: column; gap: 2px; line-height: 1; }
 .level-text { font-size: 12px; color: var(--gold); }
-.level-bar { display: block; width: 46px; height: 4px; border-radius: 4px; background: var(--gold-wash); overflow: hidden; }
+.tribulation-dot { color: var(--azure); }
+.level-bar { display: block; width: 100%; min-width: 46px; height: 4px; border-radius: 4px; background: var(--gold-wash); overflow: hidden; }
 .level-bar span { display: block; height: 100%; background: var(--gold-fill); border-radius: inherit; }
 .event { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 999px; background: var(--rose-wash); color: var(--rose); font-size: 12px; }
 .toast-link { align-self: center; color: var(--crimson); font-weight: 700; }
@@ -137,6 +140,9 @@ onBeforeUnmount(() => {
 .game-toast p { margin: 2px 0 0; color: var(--gold); font-size: 13px; line-height: 1.45; }
 .game-toast button { border: 0; background: transparent; color: var(--gold); }
 @keyframes toast-in { from { transform: translateY(-12px); opacity: 0; } }
+/* Realm names are long: leave room for the search box. */
+@media (min-width: 721px) and (max-width: 1200px) { .quests, .freeze { display: none; } }
+@media (min-width: 769px) and (max-width: 900px) { .event { display: none; } }
 @media (max-width: 720px) { .level, .quests { display: none; } .game-chip { gap: 6px; padding: 0 10px; } }
 @media (prefers-reduced-motion: reduce) { .game-toast { animation: none; } }
 </style>

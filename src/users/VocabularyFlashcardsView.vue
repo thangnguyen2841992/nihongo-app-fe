@@ -130,7 +130,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <main class="study-page flashcard-page">
-    <header class="study-hero">
+    <header class="study-hero character-art art-nam-cung-uyen art-compact">
       <p class="eyebrow">{{ deck ? `Khóa học ${deck.level} · Từ vựng` : 'Từ vựng' }}</p>
       <h1>{{ deck?.title || 'Flashcard từ vựng' }}</h1>
       <p>Lật thẻ (chạm hoặc phím cách), rồi tự đánh giá: <b>Đã nhớ</b> (phím 1) hay <b>Chưa nhớ</b> (phím 2). Thẻ chưa nhớ sẽ quay lại cuối lượt. Điểm là số thẻ bạn nhớ ngay lần đầu.</p>

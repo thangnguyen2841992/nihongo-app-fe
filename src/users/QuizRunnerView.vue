@@ -96,7 +96,7 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 
 <template>
   <main class="study-page quiz-runner-page">
-    <header class="study-hero">
+    <header class="study-hero character-art art-nguyen-dao art-compact">
       <p class="study-eyebrow">{{ level ? `Khóa học ${level} · Game ôn tập` : 'Game ôn tập' }}</p>
       <h1>Vượt chướng ngại vật</h1>
       <p>Nhân vật tự chạy. Khi chướng ngại vật lao tới, câu hỏi từ vựng, Kanji hoặc ngữ pháp của khóa học hiện ra và game không dừng lại: trả lời đúng trước khi đâm vào để nhảy qua. Bấm vào khung game rồi dùng phím 1–4 để trả lời.</p>

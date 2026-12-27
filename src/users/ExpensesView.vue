@@ -196,7 +196,7 @@ onUnmounted(() => { window.removeEventListener(EXPENSE_ALERT_EVENT, onAlert); cl
 
 <template>
   <div class="study-page expenses-page">
-    <header class="study-hero">
+    <header class="study-hero character-art art-tu-linh">
       <p class="study-eyebrow">Tiện ích cá nhân</p>
       <h1>Chi tiêu tháng</h1>
       <p>Ghi lại các khoản chi, tự đặt hạn mức cho mỗi tháng. Bạn sẽ được báo qua email và ngay trong app khi gần chạm hoặc vượt hạn mức.</p>

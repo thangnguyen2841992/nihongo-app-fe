@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="study-page duel-page">
-    <header class="study-hero duel-hero">
+    <header class="study-hero duel-hero character-art art-nguyen-dao">
       <p class="study-eyebrow">Đấu 1–1 · 10 câu · 10 giây mỗi câu</p>
       <h1>Thách đấu bạn học</h1>
       <p>Tạo phòng rồi gửi mã cho bạn cùng khóa. Cả hai trả lời cùng một bộ câu hỏi — đúng càng nhanh càng nhiều điểm. Người thắng nhận +30 XP, ai tham gia cũng có +10 XP.</p>

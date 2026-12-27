@@ -303,7 +303,7 @@ onMounted(async () => {
 
 <template>
   <main class="study-page talk-page">
-    <header class="study-hero">
+    <header class="study-hero character-art art-nam-cung-uyen art-compact">
       <p class="study-eyebrow">{{ options ? `Khóa học ${options.level} · Luyện nói` : 'Luyện nói' }}</p>
       <h1>Hội thoại với AI</h1>
       <JapaneseReadingToggle class="talk-reading-toggle" :meaning="false" />
@@ -575,7 +575,7 @@ onMounted(async () => {
 <style scoped>
 .talk-page .study-hero { position: relative; padding: 20px 24px; }
 .talk-page .study-hero h1 { font-size: clamp(22px, 2.6vw, 28px); }
-.talk-reading-toggle { position: absolute; top: 18px; right: 20px; }
+.talk-reading-toggle { position: absolute; top: 18px; right: calc(var(--art-width, 0px) + 20px); }
 .talk-note { color: var(--gold); }
 .talk-section { margin-top: 20px; }
 .talk-section h2 { margin: 0 0 16px; }

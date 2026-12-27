@@ -97,7 +97,7 @@ onMounted(loadCourses)
 
 <template>
   <div class="study-page">
-    <header class="study-hero course-hero">
+    <header class="study-hero course-hero character-art art-han-lap">
       <div>
         <p class="study-eyebrow">Không gian học tập</p>
         <h1>Khóa học của tôi</h1>

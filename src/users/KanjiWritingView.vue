@@ -144,7 +144,7 @@ onMounted(load) // the character watcher opens the first kanji
 
 <template>
   <main class="study-page kanji-page">
-    <header class="study-hero kanji-hero">
+    <header class="study-hero kanji-hero character-art art-nam-cung-uyen art-compact">
       <p class="study-eyebrow">Khóa học {{ deck?.level }} · Luyện viết</p>
       <h1>Viết kanji theo đúng thứ tự nét</h1>
       <p>Dùng chuột hoặc ngón tay viết từng nét vào ô. Mỗi nét được kiểm tra thứ tự, hình dạng và chiều viết. Viết xong một chữ với tối đa 3 lỗi được +2 XP (40 chữ mỗi ngày).</p>

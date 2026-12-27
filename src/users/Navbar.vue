@@ -899,6 +899,11 @@ const goToWallet = () => {
     margin-left: 20px;
   }
 
+}
+
+
+@media (max-width: 1200px) {
+
   .user-detail {
 
     display: none;

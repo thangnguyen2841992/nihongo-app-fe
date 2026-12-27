@@ -237,7 +237,7 @@ onMounted(async () => {
 
 <template>
   <main class="study-page writing-page">
-    <header class="study-hero">
+    <header class="study-hero character-art art-nam-cung-uyen art-compact">
       <p class="study-eyebrow">{{ options ? `Khóa học ${options.level} · Luyện viết` : 'Luyện viết' }}</p>
       <h1>Viết đoạn văn ngắn</h1>
       <JapaneseReadingToggle class="writing-reading-toggle" :meaning="false" />
@@ -500,7 +500,7 @@ onMounted(async () => {
 <style scoped>
 .writing-page .study-hero { position: relative; padding: 20px 24px; }
 .writing-page .study-hero h1 { font-size: clamp(22px, 2.6vw, 28px); }
-.writing-reading-toggle { position: absolute; top: 18px; right: 20px; }
+.writing-reading-toggle { position: absolute; top: 18px; right: calc(var(--art-width, 0px) + 20px); }
 .writing-note { color: var(--gold); }
 .writing-section { margin-top: 20px; }
 .writing-section h2 { margin: 0 0 14px; font-size: 19px; }

@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="study-page quiz-page">
-    <header class="study-hero">
+    <header class="study-hero character-art art-nam-cung-uyen art-compact">
       <p class="study-eyebrow">{{ bank ? `Khóa học ${bank.level} · Ngữ pháp ${bookName}` : 'Ngữ pháp' }}</p>
       <h1>Kiểm tra ngữ pháp theo bài</h1>
       <p>Mẫu ngữ pháp dùng để làm gì và chia thế nào cho đúng. Rê chuột hoặc chạm vào chữ Hán để xem hiragana và âm Hán Việt. Điểm được lưu lại cho từng bài.</p>

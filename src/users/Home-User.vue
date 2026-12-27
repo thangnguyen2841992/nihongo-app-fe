@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { saveLearningPosition } from '@/api/learningPosition'
 import { getMyCourses, getDashboard, type MyCourse, type StudyDashboard as DashboardData } from '@/api/study'
+import PlacementCard from '@/components/game/PlacementCard.vue'
 import StudyDashboard from './StudyDashboard.vue'
 import './studyPages.css'
 
@@ -40,7 +41,7 @@ onMounted(load)
 
 <template>
   <div class="study-page">
-    <header class="study-hero"><p class="study-eyebrow">Tổng quan cá nhân</p><h1>Học hôm nay</h1><p>Tiếp tục bài đang học, hoàn thành mục tiêu và ôn lại đúng phần bạn cần.</p></header>
+    <header class="study-hero character-art art-han-lap"><p class="study-eyebrow">Tổng quan cá nhân</p><h1>Học hôm nay</h1><p>Tiếp tục bài đang học, hoàn thành mục tiêu và ôn lại đúng phần bạn cần.</p></header>
     <p v-if="error" class="study-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>{{ error }} <button type="button" @click="load">Tải lại</button></p>
     <div v-if="loading" class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span><span>Đang tải hành trình học...</span></div>
     <div v-else class="study-grid">
@@ -51,6 +52,7 @@ onMounted(load)
       <section class="study-panel"><span class="study-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span><h2>Thẻ cần ôn</h2><div class="study-count">{{ dueCount }}</div><p>Thẻ đã đến lịch ôn tập.</p><RouterLink class="study-button secondary" to="/user/review">Ôn tập ngay</RouterLink></section>
       <section class="study-panel"><span class="study-icon"><i class="bi bi-graph-down" aria-hidden="true"></i></span><h2>Bài cần luyện lại</h2><div class="study-count">{{ weakCount }}</div><p>Bài có lần làm gần nhất dưới 80 điểm.</p><RouterLink class="study-button secondary" :to="{ path: '/user/review', query: { tab: 'lessons' } }">Xem bài yếu</RouterLink></section>
     </div>
+    <PlacementCard v-if="!loading" />
     <StudyDashboard v-if="!loading && dashboard" :dashboard="dashboard" :courses="courses" @saved="load" />
   </div>
 </template>

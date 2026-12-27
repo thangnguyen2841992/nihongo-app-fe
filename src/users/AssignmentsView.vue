@@ -53,7 +53,7 @@ onBeforeUnmount(() => clearInterval(clockTimer))
 
 <template>
   <div class="study-page">
-    <header class="study-hero assignment-hero">
+    <header class="study-hero assignment-hero character-art art-tu-linh">
       <div><p class="study-eyebrow">Luyện tập</p><h1>Bài được giao & thi online</h1><p>Theo dõi thời gian mở đề, hạn nộp và tiếp tục bài đang làm trên mọi thiết bị.</p></div>
       <button class="study-button secondary" :disabled="busy" @click="load(rows.number)"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Cập nhật</button>
     </header>

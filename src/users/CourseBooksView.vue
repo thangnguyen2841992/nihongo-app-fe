@@ -33,7 +33,7 @@ onMounted(loadBooks)
 
 <template>
   <div class="study-page">
-    <header class="study-hero books-hero">
+    <header class="study-hero books-hero character-art art-han-lap">
       <div><p class="study-eyebrow">Khóa học</p><h1>Giáo trình của bạn</h1><p>Chọn giáo trình để xem danh sách bài học và tiếp tục tiến độ gần nhất.</p></div>
       <span v-if="books.length" class="book-total"><strong>{{ books.length }}</strong> giáo trình</span>
     </header>

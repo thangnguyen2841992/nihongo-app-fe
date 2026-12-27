@@ -213,7 +213,7 @@ onBeforeUnmount(stopAudio)
 
 <template>
   <main class="study-page shadow-page">
-    <header class="study-hero shadow-hero">
+    <header class="study-hero shadow-hero character-art art-nam-cung-uyen art-compact">
       <p class="study-eyebrow">Khóa học {{ level }} · Luyện nói theo</p>
       <h1>{{ mode === 'dictation' ? 'Nghe – chép chính tả' : 'Karaoke shadowing' }}</h1>
       <p>Nghe câu mẫu trong lúc chữ sáng dần theo giọng đọc, rồi bấm mic và nói lại thật giống. Máy chấm theo âm đọc (kana), nên viết bằng kanji hay kana đều được. Câu đạt từ 60 điểm được +3 XP (tối đa 30 câu mỗi ngày).</p>

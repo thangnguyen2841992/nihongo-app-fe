@@ -66,7 +66,7 @@ onMounted(load)
 
 <template>
   <div class="study-page">
-    <header class="study-hero"><p class="study-eyebrow">Thư viện cá nhân</p><h1>Sổ tay của tôi</h1><p>Lưu câu ví dụ, ngữ pháp và từ vựng để ghi nhớ rồi ôn theo lịch.</p></header>
+    <header class="study-hero character-art art-han-lap"><p class="study-eyebrow">Thư viện cá nhân</p><h1>Sổ tay của tôi</h1><p>Lưu câu ví dụ, ngữ pháp và từ vựng để ghi nhớ rồi ôn theo lịch.</p></header>
     <form class="study-panel" style="margin-top:20px" @submit.prevent="addWord"><h2>Thêm từ vựng</h2><div class="study-grid" style="margin-top:0"><label>Từ tiếng Nhật<input v-model="newWord" class="form-control" maxlength="2000" required lang="ja"></label><label>Nghĩa<input v-model="newMeaning" class="form-control" maxlength="2000" required></label></div><button class="study-button" style="margin-top:12px" :disabled="adding">{{ adding ? 'Đang lưu...' : 'Lưu vào sổ tay' }}</button></form>
     <div class="study-actions"><button v-for="item in [{ key:'ALL', label:'Tất cả' }, { key:'EXAMPLE', label:'Câu ví dụ' }, { key:'GRAMMAR', label:'Ngữ pháp' }, { key:'VOCAB', label:'Từ vựng' }]" :key="item.key" class="study-button" :class="{ secondary: filter !== item.key }" @click="filter = item.key as typeof filter">{{ item.label }}</button></div>
     <p v-if="error" class="study-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i>{{ error }} <button type="button" @click="load">Tải lại</button></p>

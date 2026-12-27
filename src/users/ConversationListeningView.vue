@@ -36,7 +36,7 @@ watch(() => route.params.courseId, courseId => void load(courseId), { immediate:
 </script>
 <template>
   <div class="study-page">
-    <header class="study-hero listening-hero">
+    <header class="study-hero listening-hero character-art art-nam-cung-uyen">
       <div><p class="study-eyebrow">Luyện tập</p><h1>Luyện nghe hội thoại</h1><p>Nghe theo tình huống thực tế, ghi lại từ mới và luyện phản xạ theo đúng trình độ khóa học.</p></div>
       <span class="vip-label"><i class="bi bi-stars" aria-hidden="true"></i>Nội dung VIP</span>
     </header>

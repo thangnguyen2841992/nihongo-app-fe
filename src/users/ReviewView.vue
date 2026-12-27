@@ -136,7 +136,7 @@ onBeforeUnmount(() => { disposed = true; questionRequest++ })
 
 <template>
   <div class="study-page">
-    <header class="study-hero"><p class="study-eyebrow">Luyện tập thích ứng</p><h1>Ôn tập</h1><p>Ôn thẻ đến hạn, luyện bài yếu và chinh phục từng câu từng làm sai.</p></header>
+    <header class="study-hero character-art art-nam-cung-uyen"><p class="study-eyebrow">Luyện tập thích ứng</p><h1>Ôn tập</h1><p>Ôn thẻ đến hạn, luyện bài yếu và chinh phục từng câu từng làm sai.</p></header>
     <div class="study-actions" role="tablist" aria-label="Nội dung ôn tập">
       <button class="study-button" :class="{ secondary: tab !== 'cards' }" role="tab" :aria-selected="tab === 'cards'" @click="tab = 'cards'">Thẻ ôn</button>
       <button class="study-button" :class="{ secondary: tab !== 'lessons' }" role="tab" :aria-selected="tab === 'lessons'" @click="tab = 'lessons'">Bài yếu ({{ weakTotal }})</button>

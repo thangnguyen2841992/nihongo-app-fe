@@ -6,6 +6,7 @@ import {
   gameToday, getBoss, getGameProfile, getLeague, levelPercent, outcomeMessage, refreshToday, streakLabel,
   dateRange, daysUntil, type BossState, type GameProfile, type LeagueBoard, type QuestView,
 } from '@/api/game'
+import { realmHint } from '@/api/cultivation'
 import { apiErrorMessage } from '@/services/apiError'
 import './studyPages.css'
 
@@ -64,17 +65,17 @@ const zoneLabel = { PROMOTE: 'Vùng thăng hạng', STAY: '', DEMOTE: 'Vùng xu�
 
 <template>
   <main class="study-page hub">
-    <header class="study-hero hub-hero">
+    <header class="study-hero hub-hero character-art art-nguyen-dao">
       <p class="study-eyebrow">Góc thi đua</p>
       <h1>Học mỗi ngày, lên cấp mỗi tuần</h1>
       <p>Hoàn thành nhiệm vụ hằng ngày, giữ chuỗi học, đánh bại Boss tuần và leo hạng trong giải đấu cùng các bạn học.</p>
       <div v-if="today" class="hero-stats">
-        <div class="stat">
-          <span class="stat-label">Cấp độ</span>
-          <strong>Lv {{ today.level }}</strong>
+        <component :is="today.realm ? 'RouterLink' : 'div'" class="stat realm-stat" :to="today.realm ? '/user/cultivation' : undefined">
+          <span class="stat-label">{{ today.realm ? 'Cảnh giới' : 'Cấp độ' }}</span>
+          <strong>{{ today.realm?.fullName ?? `Lv ${today.level}` }}</strong>
           <span class="study-progress"><span :style="{ width: `${levelPercent(today)}%` }"></span></span>
-          <small>{{ today.levelXp }}/{{ today.nextLevelXp }} XP để lên cấp · tổng {{ today.totalXp }} XP</small>
-        </div>
+          <small>{{ realmHint(today) }} · tổng {{ today.totalXp }} XP</small>
+        </component>
         <div class="stat">
           <span class="stat-label">Chuỗi học</span>
           <strong :class="{ cold: !today.activeToday }"><i class="bi bi-fire" aria-hidden="true"></i> {{ streakLabel(today.streak) }}</strong>
@@ -203,6 +204,9 @@ const zoneLabel = { PROMOTE: 'Vùng thăng hạng', STAY: '', DEMOTE: 'Vùng xu�
 <style scoped>
 .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 20px; }
 .stat { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--gold-line); border-radius: 12px; background: var(--surface); }
+a.stat { text-decoration: none; }
+a.stat:hover { border-color: var(--gold); }
+a.stat:focus-visible { outline: 3px solid rgb(var(--gold-rgb) / 55%); outline-offset: 2px; }
 .stat-label { color: var(--gold); font-size: 13px; font-weight: 600; }
 .stat strong { color: var(--gold); font-size: 22px; }
 .stat strong .bi-fire { color: var(--gold); }

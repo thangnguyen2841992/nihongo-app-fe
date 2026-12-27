@@ -281,7 +281,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="study-page game-page">
-    <header class="study-hero">
+    <header class="study-hero character-art art-nguyen-dao art-compact">
       <p class="study-eyebrow">{{ deck ? `Khóa học ${deck.level} · Game ôn tập` : 'Game ôn tập' }}</p>
       <h1>Phản xạ nhanh</h1>
       <JapaneseReadingToggle class="game-reading-toggle" :meaning="false" />

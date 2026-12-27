@@ -248,7 +248,7 @@ onMounted(async () => {
 
 <template>
 
-  <div class="login-wrapper scene-auth">
+  <div class="login-wrapper scene-auth character-art art-nam-cung-uyen art-frameless">
 
     <div class="login-card ornate-card">
 

@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="study-page quiz-page">
-    <header class="study-hero">
+    <header class="study-hero character-art art-nam-cung-uyen art-compact">
       <p class="study-eyebrow">{{ deck ? `Khóa học ${deck.level} · Từ vựng` : 'Từ vựng' }}</p>
       <h1>Kiểm tra từ vựng theo bài</h1>
       <p>Chọn một bài, trả lời từng câu trắc nghiệm. Sau khi trả lời, rê chuột hoặc chạm vào chữ Hán để xem hiragana và âm Hán Việt. Điểm được lưu lại để bạn theo dõi tiến bộ của từng bài.</p>

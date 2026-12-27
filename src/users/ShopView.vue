@@ -40,7 +40,7 @@ onMounted(load)
 
 <template>
   <main class="study-page shop-page">
-    <header class="study-hero shop-hero">
+    <header class="study-hero shop-hero character-art art-tu-linh">
       <p class="study-eyebrow">Cửa hàng</p>
       <h1>Đổi xu lấy khung avatar và danh hiệu</h1>
       <p>Mỗi XP bạn kiếm được cũng là một xu. Mua đồ không làm giảm XP hay cấp độ — chỉ để trang trí, hiện trên thanh điều hướng, giải đấu và danh sách bạn bè.</p>

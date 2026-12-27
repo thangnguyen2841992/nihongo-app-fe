@@ -135,7 +135,7 @@ onMounted(() => { void load() })
     <div v-if="error" role="alert" class="wallet-alert error-alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>
     <div v-if="success" role="status" class="wallet-alert success-alert"><i class="bi bi-check-circle" aria-hidden="true"></i><span>{{ success }}</span></div>
 
-    <section class="balance-card" aria-label="Số dư ví">
+    <section class="balance-card character-art art-tu-linh" aria-label="Số dư ví">
       <div class="balance-content">
         <span class="balance-label"><i class="bi bi-wallet2" aria-hidden="true"></i> Số dư khả dụng</span>
         <h3>{{ wallet ? formatMoney(wallet.balance) : loading ? 'Đang tải…' : 'Chưa tải được số dư' }}</h3>
