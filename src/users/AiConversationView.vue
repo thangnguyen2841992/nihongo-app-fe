@@ -7,6 +7,7 @@ import { saveCard } from '@/api/study'
 import { apiErrorMessage } from '@/services/apiError'
 import './studyPages.css'
 import JapaneseText from '@/components/common/JapaneseText.vue'
+import JapaneseKeyboardHelp from '@/components/common/JapaneseKeyboardHelp.vue'
 import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
 import { useJapaneseSpeech } from '@/services/japaneseSpeech'
 import { useSpeechInput } from '@/composables/useSpeechInput'
@@ -498,6 +499,7 @@ onMounted(async () => {
                 <i class="bi bi-send" aria-hidden="true"></i> Gửi
               </button>
             </div>
+            <JapaneseKeyboardHelp />
           </form>
           <p v-if="actionError" class="study-error" role="alert">{{ actionError }}</p>
           <div class="chat-footer">
