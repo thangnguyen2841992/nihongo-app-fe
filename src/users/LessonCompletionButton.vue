@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { readFeature, featureError } from '@/services/additionalFeatures'
 import { useLatestRequest } from '@/services/latestRequest'
+import { lessonFinished, noteLesson } from '@/services/milestones'
 
 /**
  * "Học xong" of a lesson, ticked only by the app: textbook lessons with lesson quizzes are done once the quizzes are
@@ -24,7 +25,7 @@ interface State {
   writingRequired?: boolean
   writingDone?: boolean
 }
-const props = defineProps<{ lessonId: number; courseId?: number; bookId?: number }>()
+const props = defineProps<{ lessonId: number; courseId?: number; bookId?: number; name?: string }>()
 const emit = defineEmits<{ changed: [lessonId: number, completed: boolean] }>()
 const state = ref<State>({ completed: false })
 const error = ref('')
@@ -34,7 +35,7 @@ const automatic = computed(() => !!state.value.automatic)
 /** Exercises still to do (unknown progress does not block the label). */
 const exercisesLeft = computed(() => !!exercises.value && !exercises.value.done && (exercises.value.exercises ?? 1) > 0)
 /** "Đã hoàn thành": ticked by the quizzes AND exercises done, the same rule as the course progress. */
-const finished = computed(() => state.value.completed && !exercisesLeft.value)
+const finished = computed(() => lessonFinished(state.value, exercises.value))
 const exercisesLink = computed(() => ({
   name: 'course-lesson-exercises',
   params: { lessonId: props.lessonId },
@@ -56,6 +57,8 @@ watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) =>
     exercises.value = exerciseState
     const was = state.value.completed
     state.value = next
+    // Unknown exercise progress says nothing about the lesson.
+    if (courseId && exerciseState) noteLesson({ lessonId: id, courseId, unit: next.unit, name: props.name }, finished.value)
     // Opening the lesson ticks it when its quizzes were already done: tell the lesson list.
     if (next.completed && !was && next.automatic) emit('changed', id, true)
   } catch (cause) {

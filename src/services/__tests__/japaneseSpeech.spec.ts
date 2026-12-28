@@ -65,3 +65,19 @@ it('ignores playback errors from a canceled older utterance', () => {
   synth.speak.mock.calls[1]![0].onerror({ error: 'network' })
   expect(speech.speechError.value).toContain('Không phát được')
 })
+
+it('reads a hidden sentence with the browser voice when the server has no audio, without ever returning its text', async () => {
+  const { gatewayUrl } = await import('@/api/authApi')
+  const get = vi.spyOn(gatewayUrl, 'get').mockResolvedValue({ data: { type: 'application/json', text: async () => '{"text":"雨です"}' } })
+  await speech.speakHidden('/speech')
+  expect(get).toHaveBeenCalledWith('/speech', expect.objectContaining({ responseType: 'blob' }))
+  expect(synth.speak).toHaveBeenCalledWith(expect.objectContaining({ text: '雨です', voice: japanese }))
+  expect(speech.speechProvider.value).toBe('browser')
+
+  get.mockRejectedValue(new Error('offline'))
+  await speech.speakHidden('/speech')
+  expect(synth.speak).toHaveBeenCalledOnce()
+  expect(speech.speaking.value).toBe(false)
+  expect(speech.speechError.value).toContain('bấm nghe lại')
+  get.mockRestore()
+})

@@ -83,14 +83,15 @@
   --scene-mist: url('./scenes/mist.svg');
   --ornament-corners: url('./scenes/corner-tl.svg') top 9px left 9px / 34px no-repeat, url('./scenes/corner-br.svg') bottom 9px right 9px / 34px no-repeat;
   /* Đầu trang: chữ nằm trên phần tối bên trái, trăng và núi ở bên phải. */
+  --veil-rgb: 9 20 25;
   --hero-position: 0 17%;
-  --hero-veil: linear-gradient(90deg, rgb(10 22 27 / 92%) 0%, rgb(10 22 27 / 70%) 45%, rgb(10 22 27 / 25%) 100%);
+  --hero-veil: linear-gradient(90deg, rgb(var(--veil-rgb) / 92%) 0%, rgb(var(--veil-rgb) / 70%) 45%, rgb(var(--veil-rgb) / 25%) 100%);
   --hero-background: var(--ornament-corners), var(--hero-veil), var(--surface) var(--scene-hero) var(--hero-position) / max(125%, 900px) auto no-repeat;
 }
 @media (max-width: 720px) {
   :root {
     --hero-position: 52% 12%;
     /* Màn hẹp: chữ phủ hết chiều ngang nên nền phải tối đều. */
-    --hero-veil: linear-gradient(180deg, rgb(10 22 27 / 74%), rgb(10 22 27 / 84%));
+    --hero-veil: linear-gradient(180deg, rgb(var(--veil-rgb) / 74%), rgb(var(--veil-rgb) / 84%));
   }
 }

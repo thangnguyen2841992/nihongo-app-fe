@@ -15,9 +15,7 @@ const route = useRoute()
 const now = ref(Date.now())
 const lane = ref<HTMLElement | null>(null)
 const line = ref<HTMLElement | null>(null)
-const celebrate = ref(false)
 let clock: ReturnType<typeof setInterval> | undefined
-let celebrateTimer: ReturnType<typeof setTimeout> | undefined
 
 const visible = computed(() => !broadcastVisible.value && reminderVisible(todayPlan.value, now.value, snoozedUntil.value))
 const text = computed(() => (todayPlan.value ? tickerText(todayPlan.value, now.value) : ''))
@@ -26,18 +24,10 @@ const next = computed(() => firstUnfinished(todayPlan.value))
 watch(userEmail, (email) => (email ? startPlanPolling(email) : stopPlanPolling()), { immediate: true })
 // Studying happens on other pages: pick up finished lessons when the learner moves on.
 watch(() => route.fullPath, () => void refreshPlan())
-watch(() => todayPlan.value?.status, (status, previous) => {
-  if (status === 'DONE' && previous === 'ACTIVE') {
-    celebrate.value = true
-    clearTimeout(celebrateTimer)
-    celebrateTimer = setTimeout(() => { celebrate.value = false }, 6000)
-  }
-})
 
 onMounted(() => { clock = setInterval(() => { now.value = Date.now() }, 15000) })
 onUnmounted(() => {
   clearInterval(clock)
-  clearTimeout(celebrateTimer)
   stopPlanPolling()
 })
 
@@ -55,7 +45,6 @@ const { running, pause, resume } = useMinuteTicker(lane, line, visible)
       <button type="button" class="plan-close" title="Ẩn 10 phút" aria-label="Ẩn nhắc nhở 10 phút" @click="snooze()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </div>
   </aside>
-  <div v-if="celebrate" class="plan-done-toast" role="status">🎉 Bạn đã hoàn thành mục tiêu hôm nay!</div>
 </template>
 
 <style scoped>
@@ -96,7 +85,6 @@ const { running, pause, resume } = useMinuteTicker(lane, line, visible)
 .plan-close:hover { background: var(--crimson-wash); }
 /* On wider screens the reminder runs inside the navbar (NavbarPlanTicker). */
 @media (min-width: 769px) { .study-plan-ticker { display: none; } }
-.plan-done-toast { position: fixed; top: 80px; left: 50%; z-index: 1100; padding: 10px 18px; border-radius: 999px; background: var(--moss-fill); color: var(--text-strong); font-weight: 700; box-shadow: 0 10px 30px rgb(0 0 0 / 54%); transform: translateX(-50%); }
 @media (max-width: 768px) {
   .study-plan-ticker { left: 0; }
   .plan-line { font-size: 14px; }

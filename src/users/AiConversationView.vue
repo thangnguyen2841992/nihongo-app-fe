@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { checkUnit } from '@/services/milestones'
 import { gatewayUrl } from '@/api/authApi'
 import { saveCard } from '@/api/study'
 import { apiErrorMessage } from '@/services/apiError'
@@ -215,6 +216,7 @@ async function finish() {
   quiet()
   try {
     session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/finish`, undefined, aiRequest)).data
+    void checkUnit(Number(courseId.value), session.value.unit)
     resetChatState()
     await nextTick()
     document.getElementById('conversation-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' })

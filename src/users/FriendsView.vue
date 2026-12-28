@@ -7,6 +7,7 @@ import {
   type Friends, type FriendView,
 } from '@/api/game'
 import { realmLabel } from '@/api/cultivation'
+import RealmEmblem from '@/components/game/RealmEmblem.vue'
 import { apiErrorMessage } from '@/services/apiError'
 import './studyPages.css'
 
@@ -137,7 +138,7 @@ onMounted(load)
             <span class="avatar" :class="frameClass(f.frame)" aria-hidden="true">{{ f.name.charAt(0) }}</span>
             <span class="who">
               <b>{{ f.name }}</b><span v-if="f.title" class="game-title-tag">{{ f.title }}</span>
-              <small>{{ realmLabel(f) }} · {{ f.weekXp }} XP tuần này · <span :class="{ active: f.activeToday }">{{ lastActiveLabel(today, f.lastActive) }}</span></small>
+              <small><RealmEmblem v-if="f.realm" class="friend-emblem" :realm="f.realm.index" :size="22" /> {{ realmLabel(f) }} · {{ f.weekXp }} XP tuần này · <span :class="{ active: f.activeToday }">{{ lastActiveLabel(today, f.lastActive) }}</span></small>
             </span>
             <span class="actions">
               <button class="study-button" type="button" :disabled="inviting !== null" @click="invite(f)"><i class="bi bi-people" aria-hidden="true"></i> {{ inviting === f.id ? 'Đang mời…' : 'Mời đấu' }}</button>
@@ -173,4 +174,5 @@ onMounted(load)
 .who .active { color: var(--moss); font-weight: 700; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 1100px) { .friends-grid { grid-template-columns: minmax(0, 1fr); } .friend-list li { grid-template-columns: auto 1fr; } .friend-list .rank { display: none; } .friend-list .actions { grid-column: 1 / -1; } }
+.friend-emblem { margin: -4px 0; vertical-align: middle; }
 </style>

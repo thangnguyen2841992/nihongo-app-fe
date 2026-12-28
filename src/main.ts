@@ -10,6 +10,7 @@ import './assets/learner-theme.css'
 import './assets/design-system.css'
 import './assets/character-art.css'
 import './assets/game-frames.css'
+import './assets/realm-theme.css'
 
 import App from './App.vue'
 import router from './router'

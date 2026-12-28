@@ -14,6 +14,7 @@ import { vFitChoiceColumns } from '@/directives/fitChoiceColumns'
 import { vJapaneseReadings } from '@/services/japaneseReadings'
 import JapaneseText from '@/components/common/JapaneseText.vue'
 import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
+import { checkExercises, checkLesson } from '@/services/milestones'
 import { exerciseBookLayout, exerciseGroups, bookChoiceColumns, bookAudioTrack, bookListeningItem, bookAnswersPending, tryN3Listening, audioBlocks } from '@/services/exerciseBookLayout'
 
 const route = useRoute()
@@ -273,6 +274,7 @@ const submitExercise = async (isTimeUp = false, confirmed = false) => {
     submitFailed.value = false
     deadline = null
     clearDraft()
+    if (courseId.value) void checkExercises({ lessonId: lessonId.value, courseId: courseId.value })
   } catch {
     submitFailed.value = true
     return
@@ -462,7 +464,11 @@ const fetchLesson =
       console.error(e)
     }
   }
+/** The course the learner came from, when known. */
+const courseId = computed(() => Number(route.query.courseId) || 0)
 onMounted(async () => {
+  // Remembers a lesson that is not finished yet, to celebrate it once these exercises finish it.
+  if (courseId.value) void checkLesson({ lessonId: lessonId.value, courseId: courseId.value })
   window.addEventListener(
     "scroll",
     handleScroll

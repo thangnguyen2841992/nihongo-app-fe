@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { saveStudyGoal, type StudyDashboard, type MyCourse } from '@/api/study'
+import { noteDailyGoal } from '@/services/milestones'
 import StudyPlanPanel from './StudyPlanPanel.vue'
 
 const props = defineProps<{ dashboard: StudyDashboard; courses: MyCourse[] }>()
 const emit = defineEmits<{ saved: [] }>()
 const goal = ref({ ...props.dashboard.goal })
 watch(() => props.dashboard.goal, value => { goal.value = { ...value } })
+watch(() => props.dashboard, ({ today, goalCompleted, cardsToday, attemptsToday }) => noteDailyGoal(today, goalCompleted, cardsToday + attemptsToday), { immediate: true })
 const saving = ref(false)
 const message = ref('')
 const failed = ref(false)

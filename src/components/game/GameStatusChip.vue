@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { gameToday, levelPercent, markBadgesSeen, refreshToday, type BadgeView } from '@/api/game'
 import { realmLabel } from '@/api/cultivation'
+import RealmEmblem from './RealmEmblem.vue'
 import { connectAuthenticatedRealtime } from '@/services/authenticatedRealtime'
 
 /**
@@ -18,8 +19,22 @@ let disposed = false
 const today = gameToday
 const doneQuests = computed(() => today.value?.quests.filter((q) => q.done).length ?? 0)
 const label = computed(() => today.value
-  ? `Chuỗi ${today.value.streak} ngày, ${today.value.realm?.fullName ?? `cấp ${today.value.level}`}, ${doneQuests.value}/${today.value.quests.length} nhiệm vụ hôm nay${today.value.tribulationReady ? ', có thể độ thiên kiếp' : ''}`
+  ? `Chuỗi ${today.value.streak} ngày, ${today.value.realm?.fullName ?? `cấp ${today.value.level}`}, ${doneQuests.value}/${today.value.quests.length} nhiệm vụ hôm nay${today.value.tribulationReady ? ', có thể độ thiên kiếp' : ''}${today.value.stageReady ? ', có thể kiểm tra lên tiểu cảnh giới' : ''}`
   : 'Góc thi đua')
+
+// The learner pages take the colours of the learner's realm (realm-theme.css).
+// The last one is remembered, so a reload does not flash the first realm's colours.
+const THEME = 'realm-theme'
+watch(today, (status) => {
+  if (status) {
+    if (status.realm) localStorage.setItem(THEME, String(status.realm.index))
+    else localStorage.removeItem(THEME)
+  }
+  const index = status ? status.realm?.index : localStorage.getItem(THEME)
+  if (index === undefined || index === null) delete document.documentElement.dataset.realm
+  else document.documentElement.dataset.realm = String(index)
+}, { immediate: true })
+onBeforeUnmount(() => { delete document.documentElement.dataset.realm })
 
 function toast(icon: string, title: string, text: string) {
   toasts.value = [...toasts.value, { id: nextId++, icon, title, text }]
@@ -91,11 +106,13 @@ onBeforeUnmount(() => {
     <span v-if="today && today.freezes > 0" class="freeze" :title="`${today.freezes} băng giữ chuỗi`">
       <i class="bi bi-snow" aria-hidden="true"></i>{{ today.freezes }}
     </span>
+    <RealmEmblem v-if="today?.realm" class="chip-emblem" :realm="today.realm.index" :size="28" />
     <span class="level">
       <span class="level-text">{{ realmLabel(today ?? { level: 1 }) }}</span>
-      <span class="level-bar" aria-hidden="true"><span :style="{ width: `${today ? levelPercent(today) : 0}%` }"></span></span>
+      <span class="level-bar" aria-hidden="true"><span :style="{ width: `${today ? levelPercent(today.realm ?? today) : 0}%` }"></span></span>
     </span>
     <span v-if="today?.tribulationReady" class="tribulation-dot" title="Có thể độ thiên kiếp"><i class="bi bi-cloud-lightning-fill" aria-hidden="true"></i></span>
+    <span v-else-if="today?.stageReady" class="tribulation-dot" title="Có thể kiểm tra lên tiểu cảnh giới"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
     <span v-if="today?.event?.active" class="event" :title="`${today.event.title}: XP x${today.event.multiplier}`"><i class="bi" :class="today.event.icon" aria-hidden="true"></i>x{{ today.event.multiplier }}</span>
     <span v-if="today" class="quests" :class="{ done: today.allQuestsDone }">
       <i class="bi" :class="today.allQuestsDone ? 'bi-check2-circle' : 'bi-list-check'" aria-hidden="true"></i>{{ doneQuests }}/{{ today.quests.length }}
@@ -124,6 +141,7 @@ onBeforeUnmount(() => {
 .streak { display: inline-flex; align-items: center; gap: 3px; color: var(--gold); }
 .streak.cold { color: var(--text-soft); }
 .freeze { display: inline-flex; align-items: center; gap: 2px; color: var(--azure); }
+.chip-emblem { margin: 0 -4px; }
 .level { display: inline-flex; flex-direction: column; gap: 2px; line-height: 1; }
 .level-text { font-size: 12px; color: var(--gold); }
 .tribulation-dot { color: var(--azure); }

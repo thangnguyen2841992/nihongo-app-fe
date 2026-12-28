@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { checkUnit } from '@/services/milestones'
 import { gatewayUrl } from '@/api/authApi'
 import { saveCard } from '@/api/study'
 import { apiErrorMessage } from '@/services/apiError'
@@ -83,6 +84,7 @@ async function submit() {
       text: draft.value,
     }
     showResult((await gatewayUrl.post<WritingSubmission>(`${base.value}/submissions`, body, aiRequest)).data)
+    void checkUnit(Number(courseId.value), result.value!.unit)
     await router.replace({ query: { ...route.query, submission: result.value!.id } })
     if (options.value) options.value = { ...options.value, usedToday: result.value!.usedToday }
     await nextTick()

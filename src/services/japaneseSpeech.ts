@@ -81,9 +81,24 @@ export function useJapaneseSpeech() {
 
   /** Plays server audio (VOICEVOX) of the text; falls back to the browser's Japanese voice when it is unavailable. */
   const speakAudio = async (path: string, text: string, rate = 1) => {
+    if (text.trim()) await playAudio(path, text, rate)
+    else stopSpeaking()
+  }
+
+  /**
+   * Plays server audio whose text the page must not know (a listening test). While VOICEVOX is unavailable the server
+   * answers with the text itself, for the browser's voice.
+   */
+  const speakHidden = (path: string) => playAudio(path, null, 1)
+
+  const playAudio = async (path: string, text: string | null, rate: number) => {
     stopSpeaking()
     speechError.value = ''
-    if (!text.trim()) return
+    const fallback = (line: string | null) => {
+      if (line !== null) return speakJapanese(line, rate)
+      stopSpeaking()
+      speechError.value = 'Không phát được âm thanh. Vui lòng bấm nghe lại.'
+    }
     const current = version
     request = new AbortController()
     speaking.value = true
@@ -93,6 +108,11 @@ export function useJapaneseSpeech() {
       })
       if (current !== version) return
       request = null
+      if (text === null && response.data.type.includes('json')) {
+        const line = String(JSON.parse(await response.data.text()).text)
+        if (current === version) fallback(line)
+        return
+      }
       audioUrl = URL.createObjectURL(response.data)
       audio = new Audio(audioUrl)
       audio.playbackRate = rate
@@ -100,7 +120,7 @@ export function useJapaneseSpeech() {
         if (current === version) stopSpeaking()
       }
       audio.onerror = () => {
-        if (current === version) speakJapanese(text, rate)
+        if (current === version) fallback(text)
       }
       await audio.play()
       if (current === version) speechProvider.value = 'voicevox'
@@ -108,7 +128,7 @@ export function useJapaneseSpeech() {
       if (current !== version) return
       request = null
       // The local VOICEVOX engine is optional; keep pronunciation available offline.
-      speakJapanese(text, rate)
+      fallback(text)
     }
   }
 
@@ -120,5 +140,5 @@ export function useJapaneseSpeech() {
     stopSpeaking()
     if (supported()) window.speechSynthesis.removeEventListener('voiceschanged', refreshVoices)
   })
-  return { speechError, speechProvider, speaking, speakJapanese, speakExample, speakAudio, stopSpeaking }
+  return { speechError, speechProvider, speaking, speakJapanese, speakExample, speakAudio, speakHidden, stopSpeaking }
 }

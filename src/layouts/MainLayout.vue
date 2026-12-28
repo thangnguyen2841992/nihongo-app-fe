@@ -56,7 +56,8 @@ watch([isAuthReady, isAuthenticated, () => route.path], ([ready, authenticated, 
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(8 18 22 / 38%) 0%, rgb(8 18 22 / 46%) 45%, rgb(8 18 22 / 58%) 100%),
+    var(--realm-aura),
+    linear-gradient(180deg, rgb(var(--veil-rgb) / 38%) 0%, rgb(var(--veil-rgb) / 46%) 45%, rgb(var(--veil-rgb) / 58%) 100%),
     var(--canvas) var(--scene-app) 70% bottom / cover no-repeat;
 }
 .layout.user-background::after {

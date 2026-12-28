@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { checkUnit } from '@/services/milestones'
 import { gatewayUrl } from '@/api/authApi'
 import { shuffle } from './vocabularyQuiz'
 import JapaneseText from '@/components/common/JapaneseText.vue'
@@ -184,6 +185,7 @@ async function submit() {
     result.value = response.data
     stage.value = 'result'
     void loadScores()
+    void checkUnit(Number(courseId.value), unit.value)
   } catch {
     submitError.value = 'Chưa lưu được kết quả. Bài làm vẫn còn đây, bấm "Nộp lại" để thử lại.'
   } finally {

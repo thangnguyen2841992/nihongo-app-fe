@@ -1,0 +1,92 @@
+/*
+ * Giao diện theo cảnh giới: càng lên cao càng lộng lẫy.
+ * data-realm="0…4" (Luyện Khí … Hóa Thần) đặt trên <html> (cả khu học viên, theo cảnh giới của người học) hoặc trên một
+ * khối riêng (biểu tượng, thẻ cảnh giới). Đổi màu của một cảnh giới: sửa ở đây.
+ */
+:root, [data-realm='0'] { --realm: #6fd3b4; --realm-light: #c9f7e8; --realm-deep: #24564c; --realm-rgb: 111 211 180; }
+[data-realm='1'] { --realm: #4fd6e0; --realm-light: #dcfbff; --realm-deep: #1c6d86; --realm-rgb: 79 214 224; }
+[data-realm='2'] { --realm: #f2b63d; --realm-light: #fff0bf; --realm-deep: #a2560f; --realm-rgb: 242 182 61; }
+[data-realm='3'] { --realm: #b18cff; --realm-light: #efe5ff; --realm-deep: #5a35b5; --realm-rgb: 177 140 255; }
+[data-realm='4'] { --realm: #ff8d5c; --realm-light: #fff3d0; --realm-deep: #b0302e; --realm-rgb: 255 141 92; }
+
+/*
+ * Template của từng cảnh giới: đổi cảnh nền, nền thẻ, menu, nút và liên kết. Luyện Khí dùng màu gốc trong theme-tokens.css.
+ * --jade… là màu hành động chính (nút, liên kết, mục đang chọn) của cả khu học viên.
+ * Đổi ảnh nền của một cảnh giới: đặt ảnh vào src/assets/scenes rồi sửa --scene-app và --scene-hero ở đây.
+ */
+/* Trúc Cơ: đài ngọc trên hồ sen, xanh lam. */
+html[data-realm='1'] {
+  --canvas-deep: #040b15; --canvas: #071220; --surface: #0d1e30; --surface-2: #12293f; --surface-3: #1a3855; --surface-rgb: 13 30 48; --slate-fill: #456480;
+  --text-strong: #e9f4fb; --text-body: #cbdeeb; --text-soft: #a1bbcd; --text-faint: #8ba7bb; --text-rgb: 203 222 235;
+  --line: #24486a; --line-strong: #3b688f;
+  --jade: #62d0ec; --jade-bright: #b5ecfb; --jade-rgb: 98 208 236; --jade-wash: #10344b; --jade-line: #2b6c8d; --jade-deep: #1d5672;
+  --jade-fill: #62d0ec; --jade-fill-hover: #8bdff5; --on-jade: #04222d;
+  --veil-rgb: 7 18 32;
+  --scene-app: url('./scenes/realm-truc-co.svg'); --scene-hero: url('./scenes/realm-truc-co.svg');
+}
+/* Kết Đan: lò luyện đan dưới kim đan, nâu và vàng kim. */
+html[data-realm='2'] {
+  --canvas-deep: #0b0604; --canvas: #150d07; --surface: #23170d; --surface-2: #2f1f12; --surface-3: #402b19; --surface-rgb: 35 23 13; --slate-fill: #75603f;
+  --text-strong: #f8f0e1; --text-body: #e6dac5; --text-soft: #c5b394; --text-faint: #ad9b7f; --text-rgb: 230 218 197;
+  --line: #573e22; --line-strong: #7d5a33;
+  --jade: #f2b63d; --jade-bright: #ffdc93; --jade-rgb: 242 182 61; --jade-wash: #3d290c; --jade-line: #875f20; --jade-deep: #6b4513;
+  --jade-fill: #f2b63d; --jade-fill-hover: #ffca62; --on-jade: #2a1800;
+  --veil-rgb: 21 13 7;
+  --scene-app: url('./scenes/realm-ket-dan.svg'); --scene-hero: url('./scenes/realm-ket-dan.svg');
+}
+/* Nguyên Anh: tiên cung trên đảo bay, tím đêm sao. */
+html[data-realm='3'] {
+  --canvas-deep: #080515; --canvas: #0e0a20; --surface: #1a1334; --surface-2: #231b45; --surface-3: #30265a; --surface-rgb: 26 19 52; --slate-fill: #5f5590;
+  --text-strong: #f2edfc; --text-body: #dad2ee; --text-soft: #b6abd2; --text-faint: #a095c0; --text-rgb: 218 210 238;
+  --line: #40356d; --line-strong: #5f509a;
+  --jade: #b99bff; --jade-bright: #ddceff; --jade-rgb: 185 155 255; --jade-wash: #2f2359; --jade-line: #6c53b8; --jade-deep: #4c3791;
+  --jade-fill: #b99bff; --jade-fill-hover: #cdb7ff; --on-jade: #1a0d3d;
+  --veil-rgb: 14 10 32;
+  --scene-app: url('./scenes/realm-nguyen-anh.svg'); --scene-hero: url('./scenes/realm-nguyen-anh.svg');
+}
+/* Hóa Thần: thiên môn trước mặt trời, đỏ son và vàng cam. */
+html[data-realm='4'] {
+  --canvas-deep: #0f0405; --canvas: #18080b; --surface: #291114; --surface-2: #36181c; --surface-3: #4a2226; --surface-rgb: 41 17 20; --slate-fill: #80504a;
+  --text-strong: #fdf2ea; --text-body: #eedcd2; --text-soft: #d2b6ab; --text-faint: #bb9d92; --text-rgb: 238 220 210;
+  --line: #632f31; --line-strong: #8f484a;
+  --jade: #ffb37a; --jade-bright: #ffdcb8; --jade-rgb: 255 179 122; --jade-wash: #4a210f; --jade-line: #9e582f; --jade-deep: #7a3c1c;
+  --jade-fill: #ffb37a; --jade-fill-hover: #ffc89c; --on-jade: #321102;
+  --veil-rgb: 24 8 11;
+  --scene-app: url('./scenes/realm-hoa-than.svg'); --scene-hero: url('./scenes/realm-hoa-than.svg');
+}
+html:is([data-realm='1'], [data-realm='2'], [data-realm='3'], [data-realm='4']) {
+  --hero-position: 0 24%;
+  --ornament-corners: url('./scenes/corner-grand-tl.svg') top 4px left 4px / 30px no-repeat, url('./scenes/corner-grand-br.svg') bottom 4px right 4px / 30px no-repeat;
+  /* studyPages.css dùng các biến này, nên thẻ và nút có màu riêng (Boss tuần) vẫn giữ màu của mình. */
+  --panel-background: linear-gradient(180deg, rgb(var(--realm-rgb) / 7%), transparent 150px), rgb(var(--surface-rgb) / 96%);
+  --button-background: linear-gradient(180deg, var(--jade-bright), var(--jade) 55%);
+  --button-background-hover: linear-gradient(180deg, var(--jade-bright), var(--jade-fill-hover));
+  .navbar-custom { background: linear-gradient(90deg, var(--surface), rgb(var(--realm-rgb) / 14%)), var(--surface); border-bottom-color: rgb(var(--realm-rgb) / 45%); }
+  .user-sidebar { background: linear-gradient(180deg, rgb(var(--realm-rgb) / 13%), transparent 260px), linear-gradient(0deg, rgb(var(--realm-rgb) / 11%), transparent 300px), var(--surface); border-right-color: rgb(var(--realm-rgb) / 32%); }
+}
+@media (max-width: 720px) {
+  html:is([data-realm='1'], [data-realm='2'], [data-realm='3'], [data-realm='4']) { --hero-position: 78% 24%; }
+}
+
+/* Hào quang trên nền khu học viên. */
+:root { --realm-aura: linear-gradient(transparent, transparent); }
+html:is([data-realm='1'], [data-realm='2'], [data-realm='3'], [data-realm='4']) {
+  --realm-aura: radial-gradient(ellipse 75% 60% at 72% 0, rgb(var(--realm-rgb) / 10%), transparent), linear-gradient(transparent, transparent);
+}
+
+/* Từ Trúc Cơ: đầu trang có viền sáng, thanh tiến độ và thẻ trạng thái mang màu cảnh giới. */
+html:is([data-realm='1'], [data-realm='2'], [data-realm='3'], [data-realm='4']) {
+  .study-hero { border-color: rgb(var(--realm-rgb) / 55%); box-shadow: 0 0 0 3px rgb(var(--realm-rgb) / 9%), 0 10px 34px rgb(var(--realm-rgb) / 16%), inset 0 1px 0 rgb(var(--realm-rgb) / 38%); }
+  .study-eyebrow { color: var(--realm-light) !important; }
+  .study-progress span { background: linear-gradient(90deg, var(--realm-deep), var(--realm), var(--realm-light)); }
+  .game-chip { border-color: rgb(var(--realm-rgb) / 60%); background: linear-gradient(180deg, rgb(var(--realm-rgb) / 20%), rgb(var(--realm-rgb) / 7%)); }
+  .game-chip .level-text { color: var(--realm-light); }
+  .game-chip .level-bar span { background: var(--realm); }
+}
+/* Từ Kết Đan: các thẻ có nét sáng ở cạnh trên. */
+html:is([data-realm='2'], [data-realm='3'], [data-realm='4']) {
+  --panel-edge: rgb(var(--realm-rgb) / 60%);
+  .game-chip { box-shadow: 0 0 16px rgb(var(--realm-rgb) / 26%); }
+}
+/* Từ Nguyên Anh: tên trang phát sáng. */
+html:is([data-realm='3'], [data-realm='4']) .study-hero h1 { text-shadow: 0 0 24px rgb(var(--realm-rgb) / 65%); }

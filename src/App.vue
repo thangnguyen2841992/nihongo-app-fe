@@ -12,6 +12,7 @@ const WalletNotifications = defineAsyncComponent(() => import('@/components/comm
 const ExpenseAlerts = defineAsyncComponent(() => import('@/components/common/ExpenseAlerts.vue').then(module => module.default))
 const SupportChatWidget = defineAsyncComponent(() => import('@/components/common/SupportChatWidget.vue').then(module => module.default))
 const JapaneseAiPopup = defineAsyncComponent(() => import('@/components/common/JapaneseAiPopup.vue').then(module => module.default))
+const MilestoneCelebration = defineAsyncComponent(() => import('@/components/game/MilestoneCelebration.vue').then(module => module.default))
 const { isAuthenticated, isAuthReady, userRole } = useAuthState()
 const signedIn = computed(() => isAuthReady.value && isAuthenticated.value)
 const isLearner = computed(() => signedIn.value && userRole.value.replace(/^ROLE_/, '') === 'USER')
@@ -33,6 +34,7 @@ onUnmounted(() => stopActivity?.())
   <ExpenseAlerts v-if="signedIn" />
   <BroadcastTicker />
   <StudyPlanTicker v-if="isLearner" />
+  <MilestoneCelebration v-if="isLearner" />
   <FloatingScrollButtons />
   <SupportChatWidget v-if="isLearner" />
   <JapaneseAiPopup v-if="signedIn" />

@@ -37,6 +37,8 @@ export interface GameToday {
   /** Missing while the server is older than realms. */
   realm?: RealmView | null
   tribulationReady?: boolean
+  /** The test into the next stage can be taken now. */
+  stageReady?: boolean
 }
 /** A seasonal event running today (active) or the next one. */
 export interface SeasonEvent {

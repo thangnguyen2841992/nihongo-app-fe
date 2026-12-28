@@ -7,6 +7,7 @@ import {
   dateRange, daysUntil, type BossState, type GameProfile, type LeagueBoard, type QuestView,
 } from '@/api/game'
 import { realmHint } from '@/api/cultivation'
+import RealmEmblem from '@/components/game/RealmEmblem.vue'
 import { apiErrorMessage } from '@/services/apiError'
 import './studyPages.css'
 
@@ -72,8 +73,8 @@ const zoneLabel = { PROMOTE: 'Vùng thăng hạng', STAY: '', DEMOTE: 'Vùng xu�
       <div v-if="today" class="hero-stats">
         <component :is="today.realm ? 'RouterLink' : 'div'" class="stat realm-stat" :to="today.realm ? '/user/cultivation' : undefined">
           <span class="stat-label">{{ today.realm ? 'Cảnh giới' : 'Cấp độ' }}</span>
-          <strong>{{ today.realm?.fullName ?? `Lv ${today.level}` }}</strong>
-          <span class="study-progress"><span :style="{ width: `${levelPercent(today)}%` }"></span></span>
+          <strong><RealmEmblem v-if="today.realm" class="stat-emblem" :realm="today.realm.index" :size="34" />{{ today.realm?.fullName ?? `Lv ${today.level}` }}</strong>
+          <span class="study-progress"><span :style="{ width: `${levelPercent(today.realm ?? today)}%` }"></span></span>
           <small>{{ realmHint(today) }} · tổng {{ today.totalXp }} XP</small>
         </component>
         <div class="stat">
@@ -268,4 +269,5 @@ a.stat:focus-visible { outline: 3px solid rgb(var(--gold-rgb) / 55%); outline-of
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 900px) { .hub-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .quest { grid-template-columns: auto 1fr; } .quest .study-button { grid-column: 1 / -1; } }
+.stat-emblem { margin: -6px 6px -6px -4px; vertical-align: middle; }
 </style>
