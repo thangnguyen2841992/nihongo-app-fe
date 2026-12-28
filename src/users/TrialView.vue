@@ -10,6 +10,7 @@ import RealmBreakthrough from '@/components/game/RealmBreakthrough.vue'
 import RealmEmblem from '@/components/game/RealmEmblem.vue'
 import OralCheck from '@/components/game/OralCheck.vue'
 import OralQuestion from '@/components/game/OralQuestion.vue'
+import JapaneseKeyboardHelp from '@/components/common/JapaneseKeyboardHelp.vue'
 import JapaneseText from '@/components/common/JapaneseText.vue'
 import './studyPages.css'
 
@@ -18,7 +19,7 @@ import './studyPages.css'
  * server asks, times and grades; this page only shows (or plays) a question at a time. Only a tribulation judges each
  * answer at once.
  */
-const MAX_WRONG = 2
+const MAX_WRONG = 1
 /** A new question takes no answer at first: the second half of a double click would answer it unread. */
 const SETTLE_MS = 300
 /** A sentence is sent this long before its time is over, or the server would find it late. */
@@ -29,16 +30,17 @@ const router = useRouter()
 const type = computed(() => (Object.keys(TRIAL_ROUTES) as TrialType[]).find(key => TRIAL_ROUTES[key] === route.params.type) ?? 'TRIBULATION')
 const tribulation = computed(() => type.value === 'TRIBULATION')
 const placement = computed(() => type.value === 'PLACEMENT')
-/** The speaker and microphone work, or the test has already begun: its clock is running. */
+/** The speaker works, or the test has already begun: its clock is running. */
 const checked = ref(false)
 const resuming = ref(false)
-const oral = ref<{ current: () => string } | null>(null)
+const oral = ref<{ current: () => { text: string; spoken: boolean } } | null>(null)
 /** Realm the chosen entrance test opens; absent when an unfinished test is resumed. */
 const target = computed(() => (route.query.target ? Number(route.query.target) : undefined))
 
 const trial = ref<TrialView | null>(null)
 const question = ref<TrialQuestion | null>(null)
 const chosen = ref<string | null>(null)
+let chosenSpoken = false
 const feedback = ref<TrialAnswer | null>(null)
 const wrong = ref(0)
 /** What the entrance test asks; null until known. */
@@ -54,7 +56,7 @@ const celebrating = ref(false)
 const ascended = computed(() => !!result.value && (result.value.passed || (!!before.value && result.value.realm.index > before.value.index)))
 const oralScore = computed(() => {
   const levels = result.value?.levels.filter(l => l.oralTotal) ?? []
-  return levels.length ? `, phần nghe nói ${levels.map(l => `${levels.length > 1 ? `${l.level} ` : ''}${l.oral}/${l.oralTotal}`).join(', ')}` : ''
+  return levels.length ? `, phần nghe ${levels.map(l => `${levels.length > 1 ? `${l.level} ` : ''}${l.oral}/${l.oralTotal}`).join(', ')}` : ''
 })
 const remainingMs = ref(0)
 const busy = ref(false)
@@ -77,10 +79,11 @@ function stopClock() {
 }
 function tick() {
   remainingMs.value = Math.max(0, deadline - performance.now())
-  const sentence = question.value?.kind === 'DICTATION' || question.value?.kind === 'SHADOWING'
+  const sentence = question.value?.kind === 'HEARD'
   if (remainingMs.value <= (sentence ? SEND_EARLY_MS : 0)) {
     stopClock()
-    void answer(sentence ? oral.value?.current() ?? '' : '')
+    const given = sentence ? oral.value?.current() : undefined
+    void answer(given?.text ?? '', given?.spoken)
     return
   }
   frame = requestAnimationFrame(tick)
@@ -136,9 +139,10 @@ function choose(option: string) {
   if (performance.now() - shownAt >= SETTLE_MS) void answer(option)
 }
 
-async function answer(option: string) {
+async function answer(option: string, spoken = false) {
   if (!question.value || chosen.value !== null) return
   chosen.value = option
+  chosenSpoken = spoken
   stopClock()
   await send()
 }
@@ -150,7 +154,7 @@ async function send() {
   error.value = ''
   retry.value = null
   try {
-    const graded = await answerTrial(trial.value.id, question.value.index, chosen.value)
+    const graded = await answerTrial(trial.value.id, question.value.index, chosen.value, chosenSpoken)
     if (left) return
     wrong.value = graded.wrong
     if (graded.correct === null) {
@@ -227,37 +231,38 @@ onBeforeUnmount(() => {
 
     <section v-if="!trial" class="study-panel intro">
       <template v-if="tribulation">
-        <p>10 câu của cấp bạn đang học: 5 câu từ vựng, ngữ pháp, kanji và 5 câu nghe, chép chính tả, shadowing.</p>
+        <p>20 câu của cấp bạn đang học: 10 câu từ vựng, ngữ pháp, kanji và 10 câu nghe.</p>
         <ul>
-          <li>Hộ thể đỡ được 2 câu sai, sai câu thứ 3 là dừng.</li>
-          <li>Mỗi ngày được thử một lần. Trượt không mất tu vi hay xu.</li>
-          <li>Phải làm xong trong 10 phút, kể cả khi bạn rời trang.</li>
+          <li>Đạt khi đúng từ 19/20 câu. Hộ thể đỡ được 1 câu sai, sai câu thứ 2 là dừng.</li>
+          <li>Trượt không mất tu vi hay xu, và thử lại lúc nào cũng được.</li>
+          <li>Đồng hồ vẫn chạy khi bạn rời trang, tối đa 19 phút.</li>
         </ul>
       </template>
       <template v-else-if="!placement">
-        <p v-if="stage">{{ stage.questions }} câu, nội dung: {{ stage.lessons }}. Một nửa là nghe, chép chính tả và shadowing.</p>
-        <p v-else>Bài kiểm tra các bài đã học của chặng này. Một nửa là nghe, chép chính tả và shadowing.</p>
+        <p v-if="stage">{{ stage.questions }} câu, nội dung: {{ stage.lessons }}. Một nửa là câu nghe.</p>
+        <p v-else>Bài kiểm tra các bài đã học của chặng này. Một nửa là câu nghe.</p>
         <ul>
-          <li v-if="stage">Đạt khi đúng từ {{ stage.pass }}/{{ stage.questions }} câu, trong đó phần nghe nói từ {{ stage.oralPass }}/{{ stage.oral }}.</li>
-          <li>Mỗi ngày được thử một lần. Trượt không mất tu vi hay xu.</li>
+          <li v-if="stage">Đạt khi đúng từ {{ stage.pass }}/{{ stage.questions }} câu.</li>
+          <li>Trượt không mất tu vi hay xu, và thử lại lúc nào cũng được.</li>
           <li>Đồng hồ vẫn chạy khi bạn rời trang<template v-if="stage">, tối đa {{ stage.minutes }} phút</template>.</li>
         </ul>
       </template>
       <template v-else>
-        <p v-if="entrance">{{ entrance.questions }} câu {{ entrance.levels.join(' và ') }} để vào thẳng {{ entrance.target }}. Một nửa là nghe, chép chính tả và shadowing.</p>
-        <p v-else>Bài tổng hợp các cấp bên dưới để vào thẳng cảnh giới cao hơn. Một nửa là nghe, chép chính tả và shadowing.</p>
+        <p v-if="entrance">{{ entrance.questions }} câu {{ entrance.levels.join(' và ') }} để vào thẳng {{ entrance.target }}. Một nửa là câu nghe.</p>
+        <p v-else>Bài tổng hợp các cấp bên dưới để vào thẳng cảnh giới cao hơn. Một nửa là câu nghe.</p>
         <ul>
-          <li v-if="entrance">Đạt khi đúng từ {{ entrance.pass }}/{{ entrance.questions }} câu<template v-if="entrance.levels.length > 1">, và mỗi cấp đúng ít nhất {{ entrance.levelPass }}/{{ entrance.perLevel }}</template>. Phần nghe nói đúng từ {{ entrance.oralPass }}/{{ entrance.oral }}{{ entrance.levels.length > 1 ? ' mỗi cấp' : '' }}.</li>
+          <li v-if="entrance">Đạt khi đúng từ {{ entrance.pass }}/{{ entrance.questions }} câu.</li>
           <li>Câu nào không biết thì bấm “Không biết”, đoán bừa sẽ làm kết quả sai lệch.</li>
-          <li>Kết quả chỉ có thể nâng cảnh giới của bạn, không bao giờ hạ. Thi lại được sau 7 ngày.</li>
+          <li>Kết quả chỉ có thể nâng cảnh giới của bạn, không bao giờ hạ. Trượt thì thi lại lúc nào cũng được.</li>
           <li>Đồng hồ vẫn chạy khi bạn rời trang<template v-if="entrance">, tối đa {{ entrance.minutes }} phút</template>.</li>
         </ul>
       </template>
       <ul class="oral-rules">
-        <li>Câu chọn đáp án có 30 giây; câu chép và nói lại có 60 giây.</li>
-        <li>Mỗi câu được nghe tối đa 2 lần. Chép giống từ 80%, nói giống từ 70% là đúng.</li>
+        <li>Câu chọn đáp án có 30 giây, câu nghe có 60 giây.</li>
+        <li>Câu nghe: nghe tối đa 2 lần rồi gõ hoặc nói lại cả câu, cách nào cũng được. Gõ giống từ 80%, nói giống từ 70% là đúng.</li>
       </ul>
       <OralCheck v-if="!resuming" @ready="checked = true" />
+      <JapaneseKeyboardHelp />
       <div class="study-actions">
         <button type="button" class="study-button trial-begin" :disabled="busy || !(checked || resuming)" @click="begin">{{ busy ? 'Đang mở…' : 'Bắt đầu' }}</button>
         <RouterLink class="study-button ghost" :to="{ name: 'cultivation' }">Quay lại</RouterLink>
@@ -299,18 +304,18 @@ onBeforeUnmount(() => {
         <template v-if="result.type === 'TRIBULATION'">
           <h2>{{ result.passed ? 'Đột phá thành công!' : 'Chưa qua thiên kiếp' }}</h2>
           <p v-if="result.passed">Bạn đã lên <b>{{ result.realm.fullName }}</b>. Đúng {{ result.correct }}/{{ result.total }} câu.</p>
-          <p v-else>Đúng {{ result.correct }} câu. Tu vi vẫn giữ nguyên, mai bạn được thử lại. Xem lại các câu sai bên dưới nhé.</p>
+          <p v-else>Đúng {{ result.correct }} câu. Tu vi vẫn giữ nguyên. Xem lại các câu sai bên dưới rồi thử lại lúc nào cũng được.</p>
         </template>
         <template v-else-if="result.type !== 'PLACEMENT'">
           <h2>{{ result.passed ? `Đạt! Bạn lên ${trial.target}` : 'Chưa đạt lần này' }}</h2>
           <p>Đúng {{ result.correct }}/{{ result.total }} câu{{ oralScore }}. Cảnh giới hiện tại của bạn: <b>{{ result.realm.fullName }}</b>.</p>
-          <p v-if="!result.passed">Tu vi vẫn giữ nguyên, mai bạn được thử lại. Xem lại các câu sai bên dưới nhé.</p>
+          <p v-if="!result.passed">Tu vi vẫn giữ nguyên. Xem lại các câu sai bên dưới rồi thử lại lúc nào cũng được.</p>
         </template>
         <template v-else>
           <h2>{{ result.passed ? `Đạt! Bạn vào thẳng ${result.placed}` : ascended ? `Bạn đã lên ${result.realm.name}!` : 'Chưa đạt lần này' }}</h2>
           <p>Đúng {{ result.correct }}/{{ result.total }} câu ({{ result.levels.map(l => `${l.level}: ${l.correct}/${l.total}`).join(', ') }}){{ oralScore }}. Cảnh giới hiện tại của bạn: <b>{{ result.realm.fullName }}</b>.</p>
-          <p v-if="ascended && !result.passed">Bạn chưa đủ điểm cho {{ trial.target }}, nhưng phần đã vững giúp bạn lên {{ result.realm.name }}. Thi lại bài này sau 7 ngày.</p>
-          <p v-else-if="!result.passed">Bạn vẫn học tiếp bình thường và thi lại bài này sau 7 ngày.</p>
+          <p v-if="ascended && !result.passed">Bạn chưa đủ điểm cho {{ trial.target }}, nhưng phần đã vững giúp bạn lên {{ result.realm.name }}. Bạn thi lại bất cứ lúc nào cũng được.</p>
+          <p v-else-if="!result.passed">Xem lại các câu sai bên dưới rồi thi lại bất cứ lúc nào cũng được.</p>
         </template>
         <div class="study-actions">
           <RouterLink class="study-button" :to="{ name: 'cultivation' }">Về trang Tu luyện</RouterLink>

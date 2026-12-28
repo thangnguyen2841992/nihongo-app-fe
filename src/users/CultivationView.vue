@@ -21,7 +21,6 @@ const STUDY_NOTE = {
   FEW_LESSONS: 'Giáo trình cấp này đang được bổ sung nên tu vi chưa tăng.',
   UNKNOWN: 'Chưa đọc được tiến độ học lúc này. Cảnh giới đã đạt vẫn được giữ.',
 }
-const day = (iso: string) => iso.split('-').reverse().join('/')
 const trialRoute = (type: TrialType) => ({ name: 'trial', params: { type: TRIAL_ROUTES[type] } })
 const entranceRoute = (target: number) => ({ ...trialRoute('PLACEMENT'), query: { target } })
 
@@ -76,18 +75,16 @@ onMounted(load)
       <section v-else-if="state.realm.perfected && state.nextRealm" class="study-panel action" aria-labelledby="trial-tribulation">
         <h2 id="trial-tribulation">Thiên kiếp</h2>
         <template v-if="state.tribulationReady">
-          <p>10 câu, có nghe, chép và nói lại, đúng 8 là lên {{ state.nextRealm }}. Câu hỏi ở trình độ {{ state.level }}. Mỗi ngày được thử một lần.</p>
+          <p>20 câu, một nửa là câu nghe, đúng 19 là lên {{ state.nextRealm }}. Câu hỏi ở trình độ {{ state.level }}. Trượt thì thử lại lúc nào cũng được.</p>
           <RouterLink class="study-button tribulation-start" :to="trialRoute('TRIBULATION')"><i class="bi bi-cloud-lightning-fill" aria-hidden="true"></i>Độ thiên kiếp</RouterLink>
         </template>
-        <p v-else-if="state.triedToday">Hôm nay bạn đã độ kiếp. Mai bạn được thử lại, tu vi vẫn giữ nguyên.</p>
         <p v-else>Thiên kiếp của cấp {{ state.level }} đang được chuẩn bị.</p>
       </section>
 
       <section v-if="!state.active && state.stage" class="study-panel" :class="{ action: state.stage.ready }" aria-labelledby="stage-test">
         <h2 id="stage-test">Kiểm tra lên {{ state.stage.target }}</h2>
-        <p>{{ state.stage.questions }} câu, nội dung: {{ state.stage.lessons }}. Một nửa là nghe, chép chính tả và shadowing. Đạt khi đúng từ {{ state.stage.pass }} câu, trong đó phần nghe nói từ {{ state.stage.oralPass }}/{{ state.stage.oral }}.</p>
+        <p>{{ state.stage.questions }} câu, nội dung: {{ state.stage.lessons }}. Một nửa là câu nghe. Đạt khi đúng từ {{ state.stage.pass }} câu.</p>
         <RouterLink v-if="state.stage.ready" class="study-button stage-start" :to="trialRoute(state.stage.type)">Làm bài kiểm tra</RouterLink>
-        <p v-else-if="state.stage.triedToday" class="study-meta">Hôm nay bạn đã làm bài này. Mai bạn được thử lại, tu vi vẫn giữ nguyên.</p>
         <p v-else class="study-meta">Mở khi đạt {{ state.stage.percent }}% tu vi.</p>
       </section>
 
@@ -118,16 +115,15 @@ onMounted(load)
 
       <section v-if="!state.active && state.entrances?.length" class="study-panel" aria-labelledby="placement">
         <h2 id="placement">Thi vượt cấp</h2>
-        <p>Chọn cảnh giới bạn muốn vào thẳng. Kết quả không bao giờ làm bạn tụt xuống.</p>
+        <p>Chọn cảnh giới bạn muốn vào thẳng. Trượt thì thi lại lúc nào cũng được, kết quả không bao giờ làm bạn tụt xuống.</p>
         <ul class="entrances">
           <li v-for="test in state.entrances" :key="test.realm">
             <RealmEmblem :realm="test.realm" :size="56" />
             <div>
               <h3>Lên {{ test.target }}</h3>
-              <p>{{ test.questions }} câu {{ test.levels.join(' và ') }}, đúng từ {{ test.pass }} câu<template v-if="test.levels.length > 1">, mỗi cấp ít nhất {{ test.levelPass }}/{{ test.perLevel }}</template>. Phần nghe, chép và shadowing đúng từ {{ test.oralPass }}/{{ test.oral }}{{ test.levels.length > 1 ? ' mỗi cấp' : '' }}.</p>
+              <p>{{ test.questions }} câu {{ test.levels.join(' và ') }}, đúng từ {{ test.pass }} câu.</p>
             </div>
-            <span v-if="test.nextDay" class="study-meta">Thi lại từ {{ day(test.nextDay) }}</span>
-            <RouterLink v-else class="study-button secondary placement-start" :aria-label="`Thi lên ${test.target}`" :to="entranceRoute(test.realm)">Thi</RouterLink>
+            <RouterLink class="study-button secondary placement-start" :aria-label="`Thi lên ${test.target}`" :to="entranceRoute(test.realm)">Thi</RouterLink>
           </li>
         </ul>
       </section>

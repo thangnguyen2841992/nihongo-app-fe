@@ -14,7 +14,7 @@ onMounted(async () => {
   if (localStorage.getItem(SKIPPED)) return
   try {
     const state = await getCultivation()
-    entrance.value = state.active ? null : state.entrances.filter(test => !test.nextDay).pop() ?? null
+    entrance.value = state.active ? null : state.entrances[state.entrances.length - 1] ?? null
   } catch { /* only an invitation: the home page works without it */ }
 })
 </script>

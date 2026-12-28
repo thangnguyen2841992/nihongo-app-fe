@@ -5,14 +5,14 @@ import { useJapaneseSpeech } from '@/services/japaneseSpeech'
 import { useSpeechInput } from '@/composables/useSpeechInput'
 
 /**
- * The heard part of a test question. Its text is never on screen: the learner hears it at most twice, and types it
- * (dictation), says it (shadowing) or picks its meaning from the page's options (listening).
+ * A sentence to hear, at most twice, and then to type or say again. Its text is never on screen. What the microphone
+ * hears goes into the same box, where the learner can still correct it.
  */
 const MAX_PLAYS = 2
 const MAX_TAKES = 2
 
 const props = defineProps<{ trialId: string; question: TrialQuestion; locked: boolean }>()
-const emit = defineEmits<{ answer: [text: string] }>()
+const emit = defineEmits<{ answer: [text: string, spoken: boolean] }>()
 
 const speech = useJapaneseSpeech()
 const mic = useSpeechInput('ja-JP')
@@ -24,8 +24,6 @@ const typed = ref('')
 const said = ref('')
 const input = ref<HTMLInputElement | null>(null)
 const playsLeft = computed(() => MAX_PLAYS - plays.value)
-const dictation = computed(() => props.question.kind === 'DICTATION')
-const shadowing = computed(() => props.question.kind === 'SHADOWING')
 
 // Only what was really heard counts: not a sound that failed to load.
 watch(speechProvider, (provider) => { if (provider) plays.value++ })
@@ -39,17 +37,20 @@ function record() {
   speech.stopSpeaking()
   takes.value++
   said.value = ''
-  mic.start((text) => { said.value = `${said.value}${text}`.trim() })
+  mic.start((text) => { typed.value = said.value = `${said.value}${text}`.trim() })
 }
 // A microphone that failed or heard nothing does not use up the second try.
 watch(listening, (now, was) => { if (was && !now && !said.value) takes.value = Math.max(0, takes.value - 1) })
 /** What the learner has given so far: sent when the time runs out. */
 function current() {
-  return dictation.value ? typed.value.trim() : `${said.value}${interim.value}`.trim()
+  const heard = `${said.value}${interim.value}`.trim()
+  if (listening.value && heard) return { text: heard, spoken: true }
+  const text = typed.value.trim()
+  return { text, spoken: !!text && text === said.value } // corrected by hand: typed
 }
 function submit() {
-  const text = current()
-  if (text && !props.locked) emit('answer', text)
+  const { text, spoken } = current()
+  if (text && !props.locked && !listening.value) emit('answer', text, spoken)
 }
 watch(() => props.locked, (locked) => {
   if (!locked) return
@@ -72,22 +73,20 @@ defineExpose({ current })
     </button>
     <p v-if="speechError" class="study-error" role="alert">{{ speechError }}</p>
 
-    <form v-if="dictation" class="oral-form" @submit.prevent="submit">
-      <label for="oral-text">Gõ lại câu bạn nghe được, kana hay kanji đều được</label>
-      <input id="oral-text" ref="input" v-model="typed" type="text" lang="ja" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="locked" />
-      <button type="submit" class="study-button oral-submit" :disabled="locked || !typed.trim()">Trả lời</button>
-    </form>
-
-    <div v-else-if="shadowing" class="oral-form">
-      <button v-if="listening" type="button" class="study-button secondary oral-stop" @click="mic.stop()"><i class="bi bi-stop-circle-fill" aria-hidden="true"></i>Nói xong</button>
-      <button v-else-if="takes < MAX_TAKES" type="button" class="study-button oral-record" :class="{ secondary: said }" :disabled="locked" @click="record">
-        <i class="bi bi-mic-fill" aria-hidden="true"></i>{{ said ? 'Nói lại (1 lần)' : 'Bấm để nói' }}
-      </button>
+    <form class="oral-form" @submit.prevent="submit">
+      <label for="oral-text">{{ mic.supported ? 'Gõ hoặc bấm nói lại câu bạn nghe được' : 'Gõ lại câu bạn nghe được' }}, kana hay kanji đều được</label>
+      <div class="oral-answer">
+        <input id="oral-text" ref="input" v-model="typed" type="text" lang="ja" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="locked" :readonly="listening" />
+        <button v-if="listening" type="button" class="study-button secondary oral-stop" @click="mic.stop()"><i class="bi bi-stop-circle-fill" aria-hidden="true"></i>Nói xong</button>
+        <button v-else-if="mic.supported && takes < MAX_TAKES" type="button" class="study-button secondary oral-record" :disabled="locked" @click="record">
+          <i class="bi bi-mic-fill" aria-hidden="true"></i>{{ takes ? 'Nói lại (1 lần)' : 'Nói' }}
+        </button>
+      </div>
       <p v-if="listening" role="status">Đang nghe bạn nói… <span lang="ja">{{ said }}{{ interim }}</span></p>
-      <p v-else-if="said" role="status">Máy nghe được: <b lang="ja">{{ said }}</b></p>
-      <button v-if="said && !listening" type="button" class="study-button oral-submit" :disabled="locked" @click="submit">Trả lời</button>
+      <p v-else-if="said && typed.trim() === said" class="oral-note" role="status">Máy nghe được như trên. Nếu máy nghe nhầm, bạn sửa lại trong ô được.</p>
       <p v-if="micError" class="study-error" role="alert">{{ micError }}</p>
-    </div>
+      <button type="submit" class="study-button oral-submit" :disabled="locked || listening || !typed.trim()">Trả lời</button>
+    </form>
   </div>
 </template>
 
@@ -99,6 +98,8 @@ defineExpose({ current })
 .oral-play i { font-size: 22px; }
 .oral-form { display: grid; justify-items: start; gap: 10px; width: 100%; }
 .oral-form label { color: var(--text-body); }
-.oral-form input { width: 100%; min-height: 52px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); color: var(--text-strong); font-size: 20px; }
-.oral-form b { color: var(--text-strong); font-size: 20px; }
+.oral-answer { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
+.oral-answer .study-button { margin: 0; }
+.oral-form input { flex: 1 1 260px; min-width: 0; min-height: 52px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); color: var(--text-strong); font-size: 20px; }
+.oral-note { color: var(--text-soft); font-size: 14px; }
 </style>
