@@ -162,5 +162,6 @@ onBeforeUnmount(() => {
 @media (min-width: 721px) and (max-width: 1200px) { .quests, .freeze { display: none; } }
 @media (min-width: 769px) and (max-width: 900px) { .event { display: none; } }
 @media (max-width: 720px) { .level, .quests { display: none; } .game-chip { gap: 6px; padding: 0 10px; } }
+@media (max-width: 480px) { .freeze { display: none; } }
 @media (prefers-reduced-motion: reduce) { .game-toast { animation: none; } }
 </style>

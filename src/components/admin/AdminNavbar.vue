@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
+import HeaderClock from '@/components/common/HeaderClock.vue'
 import NotificationBell from '@/components/common/NotificationBell.vue'
 import { logout } from '@/services/authState.ts'
 import { gatewayUrl } from '@/api/authApi.ts'
@@ -32,6 +33,7 @@ const handleLogout = async () => { accountMenuOpen.value = false; await logout()
     <button type="button" class="mobile-menu" :aria-label="sidebarOpen ? 'Đóng menu quản trị' : 'Mở menu quản trị'" :aria-expanded="sidebarOpen" aria-controls="admin-sidebar" @click="emit('toggleMenu')"><i class="bi" :class="sidebarOpen ? 'bi-chevron-double-left' : 'bi-list'" aria-hidden="true"></i></button>
     <div class="page-identity"><strong>Quản trị hệ thống</strong><span>Điều hành và theo dõi Nihongo</span></div>
     <div class="navbar-actions">
+      <HeaderClock />
       <div class="workspace-switcher">
         <RouterLink to="/staff" class="workspace-link" aria-label="Về giao diện Staff"><i class="bi bi-person-workspace"></i><span>Staff</span></RouterLink>
         <RouterLink to="/" class="workspace-link" aria-label="Về giao diện người dùng"><i class="bi bi-house"></i><span>Người dùng</span></RouterLink>

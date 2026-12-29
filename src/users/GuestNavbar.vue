@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeaderClock from '@/components/common/HeaderClock.vue'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 
 defineProps<{ isOpen: boolean }>()
@@ -15,6 +16,7 @@ const emit = defineEmits<{ toggle: [] }>()
       <BrandLogo />
     </RouterLink>
     <div class="guest-actions">
+      <HeaderClock />
       <RouterLink to="/login" class="login-link">Đăng nhập</RouterLink>
       <RouterLink to="/register" class="register-link">Đăng ký</RouterLink>
     </div>
@@ -34,6 +36,7 @@ const emit = defineEmits<{ toggle: [] }>()
 a:focus-visible, button:focus-visible { outline: 2px solid var(--crimson); outline-offset: 3px; }
 @media (max-width: 768px) { .menu-toggle { display: flex; } }
 @media (max-width: 480px) { .guest-navbar { padding: 0 12px; } .guest-actions { gap: 6px; } .guest-actions a { padding: 7px 9px; font-size: var(--learn-text-xs); } }
+@media (max-width: 430px) { .brand :deep(.logo-type) { display: none; } }
 @media (max-width: 360px) { .guest-navbar { padding: 0 8px; } .guest-actions .login-link { display: none; } }
 @media (prefers-reduced-motion: reduce) { .guest-actions a { transition: none; } }
 </style>

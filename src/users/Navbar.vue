@@ -3,6 +3,7 @@
 import {computed, ref, watch, onMounted, onUnmounted} from "vue"
 import { getWallet, formatMoney } from '@/services/walletApi'
 import { getUserProfile, type UserProfile } from '@/services/userProfile'
+import HeaderClock from '@/components/common/HeaderClock.vue'
 import NotificationBell from '@/components/common/NotificationBell.vue'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import NavbarPlanTicker from '@/components/common/NavbarPlanTicker.vue'
@@ -288,6 +289,8 @@ const goToWallet = () => {
           <i class="bi bi-person-workspace" aria-hidden="true"></i><span>Staff</span>
         </RouterLink>
 
+
+        <HeaderClock />
 
         <GameStatusChip v-if="(role || '').replace(/^ROLE_/, '') === 'USER'" />
 
@@ -950,6 +953,13 @@ const goToWallet = () => {
   .avatar { width: 38px; height: 38px; }
 
 }
+
+/* Room for the clock. */
+.navbar-custom > .ms-auto { padding-left: 14px; }
+@media (max-width: 1000px) { .wallet-info { display: none; } }
+@media (max-width: 900px) { .ai-search { display: none; } }
+@media (max-width: 480px) { .navbar-custom > .ms-auto { padding-left: 0; } .navbar-right { gap: 6px; } }
+@media (max-width: 385px) { .brand { display: none; } }
 
 </style>
 <style scoped src="./userNavbarTheme.css"></style>
