@@ -6,7 +6,7 @@ import { connectAuthenticatedRealtime } from '@/services/authenticatedRealtime'
 export interface Breakthrough { id: string; name: string; realm: number; stage: number; title: string; at: string }
 
 const MAX_SEEN = 50
-/** Shown one at a time, first one first (see BreakthroughBanner). */
+/** Shown one at a time, first one first (see BreakthroughTicker). */
 export const breakthroughs = ref<Breakthrough[]>([])
 let owner = ''
 

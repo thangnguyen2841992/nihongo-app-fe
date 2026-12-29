@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useMinuteTicker } from '@/composables/useMinuteTicker'
 import { useRoute } from 'vue-router'
 import { useAuthState } from '@/services/authState'
-import { broadcastVisible } from '@/services/notificationState'
+import { breakthroughVisible, broadcastVisible } from '@/services/notificationState'
 import {
   firstUnfinished, lessonLink, refreshPlan, reminderVisible, snooze, snoozedUntil, startPlanPolling, stopPlanPolling,
   tickerText, timeLeft, todayPlan,
@@ -17,7 +17,7 @@ const lane = ref<HTMLElement | null>(null)
 const line = ref<HTMLElement | null>(null)
 let clock: ReturnType<typeof setInterval> | undefined
 
-const visible = computed(() => !broadcastVisible.value && reminderVisible(todayPlan.value, now.value, snoozedUntil.value))
+const visible = computed(() => !broadcastVisible.value && !breakthroughVisible.value && reminderVisible(todayPlan.value, now.value, snoozedUntil.value))
 const text = computed(() => (todayPlan.value ? tickerText(todayPlan.value, now.value) : ''))
 const next = computed(() => firstUnfinished(todayPlan.value))
 

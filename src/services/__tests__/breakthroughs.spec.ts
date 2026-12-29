@@ -13,27 +13,31 @@ vi.mock('@/services/authenticatedRealtime', () => ({ connectAuthenticatedRealtim
 const route = reactive(mocks.route)
 vi.mock('vue-router', () => ({ useRoute: () => route }))
 
-import BreakthroughBanner from '@/components/game/BreakthroughBanner.vue'
+import { breakthroughVisible, broadcastVisible } from '@/services/notificationState'
+import BreakthroughTicker from '@/components/game/BreakthroughTicker.vue'
 
 const news = (id: string, name: string, title = 'Trúc Cơ') => ({ id, name, realm: 1, stage: 1, title, at: '2026-12-28T03:00:00Z' })
 let wrapper: ReturnType<typeof mount> | undefined
-const open = async () => { wrapper = mount(BreakthroughBanner, { global: { stubs: { transition: true } } }); await flushPromises(); return wrapper }
-const text = () => wrapper!.find('.news span').exists() ? wrapper!.get('.news span').text() : ''
-beforeEach(() => { vi.useFakeTimers(); localStorage.clear(); vi.clearAllMocks(); route.name = 'home'; mocks.get.mockResolvedValue({ data: [] }) })
-afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.useRealTimers() })
+const open = async () => { wrapper = mount(BreakthroughTicker); await flushPromises(); return wrapper }
+const line = () => wrapper!.find('.breakthrough-line')
+const text = () => line().exists() ? line().text() : ''
+/** The text has left the screen. */
+const end = async () => { await line().trigger('animationend'); await flushPromises() }
+beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); route.name = 'home'; mocks.get.mockResolvedValue({ data: [] }) })
+afterEach(() => { wrapper?.unmount(); wrapper = undefined; broadcastVisible.value = false })
 
 it('tells what was missed, oldest first, then what happens now, each once', async () => {
   mocks.get.mockResolvedValue({ data: [news('2', 'Minh P.', 'Kết Đan'), news('1', 'Lan T.')] })
   await open()
-  expect(text()).toBe('Chúc mừng Lan T. đột phá Trúc Cơ!')
+  expect(text()).toBe('🎉 Chúc mừng Lan T. đã đột phá cảnh giới Trúc Cơ!')
   mocks.receive!({ body: JSON.stringify(news('3', 'Hoa N.')) })
   mocks.receive!({ body: JSON.stringify(news('1', 'Lan T.')) })
-  await vi.advanceTimersByTimeAsync(8000)
-  expect(text()).toBe('Chúc mừng Minh P. đột phá Kết Đan!')
-  await wrapper!.get('button').trigger('click')
+  await end()
+  expect(text()).toBe('🎉 Chúc mừng Minh P. đã đột phá cảnh giới Kết Đan!')
+  await end()
   expect(text()).toContain('Hoa N.')
   mocks.connect!() // the socket came back
-  await vi.advanceTimersByTimeAsync(8000)
+  await end()
   expect(text()).toBe('')
 
   wrapper!.unmount()
@@ -46,23 +50,29 @@ it('waits until a cultivation test is over', async () => {
   route.name = 'trial'
   await open()
   mocks.receive!({ body: JSON.stringify(news('1', 'Lan T.')) })
-  await vi.advanceTimersByTimeAsync(20_000)
+  await flushPromises()
   expect(text()).toBe('')
   route.name = 'cultivation'
   await flushPromises()
   expect(text()).toContain('Lan T.')
 })
 
-it('stays while the learner points at it, and survives a server without it', async () => {
+it('runs after a system broadcast and keeps the lane for itself, also on a server without the news', async () => {
   mocks.get.mockRejectedValue(new Error('404'))
+  broadcastVisible.value = true
   await open()
   mocks.receive!({ body: 'not json' })
   mocks.receive!({ body: JSON.stringify(news('1', 'Lan T.')) })
   await flushPromises()
-  await wrapper!.get('.news').trigger('mouseenter')
-  await vi.advanceTimersByTimeAsync(20_000)
-  expect(text()).toContain('Lan T.')
-  await wrapper!.get('.news').trigger('mouseleave')
-  await vi.advanceTimersByTimeAsync(8000)
   expect(text()).toBe('')
+  expect(breakthroughVisible.value).toBe(false)
+
+  broadcastVisible.value = false
+  await flushPromises()
+  expect(text()).toContain('Lan T.')
+  expect(line().classes()).toContain('running')
+  expect(breakthroughVisible.value).toBe(true)
+  await end()
+  expect(text()).toBe('')
+  expect(breakthroughVisible.value).toBe(false)
 })
