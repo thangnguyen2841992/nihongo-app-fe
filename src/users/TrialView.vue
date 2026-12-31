@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   answerTrial, getCultivation, nextTrialQuestion, startTrial, TRIAL_ROUTES, type Entrance, type RealmView, type StageTest, type TrialAnswer, type TrialQuestion, type TrialResult, type TrialType, type TrialView,
 } from '@/api/cultivation'
+import { getStarSea, type Treasure } from '@/api/starSea'
+import { treasureArt } from '@/services/starSeaArt'
 import { gameToday, refreshToday } from '@/api/game'
 import { apiErrorMessage, apiErrorResponse } from '@/services/apiError'
 import RealmBreakthrough from '@/components/game/RealmBreakthrough.vue'
@@ -15,11 +17,12 @@ import JapaneseText from '@/components/common/JapaneseText.vue'
 import './studyPages.css'
 
 /**
- * One cultivation test: into the next stage, a tribulation ("thiên kiếp") or the entrance test ("thi vượt cấp"). The
- * server asks, times and grades; this page only shows (or plays) a question at a time. Only a tribulation judges each
- * answer at once.
+ * One cultivation test: into the next stage, a tribulation ("thiên kiếp"), the entrance test ("thi vượt cấp"), or the
+ * climb of "Hư Thiên Điện". The server asks, times and grades; this page only shows (or plays) a question at a time.
+ * Only a tribulation and the palace judge each answer at once.
  */
-const MAX_WRONG = 1
+/** Questions on each floor of the palace. */
+const PER_FLOOR = 4
 /** A new question takes no answer at first: the second half of a double click would answer it unread. */
 const SETTLE_MS = 300
 /** A sentence is sent this long before its time is over, or the server would find it late. */
@@ -29,6 +32,13 @@ const route = useRoute()
 const router = useRouter()
 const type = computed(() => (Object.keys(TRIAL_ROUTES) as TrialType[]).find(key => TRIAL_ROUTES[key] === route.params.type) ?? 'TRIBULATION')
 const tribulation = computed(() => type.value === 'TRIBULATION')
+const palace = computed(() => type.value === 'VOID_PALACE')
+/** Every answer is judged at once, and one mistake too many ends the test. */
+const live = computed(() => tribulation.value || palace.value)
+/** Mistakes the test forgives. */
+const maxWrong = computed(() => (palace.value ? 3 : 1))
+/** Where the test was opened from. */
+const home = computed(() => ({ name: palace.value ? 'star-sea' : 'cultivation' }))
 const placement = computed(() => type.value === 'PLACEMENT')
 /** The speaker works, or the test has already begun: its clock is running. */
 const checked = ref(false)
@@ -58,6 +68,10 @@ const oralScore = computed(() => {
   const levels = result.value?.levels.filter(l => l.oralTotal) ?? []
   return levels.length ? `, phần nghe ${levels.map(l => `${levels.length > 1 ? `${l.level} ` : ''}${l.oral}/${l.oralTotal}`).join(', ')}` : ''
 })
+/** Floors of the palace climbed before the last answer. */
+const floors = ref(0)
+/** What the palace gave; null until known. */
+const treasure = ref<Treasure | null>(null)
 const remainingMs = ref(0)
 const busy = ref(false)
 const error = ref('')
@@ -70,7 +84,7 @@ let frame = 0
 let pause: ReturnType<typeof setTimeout> | undefined
 let left = false
 
-const shield = computed(() => Math.max(0, MAX_WRONG - wrong.value))
+const shield = computed(() => Math.max(0, maxWrong.value - wrong.value))
 const seconds = computed(() => Math.ceil(remainingMs.value / 1000))
 
 function stopClock() {
@@ -182,7 +196,8 @@ async function send() {
 function advance(graded: TrialAnswer) {
   if (graded.result) {
     result.value = graded.result
-    celebrating.value = ascended.value
+    celebrating.value = ascended.value && !palace.value
+    if (palace.value) void showPalaceResult(graded.index, graded.result.passed)
     question.value = null
     void refreshToday(0).catch(() => {})
   } else {
@@ -190,11 +205,20 @@ function advance(graded: TrialAnswer) {
   }
 }
 
+async function showPalaceResult(index: number, passed: boolean) {
+  floors.value = Math.floor((passed ? index + 1 : index) / PER_FLOOR)
+  if (!passed) return
+  try {
+    const { palace: { conquests }, treasures } = await getStarSea()
+    treasure.value = treasures[(conquests - 1) % treasures.length] ?? null
+  } catch { /* the collection shows it */ }
+}
+
 /** The trial is closed on the server (its time was over, or it was finished in another tab). */
 function over(e: unknown) {
   const status = apiErrorResponse(e)?.status
   if (status !== 410 && status !== 409) return false
-  void router.push({ name: 'cultivation', query: status === 410 ? { settled: '1' } : {} })
+  void router.push({ ...home.value, query: status === 410 ? { settled: '1' } : {} })
   return true
 }
 
@@ -226,7 +250,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="study-page">
-    <h1 class="trial-title">{{ tribulation ? 'Thiên kiếp' : placement ? 'Thi vượt cấp' : 'Kiểm tra' }}{{ goal ? ` lên ${goal}` : '' }}</h1>
+    <h1 class="trial-title">{{ palace ? 'Hư Thiên Điện' : tribulation ? 'Thiên kiếp' : placement ? 'Thi vượt cấp' : 'Kiểm tra' }}{{ goal && !palace ? ` lên ${goal}` : '' }}</h1>
     <p v-if="error" class="study-error" role="alert">{{ error }} <button v-if="retry" type="button" class="resend" @click="retry()">Gửi lại</button></p>
 
     <section v-if="!trial" class="study-panel intro">
@@ -236,6 +260,14 @@ onBeforeUnmount(() => {
           <li>Đạt khi đúng từ 19/20 câu. Hộ thể đỡ được 1 câu sai, sai câu thứ 2 là dừng.</li>
           <li>Trượt không mất tu vi hay xu, và thử lại lúc nào cũng được.</li>
           <li>Đồng hồ vẫn chạy khi bạn rời trang, tối đa 19 phút.</li>
+        </ul>
+      </template>
+      <template v-else-if="palace">
+        <p>Năm tầng, mỗi tầng 4 câu, càng lên cao càng khó. Câu cuối mỗi tầng là câu nghe.</p>
+        <ul>
+          <li>Hộ thể đỡ được 3 câu sai trong cả chuyến đi, sai câu thứ 4 là bị đẩy ra ngoài.</li>
+          <li>Vượt đủ 5 tầng thì nhận một bảo vật, mỗi cuối tuần một món. Cảnh giới, XP và xu không đổi.</li>
+          <li>Bị đẩy ra thì vào lại lúc nào cũng được, miễn là điện còn mở. Đồng hồ vẫn chạy khi bạn rời trang.</li>
         </ul>
       </template>
       <template v-else-if="!placement">
@@ -265,15 +297,16 @@ onBeforeUnmount(() => {
       <JapaneseKeyboardHelp />
       <div class="study-actions">
         <button type="button" class="study-button trial-begin" :disabled="busy || !(checked || resuming)" @click="begin">{{ busy ? 'Đang mở…' : 'Bắt đầu' }}</button>
-        <RouterLink class="study-button ghost" :to="{ name: 'cultivation' }">Quay lại</RouterLink>
+        <RouterLink class="study-button ghost" :to="home">Quay lại</RouterLink>
       </div>
     </section>
 
     <section v-else-if="question" class="study-panel" aria-labelledby="trial-q">
       <div class="play-meta">
-        <span v-if="tribulation">Thiên lôi {{ question.index + 1 }}/{{ question.total }}</span>
+        <span v-if="palace">Tầng {{ Math.floor(question.index / PER_FLOOR) + 1 }}/{{ question.total / PER_FLOOR }} · câu {{ (question.index % PER_FLOOR) + 1 }}/{{ PER_FLOOR }}</span>
+        <span v-else-if="tribulation">Thiên lôi {{ question.index + 1 }}/{{ question.total }}</span>
         <span v-else>Câu {{ question.index + 1 }}/{{ question.total }}</span>
-        <span v-if="tribulation" class="shield"><i v-for="n in MAX_WRONG" :key="n" class="bi" :class="n <= shield ? 'bi-shield-fill' : 'bi-shield'" aria-hidden="true"></i>Hộ thể còn {{ shield }}</span>
+        <span v-if="live" class="shield"><i v-for="n in maxWrong" :key="n" class="bi" :class="n <= shield ? 'bi-shield-fill' : 'bi-shield'" aria-hidden="true"></i>Hộ thể còn {{ shield }}</span>
         <span>{{ seconds }} giây</span>
       </div>
       <div class="timer" :class="{ low: remainingMs < question.limitMs * 0.3 }" aria-hidden="true"><span :style="{ width: `${(remainingMs / question.limitMs) * 100}%` }"></span></div>
@@ -290,18 +323,27 @@ onBeforeUnmount(() => {
                   @click="choose(option)"><kbd aria-hidden="true">{{ i + 1 }}</kbd>{{ option }}</button>
         </li>
       </ol>
-      <button v-if="!tribulation || !question.options.length" type="button" class="study-button ghost dont-know" :disabled="chosen !== null" @click="choose('')">Không biết</button>
+      <button v-if="!live || !question.options.length" type="button" class="study-button ghost dont-know" :disabled="chosen !== null" @click="choose('')">Không biết</button>
       <p v-if="feedback" class="trial-feedback" :class="feedback.correct ? 'ok' : 'no'" role="status">
-        {{ feedback.correct ? 'Đúng, đỡ được đạo lôi này!' : feedback.timedOut || remainingMs <= 0 ? 'Hết giờ!' : 'Sai rồi!' }}
+        {{ feedback.correct ? palace ? 'Đúng, phá được cấm chế!' : 'Đúng, đỡ được đạo lôi này!' : feedback.timedOut || remainingMs <= 0 ? 'Hết giờ!' : 'Sai rồi!' }}
       </p>
     </section>
 
     <template v-else-if="result">
       <RealmBreakthrough v-if="celebrating" :realm="result.realm" :from="result.realm.index === before?.index ? before.fullName : before?.name" @close="celebrating = false" />
       <section class="study-panel result" :class="{ passed: ascended }" :data-realm="result.realm.index" role="status">
-        <RealmEmblem v-if="ascended" class="result-emblem" :realm="result.realm.index" :stage="result.realm.stage" :size="150" animated />
+        <template v-if="palace">
+          <img v-if="treasure" class="result-treasure" :src="treasureArt(treasure.code)" alt="" />
+          <i v-else class="bi" :class="result.passed ? 'bi-gem' : 'bi-door-closed'" aria-hidden="true"></i>
+        </template>
+        <RealmEmblem v-else-if="ascended" class="result-emblem" :realm="result.realm.index" :stage="result.realm.stage" :size="150" animated />
         <i v-else class="bi bi-cloud-lightning-rain" aria-hidden="true"></i>
-        <template v-if="result.type === 'TRIBULATION'">
+        <template v-if="palace">
+          <h2>{{ result.passed ? 'Chinh phục Hư Thiên Điện!' : 'Bị đẩy ra khỏi điện' }}</h2>
+          <p v-if="result.passed">Đúng {{ result.correct }}/{{ result.total }} câu.<template v-if="treasure"> Bạn nhận được <b>{{ treasure.name }}</b>. {{ treasure.description }}</template><template v-else> Bảo vật đã vào bộ sưu tập của bạn.</template></p>
+          <p v-else>Bạn vượt được {{ floors }}/{{ result.total / PER_FLOOR }} tầng. Xem lại các câu sai bên dưới rồi vào lại lúc nào cũng được, miễn là điện còn mở.</p>
+        </template>
+        <template v-else-if="result.type === 'TRIBULATION'">
           <h2>{{ result.passed ? 'Đột phá thành công!' : 'Chưa qua thiên kiếp' }}</h2>
           <p v-if="result.passed">Bạn đã lên <b>{{ result.realm.fullName }}</b>. Đúng {{ result.correct }}/{{ result.total }} câu.</p>
           <p v-else>Đúng {{ result.correct }} câu. Tu vi vẫn giữ nguyên. Xem lại các câu sai bên dưới rồi thử lại lúc nào cũng được.</p>
@@ -318,8 +360,8 @@ onBeforeUnmount(() => {
           <p v-else-if="!result.passed">Xem lại các câu sai bên dưới rồi thi lại bất cứ lúc nào cũng được.</p>
         </template>
         <div class="study-actions">
-          <RouterLink class="study-button" :to="{ name: 'cultivation' }">Về trang Tu luyện</RouterLink>
-          <button v-if="ascended" type="button" class="study-button ghost replay" @click="celebrating = true">Xem lại khoảnh khắc đột phá</button>
+          <RouterLink class="study-button" :to="home">{{ palace ? 'Về Loạn Tinh Hải' : 'Về trang Tu luyện' }}</RouterLink>
+          <button v-if="ascended && !palace" type="button" class="study-button ghost replay" @click="celebrating = true">Xem lại khoảnh khắc đột phá</button>
         </div>
       </section>
       <section v-if="result.mistakes.length" class="study-panel mistakes" aria-labelledby="mistakes">
@@ -364,6 +406,7 @@ onBeforeUnmount(() => {
 .result > i { font-size: 54px; color: var(--text-soft); }
 .result.passed { border-color: rgb(var(--realm-rgb) / 60%); background: radial-gradient(circle at 50% 0, rgb(var(--realm-rgb) / 24%), transparent 65%), var(--surface); }
 .result-emblem { margin-bottom: 8px; }
+.result-treasure { width: 150px; margin-bottom: 8px; filter: drop-shadow(0 0 22px rgb(var(--realm-rgb) / 60%)); }
 .result h2 { font-size: 26px; }
 .result .study-actions { justify-content: center; }
 .mistakes ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }

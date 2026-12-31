@@ -86,9 +86,11 @@ export function streakLabel(streak: number) {
 
 // ------------------------------------------------------------------ weekly boss
 
+/** The sea beasts of "Loạn Tinh Hải"; the other bosses come from servers older than the sea. */
+export type BeastKind = 'turtle' | 'dragon' | 'octopus' | 'eel'
 export interface BossBattle { maxHp: number; damage: number; hp: number; status: 'ACTIVE' | 'DEFEATED'; defeatedAt: string | null }
 export interface BossState {
-  weekStart: string; weekEnd: string; bossName: string; bossKind: 'oni' | 'kappa' | 'tengu' | 'yuki'
+  weekStart: string; weekEnd: string; bossName: string; bossKind: 'oni' | 'kappa' | 'tengu' | 'yuki' | BeastKind
   wrongAnswers: number; minWrongAnswers: number; canStart: boolean; battle: BossBattle | null
   defeatedTotal: number; defeatXp: number
 }

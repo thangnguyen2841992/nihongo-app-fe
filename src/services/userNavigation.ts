@@ -28,6 +28,7 @@ export const userNavigationGroups: UserNavigationGroup[] = [
   {
     id: 'game', icon: 'bi-trophy', label: 'Thi đua', items: [
       { to: '/user/game', icon: 'bi-stars', label: 'Góc thi đua' },
+      { to: '/user/star-sea', icon: 'bi-water', label: 'Loạn Tinh Hải' },
       { to: '/user/boss', icon: 'bi-emoji-angry', label: 'Boss tuần' },
       { to: '/user/friends', icon: 'bi-people', label: 'Bạn bè' },
       { to: '/user/shop', icon: 'bi-bag-heart', label: 'Cửa hàng' },

@@ -1,0 +1,316 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { getMyCourses, type MyCourse } from '@/api/study'
+import { dateRange } from '@/api/game'
+import { CORE_GRADES, getStarSea, seaPath, seaRoute, type Island, type StarSea } from '@/api/starSea'
+import { apiErrorMessage } from '@/services/apiError'
+import { beastArt, islandArt, treasureArt } from '@/services/starSeaArt'
+import boat from '@/assets/star-sea/boat.svg'
+import city from '@/assets/star-sea/city.svg'
+import palaceArt from '@/assets/star-sea/palace.svg'
+import './studyPages.css'
+
+/** "Loạn Tinh Hải": a map of the course's lessons, the beast of the week, and the palace that opens at weekends. */
+const SHOWN_CORES = 12
+
+const route = useRoute()
+const sea = ref<StarSea | null>(null)
+const courses = ref<MyCourse[]>([])
+const courseId = ref<number>()
+const loading = ref(true)
+const error = ref('')
+/** Which island the panel tells about; the boat's until one is chosen. */
+const chosen = ref<number | null>(null)
+const info = ref<HTMLElement>()
+let request = 0
+
+const settled = computed(() => route.query.settled === '1')
+const islands = computed(() => sea.value?.chart?.islands ?? [])
+const here = computed(() => {
+  const at = islands.value.findIndex((i) => i.state === 'CURRENT')
+  return at < 0 ? islands.value.length - 1 : at
+})
+const selected = computed<Island | null>(() => islands.value[chosen.value ?? here.value] ?? null)
+/** The city, the islands, then the palace: placed once for wide screens and once for phones. */
+const wide = computed(() => seaRoute(islands.value.length + 2, 4))
+const narrow = computed(() => seaRoute(islands.value.length + 2, 2))
+const paths = computed(() => [wide.value, narrow.value].map(({ places }) => ({ all: seaPath(places), sailed: seaPath(places.slice(0, here.value + 2)) })))
+const place = (i: number) => {
+  const w = wide.value.places[i]!, n = narrow.value.places[i]!
+  return { '--x': `${w.x}%`, '--y': `${w.y}%`, '--mx': `${n.x}%`, '--my': `${n.y}%` }
+}
+const palace = computed(() => sea.value?.palace)
+const beast = computed(() => sea.value?.beast)
+const beastPicture = computed(() => (beast.value ? (beastArt as Record<string, string>)[beast.value.bossKind] : undefined))
+const owned = computed(() => sea.value?.treasures.filter((t) => t.count).length ?? 0)
+
+const STATE_LABEL = { CLEARED: 'Đã chinh phục', CURRENT: 'Thuyền đang ở đây', VISITED: 'Đã ghé qua', FOG: 'Còn trong sương' }
+const day = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+const nextDay = (iso: string) => new Date(Date.parse(iso) + 86_400_000).toISOString().slice(0, 10)
+
+/** Tells about an island; on a phone the panel is far below a tall map. */
+async function choose(i: number) {
+  chosen.value = i
+  await nextTick()
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  info.value?.scrollIntoView?.({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
+}
+
+function lessonLink(island: Island) {
+  return island.nextBookId
+    ? { name: 'CourseBookDetail', params: { bookId: island.nextBookId }, query: { courseId: String(courseId.value), lessonId: String(island.nextLessonId) } }
+    : { name: 'CourseBooks', params: { courseId: courseId.value } }
+}
+
+async function load() {
+  const mine = ++request
+  loading.value = true
+  error.value = ''
+  try {
+    if (!courses.value.length) {
+      const list = await getMyCourses()
+      const studied = (c: MyCourse) => Date.parse(c.lastStudiedAt || c.enrolledAt) || 0
+      courses.value = list.filter((c) => Date.parse(c.expiredAt) > Date.now()).sort((a, b) => studied(b) - studied(a))
+      courseId.value ??= courses.value[0]?.courseId
+    }
+    const next = await getStarSea(courseId.value)
+    if (mine !== request) return
+    sea.value = next
+    chosen.value = null
+  } catch (e) {
+    if (mine === request) error.value = apiErrorMessage(e, 'Chưa tải được Loạn Tinh Hải. Hãy thử lại.')
+  } finally {
+    if (mine === request) loading.value = false
+  }
+}
+onMounted(load)
+</script>
+
+<template>
+  <main class="study-page sea-page">
+    <header class="study-hero sea-hero">
+      <p class="study-eyebrow">Tu luyện ngoài biển</p>
+      <h1>Loạn Tinh Hải</h1>
+      <p>Mỗi đảo là một chặng bài học. Học xong bài thì sương tan, thuyền đi tiếp. Dọc đường có yêu thú để săn, cuối tuần Hư Thiên Điện mở cửa.</p>
+      <label v-if="courses.length > 1" class="course-choice">Hải đồ của khóa
+        <select v-model="courseId" :disabled="loading" @change="load">
+          <option v-for="c in courses" :key="c.courseId" :value="c.courseId">{{ c.courseName }}</option>
+        </select>
+      </label>
+    </header>
+
+    <p v-if="error" class="study-error" role="alert">{{ error }} <button type="button" @click="load">Thử lại</button></p>
+    <div v-if="loading && !sea" class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span>Đang mở hải đồ…</div>
+
+    <template v-if="sea && palace && beast">
+      <p v-if="settled" class="study-feedback" role="status">Lượt vào Hư Thiên Điện trước đã hết giờ. Câu chưa làm được tính là sai.</p>
+
+      <section class="map-panel" :aria-label="`Hải đồ${sea.chart ? ` ${sea.chart.courseName}` : ''}`">
+        <div class="map" :class="{ closed: !sea.open }" :style="{ '--rows': wide.rows, '--mrows': narrow.rows }">
+          <svg v-for="(path, i) in paths" :key="i" class="route" :class="i ? 'narrow' : 'wide'" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path :d="path.all" class="ahead" />
+            <path v-if="sea.open && islands.length" :d="path.sailed" class="sailed" />
+          </svg>
+
+          <div class="place city" :style="place(0)">
+            <img :src="city" alt="" />
+            <strong>Thiên Tinh Thành</strong>
+          </div>
+          <component :is="sea.open ? 'button' : 'div'" v-for="(island, i) in islands" :key="island.name" :type="sea.open ? 'button' : undefined"
+                     class="place island" :class="[(sea.open ? island.state : 'FOG').toLowerCase(), { selected: sea.open && selected === island }]"
+                     :aria-pressed="sea.open ? selected === island : undefined" :style="place(i + 1)" @click="sea.open && choose(i)">
+            <img v-if="sea.open && i === here" class="boat" :src="boat" alt="" />
+            <img :src="islandArt[i % islandArt.length]" alt="" />
+            <span class="mist" aria-hidden="true"></span>
+            <strong>{{ island.name }}</strong>
+            <small>{{ island.done }}/{{ island.lessons }} bài<i v-if="island.state === 'CLEARED'" class="bi bi-check-circle-fill" aria-hidden="true"></i><span class="visually-hidden"> · {{ STATE_LABEL[island.state] }}</span></small>
+          </component>
+          <a href="#hu-thien-dien" class="place palace" :class="{ lit: palace.open }" :style="place(islands.length + 1)">
+            <img :src="palaceArt" alt="" />
+            <strong>Hư Thiên Điện</strong>
+            <small>{{ palace.open ? 'Đang mở' : `Mở ${day(palace.opens)}` }}</small>
+          </a>
+
+          <div v-if="!sea.open" class="gate">
+            <h2>Biển còn phủ sương</h2>
+            <p>Cần cảnh giới {{ sea.entry }} để ra khơi. Bạn đang ở {{ sea.realm.fullName }}. Các bài học vẫn mở như thường.</p>
+            <RouterLink class="study-button" :to="{ name: 'cultivation' }">Tới trang Tu luyện</RouterLink>
+          </div>
+        </div>
+
+        <div v-if="sea.open" ref="info" class="island-info" aria-live="polite">
+          <template v-if="selected">
+            <div>
+              <h2>{{ selected.name }} <span class="study-badge" :class="{ success: selected.state === 'CLEARED', warning: selected.state === 'FOG' }">{{ STATE_LABEL[selected.state] }}</span></h2>
+              <p>{{ selected.first }}<template v-if="selected.last !== selected.first"> đến {{ selected.last }}</template></p>
+              <div class="study-progress" aria-hidden="true"><span :style="{ width: `${(selected.done / selected.lessons) * 100}%` }"></span></div>
+              <p class="study-meta">Đã xong {{ selected.done }}/{{ selected.lessons }} bài của đảo · cả khóa {{ sea.chart!.done }}/{{ sea.chart!.lessons }} bài</p>
+            </div>
+            <RouterLink v-if="selected.nextLessonId" class="study-button sail" :to="lessonLink(selected)">{{ selected.state === 'CURRENT' ? 'Học tiếp' : 'Học bài ở đảo này' }}</RouterLink>
+          </template>
+          <template v-else-if="!sea.chart">
+            <p>Bạn chưa có khóa học còn hạn nên hải đồ còn trống.</p>
+            <RouterLink class="study-button" to="/courses">Xem các khóa học</RouterLink>
+          </template>
+          <template v-else-if="!sea.chart.islands">
+            <p>Chưa đọc được danh sách bài học lúc này. Yêu thú và Hư Thiên Điện vẫn mở.</p>
+            <button type="button" class="study-button secondary" @click="load">Tải lại hải đồ</button>
+          </template>
+          <p v-else>Khóa này chưa có bài học nào.</p>
+        </div>
+        <nav v-if="sea.open" class="city-links" aria-label="Thiên Tinh Thành">
+          <span>Ghé Thiên Tinh Thành:</span>
+          <RouterLink to="/user/shop">Cửa hàng</RouterLink>
+          <RouterLink to="/user/game">Giải đấu</RouterLink>
+          <RouterLink to="/user/friends">Bạn bè</RouterLink>
+        </nav>
+      </section>
+
+      <div class="sea-grid">
+        <section class="study-panel beast" aria-labelledby="beast-title">
+          <h2 id="beast-title">Yêu thú tuần này</h2>
+          <img v-if="beastPicture" class="beast-art" :class="{ beaten: beast.battle?.status === 'DEFEATED' }" :src="beastPicture" alt="" />
+          <h3>{{ beast.bossName }}</h3>
+          <template v-if="beast.battle?.status === 'DEFEATED'"><p>Bạn đã hạ nó và lấy được yêu đan. Yêu thú mới nổi lên vào thứ Hai.</p></template>
+          <template v-else-if="beast.battle">
+            <div class="study-progress hp" aria-hidden="true"><span :style="{ width: `${(beast.battle.hp / beast.battle.maxHp) * 100}%` }"></span></div>
+            <p>Còn {{ beast.battle.hp }}/{{ beast.battle.maxHp }} máu. Sửa đúng một câu sai là một đòn.</p>
+          </template>
+          <p v-else-if="beast.canStart">Nó lớn lên từ {{ beast.wrongAnswers }} câu bạn từng làm sai. Hạ nó để lấy yêu đan và +{{ beast.defeatXp }} XP.</p>
+          <p v-else>Cần ít nhất {{ beast.minWrongAnswers }} câu từng làm sai thì yêu thú mới nổi lên. Bạn đang có {{ beast.wrongAnswers }}.</p>
+          <RouterLink v-if="beast.battle?.status === 'ACTIVE' || beast.canStart" class="study-button hunt" to="/user/boss">{{ beast.battle ? 'Đánh tiếp' : 'Đi săn' }}</RouterLink>
+        </section>
+
+        <section id="hu-thien-dien" class="study-panel" :class="{ lit: palace.open && sea.open && !palace.conquered }" aria-labelledby="palace-title">
+          <h2 id="palace-title">Hư Thiên Điện</h2>
+          <ol class="floors" reversed>
+            <li v-for="(level, i) in [...palace.floors].reverse()" :key="i"><span>Tầng {{ palace.floors.length - i }}</span><span>{{ palace.perFloor }} câu {{ level }}</span></li>
+          </ol>
+          <p>Vượt đủ {{ palace.floors.length }} tầng thì nhận một bảo vật. Được sai tối đa {{ palace.shield }} câu.</p>
+          <p v-if="palace.active" class="palace-state">Bạn đang ở tầng {{ Math.floor(palace.active.position / palace.perFloor) + 1 }}, đồng hồ vẫn chạy.</p>
+          <p v-else-if="!sea.open" class="palace-state">Từ {{ sea.entry }} trở lên mới vào được.</p>
+          <p v-else-if="palace.conquered" class="palace-state">Bạn đã chinh phục điện tuần này. Điện mở lại vào thứ Bảy tới.</p>
+          <p v-else-if="!palace.open" class="palace-state">Mở cửa thứ Bảy và Chủ nhật, {{ dateRange(palace.opens, nextDay(palace.opens)) }}.</p>
+          <RouterLink v-if="palace.active || (sea.open && palace.open && !palace.conquered)" class="study-button enter" :to="{ name: 'trial', params: { type: 'palace' } }">{{ palace.active ? 'Quay lại điện' : 'Vào điện' }}</RouterLink>
+        </section>
+      </div>
+
+      <section class="study-panel" aria-labelledby="cores-title">
+        <h2 id="cores-title">Yêu đan <small>({{ sea.cores.length }})</small></h2>
+        <p v-if="!sea.cores.length">Hạ yêu thú đầu tiên để có viên yêu đan đầu tiên. Yêu thú càng nhiều máu, yêu đan càng quý.</p>
+        <ul v-else class="cores">
+          <li v-for="core in sea.cores.slice(0, SHOWN_CORES)" :key="core.week">
+            <span class="core" :class="[core.kind, `grade-${core.grade}`]" aria-hidden="true"></span>
+            <strong>{{ CORE_GRADES[core.grade] }}</strong>
+            <small>{{ core.beast }}<br />Tuần {{ day(core.week) }}</small>
+          </li>
+        </ul>
+        <p v-if="sea.cores.length > SHOWN_CORES" class="study-meta">và {{ sea.cores.length - SHOWN_CORES }} viên cũ hơn</p>
+      </section>
+
+      <section class="study-panel" aria-labelledby="treasures-title">
+        <h2 id="treasures-title">Bảo vật <small>({{ owned }}/{{ sea.treasures.length }})</small></h2>
+        <ul class="treasures">
+          <li v-for="t in sea.treasures" :key="t.code" :class="{ locked: !t.count }">
+            <img :src="treasureArt(t.code)" alt="" />
+            <strong>{{ t.name }}<template v-if="t.count > 1"> ×{{ t.count }}</template></strong>
+            <small>{{ t.count ? t.description : 'Chưa có' }}</small>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </main>
+</template>
+
+<style scoped>
+.sea-hero { background: linear-gradient(100deg, rgb(6 18 38 / 92%), rgb(16 58 88 / 72%)), radial-gradient(circle at 85% 20%, #3d6fa8, transparent 55%), #071427; }
+.course-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; color: var(--text-strong); font-weight: 600; }
+.course-choice select { max-width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text-strong); }
+.study-panel, .map-panel, .study-feedback { margin-top: 16px; }
+.map-panel { overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); }
+
+.map { position: relative; height: calc(var(--rows) * 190px); background:
+  radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 31% 62%, #cfe9ff, transparent), radial-gradient(1px 1px at 47% 27%, #fff, transparent),
+  radial-gradient(2px 2px at 66% 71%, #ffeeb8, transparent), radial-gradient(1px 1px at 79% 34%, #fff, transparent), radial-gradient(1.5px 1.5px at 92% 58%, #cfe9ff, transparent),
+  radial-gradient(ellipse at 75% 90%, rgb(110 70 190 / 45%), transparent 55%), radial-gradient(ellipse at 20% 15%, rgb(48 130 170 / 45%), transparent 55%), linear-gradient(#071630, #0b2c48);
+  background-size: 260px 200px, 340px 260px, 300px 220px, 420px 300px, 280px 240px, 380px 280px, auto, auto, auto; }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ahead { stroke: rgb(190 225 245 / 38%); stroke-width: 2; stroke-dasharray: 2 9; }
+.sailed { stroke: var(--gold); stroke-width: 3; }
+.route.narrow { display: none; }
+
+.place { position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; width: 170px; padding: 0; border: 0; background: none; color: #eaf4fb; font: inherit; line-height: 1.3; text-align: center; text-decoration: none; text-shadow: 0 1px 4px #03101f, 0 0 10px #03101f; transform: translate(-50%, -50%); }
+.place > img:not(.boat) { width: 118px; height: 84px; object-fit: contain; transition: filter .3s, transform .2s; }
+.place.city > img, .place.palace > img { width: 138px; height: 108px; }
+.place strong { font-size: 15px; font-weight: 700; }
+.place small { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+.place small .bi { color: var(--moss); }
+button.place { cursor: pointer; border-radius: 14px; }
+button.place:hover > img:not(.boat) { transform: translateY(-3px); }
+.place:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.place.selected strong { color: var(--gold); }
+.place.cleared > img:not(.boat) { filter: drop-shadow(0 0 12px rgb(var(--gold-rgb) / 55%)); }
+.place.current > img:not(.boat) { filter: drop-shadow(0 0 16px rgb(120 215 255 / 75%)); }
+.place.fog > img { filter: grayscale(.75) brightness(.6); }
+.mist { display: none; }
+.place.fog .mist { position: absolute; top: 22px; display: block; width: 160px; height: 58px; border-radius: 50%; background: radial-gradient(ellipse at 30% 55%, rgb(196 218 235 / 62%), transparent 60%), radial-gradient(ellipse at 72% 45%, rgb(176 202 224 / 55%), transparent 60%); filter: blur(5px); animation: drift 9s ease-in-out infinite alternate; }
+.boat { position: absolute; z-index: 1; top: 34px; left: 0; width: 54px; animation: bob 3.2s ease-in-out infinite; }
+.place.palace > img { filter: saturate(.5) brightness(.75); }
+.place.palace.lit > img { filter: drop-shadow(0 0 20px #a987ff); }
+@keyframes bob { 50% { transform: translateY(-5px) rotate(2deg); } }
+@keyframes drift { from { transform: translateX(-8px); } to { transform: translateX(8px); } }
+
+.gate { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 24px; background: rgb(5 16 32 / 68%); text-align: center; }
+.gate h2 { margin: 0; color: #fff; font-size: 26px; font-weight: 700; }
+.gate p { max-width: 46ch; margin: 0 0 8px; color: #dcebf5; line-height: 1.6; }
+.closed .place :is(strong, small) { visibility: hidden; }
+.closed .place > img { filter: grayscale(.7) brightness(.5); }
+
+.island-info { scroll-margin: 90px 0 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 22px; border-top: 1px solid var(--line); }
+.island-info > div { flex: 1 1 300px; min-width: 0; }
+.island-info h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 4px; color: var(--text-strong); font-size: 19px; font-weight: 700; }
+.island-info p { margin: 0 0 10px; color: var(--text-body); }
+.island-info .study-meta { margin: 8px 0 0; }
+.city-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 0 22px 16px; color: var(--text-soft); font-size: 14px; }
+.city-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--jade); font-weight: 600; }
+
+.sea-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.beast { display: grid; justify-items: center; align-content: start; text-align: center; }
+.beast h2 { justify-self: start; }
+.beast h3 { margin: 6px 0 8px; color: var(--text-strong); font-size: 20px; font-weight: 700; }
+.beast-art { width: min(230px, 80%); }
+.beast-art.beaten { filter: grayscale(1); opacity: .5; }
+.hp { width: min(260px, 100%); margin-bottom: 10px; }
+.hp span { background: var(--crimson-fill); }
+.floors { display: grid; justify-items: center; gap: 5px; margin: 0 0 14px; padding: 0; list-style: none; }
+.floors li { display: flex; justify-content: space-between; width: calc(56% + var(--i, 0) * 11%); padding: 7px 14px; border: 1px solid #6f56b8; border-radius: 8px; background: #2a1d55; color: #efe7ff; font-size: 14px; }
+.floors li:nth-child(2) { --i: 1; } .floors li:nth-child(3) { --i: 2; } .floors li:nth-child(4) { --i: 3; } .floors li:nth-child(5) { --i: 4; }
+.study-panel.lit { border-color: #9a7be8; box-shadow: 0 0 26px rgb(154 123 232 / 35%); }
+.palace-state { color: var(--text-strong) !important; font-weight: 600; }
+
+.cores, .treasures { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px 12px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.treasures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cores li, .treasures li { display: grid; justify-items: center; align-content: start; gap: 3px; }
+.cores strong, .treasures strong { color: var(--text-strong); }
+.cores small, .treasures small { color: var(--text-soft); line-height: 1.45; }
+.core { --c: 47 143 123; width: 46px; height: 46px; margin-bottom: 5px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, rgb(var(--c)) 42%, rgb(0 0 0 / 55%) 130%); }
+.core.dragon { --c: 58 132 235; } .core.octopus { --c: 214 72 146; } .core.eel { --c: 226 178 32; }
+.core.grade-2 { box-shadow: 0 0 14px rgb(var(--c) / 75%); }
+.core.grade-3 { box-shadow: 0 0 0 3px var(--gold), 0 0 24px 5px rgb(var(--c) / 85%); }
+.treasures img { width: 84px; height: 84px; }
+.treasures .locked img { filter: brightness(0) invert(.55); opacity: .4; }
+.treasures .locked strong { color: var(--text-soft); }
+
+@media (max-width: 760px) {
+  .map { height: calc(var(--mrows) * 168px); }
+  .place { left: var(--mx); top: var(--my); width: 150px; }
+  .route.wide { display: none; } .route.narrow { display: block; }
+  .sea-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cores, .treasures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The invitation stays near the top of a tall map. */
+  .gate { align-content: start; padding-top: 90px; }
+}
+@media (prefers-reduced-motion: reduce) { .boat, .mist { animation: none; } .place > img:not(.boat) { transition: none; } }
+</style>

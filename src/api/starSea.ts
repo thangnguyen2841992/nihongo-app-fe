@@ -1,0 +1,70 @@
+import { gatewayUrl } from '@/api/authApi'
+import type { RealmView, TrialView } from '@/api/cultivation'
+import type { BeastKind, BossState } from '@/api/game'
+
+/**
+ * "Loạn Tinh Hải": the lessons of a course as islands, the weekly boss as the beast of the sea, the cores of those
+ * beaten, and "Hư Thiên Điện", a palace open at weekends. All of it is read from what the learner has done.
+ */
+export interface Island {
+  name: string
+  /** CURRENT: the first with a lesson left; VISITED: begun, further on; FOG: not reached. */
+  state: 'CLEARED' | 'CURRENT' | 'VISITED' | 'FOG'
+  lessons: number
+  done: number
+  first: string
+  last: string
+  /** The first lesson not finished; null when all are. */
+  nextLessonId: number | null
+  nextBookId: number | null
+}
+/** `islands` is null while the lessons cannot be read. */
+export interface SeaChart { courseId: number; courseName: string; lessons: number; done: number; islands: Island[] | null }
+export interface BeastCore { week: string; beast: string; kind: BeastKind; grade: 1 | 2 | 3 }
+export interface Treasure { code: string; name: string; description: string; count: number }
+/** `opens`: the first day of this weekend, or of the next; `floors`: the JLPT level of each. */
+export interface Palace {
+  open: boolean; opens: string; conquered: boolean; conquests: number; floors: string[]; perFloor: number
+  shield: number; minutes: number; active: TrialView | null
+}
+export interface StarSea {
+  realm: RealmView
+  /** The realm that may sail; `open`: the learner has it. */
+  entry: string
+  open: boolean
+  chart: SeaChart | null
+  beast: BossState
+  cores: BeastCore[]
+  palace: Palace
+  treasures: Treasure[]
+}
+
+export const getStarSea = async (courseId?: number) =>
+  (await gatewayUrl.get<StarSea>('/api/nihongo-user/game/star-sea', { params: { courseId } })).data
+
+export const CORE_GRADES = { 1: 'Hạ phẩm', 2: 'Trung phẩm', 3: 'Thượng phẩm' } as const
+
+/** Places on the map in percent, winding to and fro from the top: `perRow` a row. */
+export function seaRoute(count: number, perRow: number) {
+  const rows = Math.max(1, Math.ceil(count / perRow))
+  return {
+    rows,
+    places: Array.from({ length: count }, (_, i) => {
+      const row = Math.floor(i / perRow), step = i % perRow
+      const column = row % 2 ? perRow - 1 - step : step
+      return { x: ((column + 0.5) / perRow) * 100, y: ((row + 0.46 + (step % 2 ? 0.08 : -0.08)) / rows) * 100 }
+    }),
+  }
+}
+/** A smooth line through the places, for an SVG of 100 × 100. */
+export function seaPath(places: { x: number; y: number }[]) {
+  return places.map((p, i) => {
+    const before = places[i - 1]
+    if (!before) return `M${p.x} ${p.y}`
+    // Along a row the line leaves sideways; from row to row it swings out at the edge.
+    const turn = Math.abs(p.x - before.x) < 1
+    const out = p.x > 50 ? 8 : -8
+    const middle = (before.x + p.x) / 2
+    return turn ? `C${p.x + out} ${before.y} ${p.x + out} ${p.y} ${p.x} ${p.y}` : `C${middle} ${before.y} ${middle} ${p.y} ${p.x} ${p.y}`
+  }).join('')
+}

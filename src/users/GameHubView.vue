@@ -171,6 +171,7 @@ const zoneLabel = { PROMOTE: 'Vùng thăng hạng', STAY: '', DEMOTE: 'Vùng xu�
       <section class="study-panel more-games" aria-labelledby="more-title">
         <h2 id="more-title">Thử thách khác</h2>
         <ul class="game-links">
+          <li><RouterLink to="/user/star-sea"><i class="bi bi-water" aria-hidden="true"></i><span><b>Loạn Tinh Hải</b><small>Giong thuyền qua các đảo bài học, săn yêu thú, cuối tuần vào Hư Thiên Điện</small></span></RouterLink></li>
           <li><RouterLink :to="course ? { name: 'course-duel', params: { courseId: course.courseId } } : '/user/my-courses'"><i class="bi bi-people" aria-hidden="true"></i><span><b>Đấu 1–1</b><small>Thách bạn học trả lời nhanh hơn · thắng +40 XP</small></span></RouterLink></li>
           <li><RouterLink :to="course ? { name: 'course-journey', params: { courseId: course.courseId } } : '/user/my-courses'"><i class="bi bi-map" aria-hidden="true"></i><span><b>Hành trình Nhật Bản</b><small>Mỗi bài học là một chặng · +20 XP mỗi chặng</small></span></RouterLink></li>
           <li><RouterLink :to="course ? { name: 'course-shadowing', params: { courseId: course.courseId } } : '/user/my-courses'"><i class="bi bi-mic" aria-hidden="true"></i><span><b>Karaoke nói theo</b><small>Nghe, nói lại và được chấm điểm phát âm</small></span></RouterLink></li>

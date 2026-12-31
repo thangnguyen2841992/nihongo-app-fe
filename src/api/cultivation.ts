@@ -24,7 +24,8 @@ export interface RealmView {
   levelXp: number
   nextLevelXp: number
 }
-export type TrialType = 'PLACEMENT' | 'TRIBULATION' | 'STAGE_MIDDLE' | 'STAGE_LATE'
+/** VOID_PALACE: the weekend's climb of "Loạn Tinh Hải"; it opens no realm. */
+export type TrialType = 'PLACEMENT' | 'TRIBULATION' | 'STAGE_MIDDLE' | 'STAGE_LATE' | 'VOID_PALACE'
 export interface TrialView { id: string; type: TrialType; position: number; total: number; wrong: number; target: string | null }
 /** One kind of study that fills the realm. */
 export interface StudyPart { code: string; title: string; unit: string; weight: number; done: number; total: number }
@@ -59,7 +60,7 @@ export interface TrialResult {
   type: TrialType; passed: boolean; correct: number; total: number; placed: string | null; realm: RealmView
   levels: { level: string; correct: number; total: number; oral: number; oralTotal: number }[]; mistakes: TrialMistake[]
 }
-/** `correct` is null except in a tribulation; `timedOut`: wrong because it came too late; `result`: with the last answer. */
+/** `correct` is null except in a tribulation and the palace; `timedOut`: wrong because it came too late; `result`: with the last answer. */
 export interface TrialAnswer { index: number; correct: boolean | null; timedOut?: boolean; wrong: number; result: TrialResult | null }
 
 export const getCultivation = async () => (await gatewayUrl.get<CultivationState>(`${base}/cultivation`)).data
@@ -70,7 +71,7 @@ export const trialSpeechPath = (id: string, index: number) => `${base}/trials/${
 export const speechSamplePath = `${base}/speech-sample`
 
 /** Route parameter of the test page for each kind of test. */
-export const TRIAL_ROUTES = { TRIBULATION: 'tribulation', PLACEMENT: 'placement', STAGE_MIDDLE: 'middle', STAGE_LATE: 'late' } as const
+export const TRIAL_ROUTES = { TRIBULATION: 'tribulation', PLACEMENT: 'placement', STAGE_MIDDLE: 'middle', STAGE_LATE: 'late', VOID_PALACE: 'palace' } as const
 /** `spoken`: the browser wrote `choice` down from the learner's voice. */
 export const answerTrial = async (id: string, index: number, choice: string, spoken = false) =>
   (await gatewayUrl.post<TrialAnswer>(`${base}/trials/${id}/answers`, spoken ? { index, choice, spoken } : { index, choice })).data

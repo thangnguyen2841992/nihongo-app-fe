@@ -4,7 +4,10 @@
  */
 import { burst, drawParticles, HEIGHT, setupCanvas, startLoop, updateParticles, WIDTH, type Particle } from './engine'
 
-export type BossKind = 'oni' | 'kappa' | 'tengu' | 'yuki'
+import type { BeastKind } from '@/api/game'
+import { beastArt } from '@/services/starSeaArt'
+
+export type BossKind = 'oni' | 'kappa' | 'tengu' | 'yuki' | BeastKind
 
 export interface BossArena {
   /** Shows the boss's hit points (after the server answered). */
@@ -19,16 +22,28 @@ export interface BossArena {
   destroy(): void
 }
 
+/** Sea beasts are drawn from their own picture, over the waves. */
+const isBeast = (kind: BossKind): kind is BeastKind => kind in beastArt
+
 const COLORS: Record<BossKind, { body: string; dark: string; accent: string }> = {
   oni: { body: '#e03131', dark: '#a51111', accent: '#ffd43b' },
   kappa: { body: '#2f9e44', dark: '#1b6b2c', accent: '#a5d8ff' },
   tengu: { body: '#c2255c', dark: '#861742', accent: '#ffe066' },
   yuki: { body: '#a5d8ff', dark: '#4dabf7', accent: '#ffffff' },
+  turtle: { body: '#2f8f7b', dark: '#123f46', accent: '#c9ffe9' },
+  dragon: { body: '#2467c9', dark: '#1b2f7d', accent: '#ffe9a8' },
+  octopus: { body: '#c93d86', dark: '#5d1552', accent: '#ffc4de' },
+  eel: { body: '#c79a14', dark: '#4c3a86', accent: '#fff6b8' },
 }
 
 export function createBossArena(canvas: HTMLCanvasElement, kind: BossKind): BossArena {
   const ctx = setupCanvas(canvas)
   const colors = COLORS[kind]
+  let picture: HTMLImageElement | null = null
+  if (isBeast(kind)) {
+    picture = new Image()
+    picture.src = beastArt[kind]
+  }
   let hp = 1, maxHp = 1, shownHp = 1
   let hearts = 3, maxHearts = 3
   let shake = 0, flash = 0, hurtFlash = 0, defeated = 0
@@ -55,6 +70,10 @@ export function createBossArena(canvas: HTMLCanvasElement, kind: BossKind): Boss
     ctx.beginPath()
     ctx.arc(820, 80, 42, 0, Math.PI * 2)
     ctx.fill()
+    if (picture) {
+      drawSea(time)
+      return
+    }
     // Torii gate
     ctx.fillStyle = '#c92a2a'
     ctx.fillRect(110, 250, 18, 150)
@@ -66,8 +85,35 @@ export function createBossArena(canvas: HTMLCanvasElement, kind: BossKind): Boss
     ctx.fillRect(0, 400, WIDTH, HEIGHT - 400)
   }
 
+  function drawSea(time: number) {
+    for (const [y, color, speed] of [[330, '#1c5a70', 14], [362, '#134559', -20], [398, '#0b2c3d', 28]] as const) {
+      ctx.fillStyle = color
+      ctx.beginPath()
+      ctx.moveTo(0, HEIGHT)
+      for (let x = 0; x <= WIDTH; x += 16) ctx.lineTo(x, y + Math.sin((x + time * speed) / 42) * 8)
+      ctx.lineTo(WIDTH, HEIGHT)
+      ctx.fill()
+    }
+  }
+
+  function drawBeast(image: HTMLImageElement, time: number) {
+    if (!image.complete || !image.naturalWidth) return
+    const height = 300, width = (height * image.naturalWidth) / image.naturalHeight
+    ctx.save()
+    ctx.globalAlpha = Math.max(0, 1 - defeated)
+    ctx.translate(600 + (shake > 0 ? Math.sin(time * 80) * 10 * shake : 0), 225 + Math.sin(time * 1.6) * 9 + defeated * 160)
+    ctx.rotate(Math.sin(time * 1.1) * 0.03)
+    if (flash > 0) ctx.filter = `brightness(${1 + flash * 1.6})`
+    ctx.drawImage(image, -width / 2, -height / 2, width, height)
+    ctx.restore()
+  }
+
   function drawBoss(time: number) {
     if (defeated > 1.2) return
+    if (picture) {
+      drawBeast(picture, time)
+      return
+    }
     const bob = Math.sin(time * 2) * 8
     const x = 600 + (shake > 0 ? Math.sin(time * 80) * 10 * shake : 0)
     const y = 215 + bob + defeated * 160

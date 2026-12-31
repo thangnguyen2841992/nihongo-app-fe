@@ -173,7 +173,7 @@ onBeforeUnmount(() => {
     <header class="study-hero boss-hero character-art art-nguyen-dao">
       <p class="study-eyebrow">Boss tuần · {{ state ? `${state.weekStart.slice(8, 10)}/${state.weekStart.slice(5, 7)} – ${state.weekEnd.slice(8, 10)}/${state.weekEnd.slice(5, 7)}` : '' }}</p>
       <h1>{{ state?.bossName ?? 'Boss tuần' }}</h1>
-      <p>Boss được tạo từ chính những câu bạn từng làm sai. Trả lời đúng một câu là chém trúng một nhát, sai thì boss đánh trả. Hạ gục boss để nhận +{{ state?.defeatXp ?? 50 }} XP và huy hiệu.</p>
+      <p>Boss được tạo từ chính những câu bạn từng làm sai. Trả lời đúng một câu là chém trúng một nhát, sai thì boss đánh trả. Hạ gục boss để nhận +{{ state?.defeatXp ?? 50 }} XP, huy hiệu và một viên yêu đan.</p>
     </header>
 
     <section v-if="loading" class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span>Đang tải…</section>
@@ -201,7 +201,8 @@ onBeforeUnmount(() => {
         <h2><i class="bi bi-trophy-fill" aria-hidden="true"></i> Bạn đã hạ gục {{ state.bossName }}!</h2>
         <p>+{{ state.defeatXp }} XP. Tổng cộng bạn đã hạ {{ state.defeatedTotal }} boss. Boss mới xuất hiện vào thứ Hai tới.</p>
         <div class="study-actions">
-          <RouterLink class="study-button" to="/user/game">Về Góc thi đua</RouterLink>
+          <RouterLink class="study-button" to="/user/star-sea">Xem yêu đan ở Loạn Tinh Hải</RouterLink>
+          <RouterLink class="study-button secondary" to="/user/game">Về Góc thi đua</RouterLink>
           <RouterLink v-if="state.wrongAnswers" class="study-button secondary" :to="{ path: '/user/review', query: { tab: 'wrong' } }">Ôn nốt {{ state.wrongAnswers }} câu sai</RouterLink>
         </div>
       </section>

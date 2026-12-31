@@ -67,7 +67,7 @@ onMounted(load)
       <p v-if="settled" class="study-feedback" role="status">Bài thi đã hết giờ và được chấm. Câu chưa làm được tính là sai.</p>
 
       <section v-if="state.active" class="study-panel action" aria-labelledby="trial-active">
-        <h2 id="trial-active">{{ state.active.type === 'TRIBULATION' ? 'Thiên kiếp đang dở' : state.active.type === 'PLACEMENT' ? 'Bài thi vượt cấp đang dở' : `Bài kiểm tra lên ${state.active.target} đang dở` }}</h2>
+        <h2 id="trial-active">{{ state.active.type === 'VOID_PALACE' ? 'Hư Thiên Điện đang dở' : state.active.type === 'TRIBULATION' ? 'Thiên kiếp đang dở' : state.active.type === 'PLACEMENT' ? 'Bài thi vượt cấp đang dở' : `Bài kiểm tra lên ${state.active.target} đang dở` }}</h2>
         <p>Bạn đã làm {{ state.active.position }}/{{ state.active.total }} câu. Hết thời gian của bài thì câu chưa làm bị tính là sai.</p>
         <RouterLink class="study-button trial-resume" :to="trialRoute(state.active.type)">Làm tiếp</RouterLink>
       </section>
