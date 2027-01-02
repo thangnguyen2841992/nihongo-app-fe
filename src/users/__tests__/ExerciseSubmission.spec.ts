@@ -247,3 +247,18 @@ it('keeps the answers of a timed attempt whose time ran out while the page was c
     page.unmount()
   } finally { vi.useRealTimers() }
 })
+
+it('shows hiragana words in kanji and still sends the letter that was chosen', async () => {
+  vi.mocked(gatewayUrl.get).mockImplementation(async url => ({ data: url === '/api/staff/exerciseTypes' ? [] : url?.includes('getAllExcercises')
+    ? [{ ...minna[0], contentNihongo: 'わたしは きょう（　）。', answerA: 'いそぎます', answerB: 'わかります', answerC: '', answerD: '' }] : { lessonId: 1, name: 'Lesson', bookId: 1 } }))
+  vi.mocked(gatewayUrl.post).mockResolvedValue({ data: { totalQuestion: 1, correctCount: 1, wrongCount: 0, unansweredCount: 0, correctAnswers: { 10: 'B' } } })
+  const page = await mountExercise()
+  try {
+    expect(page.get('.exercise-title').text()).toBe('私は 今日（　）。')
+    expect(page.findAll('.answer-item').map(item => item.text())).toEqual(['A. 急ぎます', 'B. 分かります'])
+    await page.get('.practice-btn').trigger('click')
+    await pick(page, 0, 1)
+    await page.get('.submit-btn').trigger('click'); await flushPromises()
+    expect(gatewayUrl.post).toHaveBeenCalledWith('/api/nihongo-user/userExerciseAttempt', expect.objectContaining({ answers: { 10: 'B' } }))
+  } finally { page.unmount() }
+})

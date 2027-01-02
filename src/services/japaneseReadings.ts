@@ -94,13 +94,19 @@ function readings(text: string): Promise<ReadingSegment[] | null> {
   })
 }
 
+let corrections: Record<string, string> = {}
+/** Readings that differ on this page, keyed `text:reading`; call it again without a list when the page closes. */
+export function correctReadings(list: Record<string, string> = {}) {
+  corrections = list
+}
+
 // Nothing is added to the text itself: words with kanji are only marked (faint dotted underline) and their hiragana /
 // Hán Việt appear in a card when the learner points at, focuses or taps the word. The two toggles choose what the
 // card shows.
 function render(segments: ReadingSegment[]): DocumentFragment {
   const fragment = document.createDocumentFragment()
   for (const segment of segments) {
-    const reading = japaneseReadingPrefs.furigana ? segment.reading : null
+    const reading = japaneseReadingPrefs.furigana ? (corrections[`${segment.text}:${segment.reading}`] ?? segment.reading) : null
     const hanViet = japaneseReadingPrefs.hanViet ? segment.hanViet : null
     if (!reading && !hanViet) {
       fragment.append(segment.text)

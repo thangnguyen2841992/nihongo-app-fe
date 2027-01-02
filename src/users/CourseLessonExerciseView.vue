@@ -13,7 +13,8 @@ import BookListeningPreview from '@/components/BookListeningPreview.vue'
 import { importedAudioUrl } from '@/services/bookImport'
 import BookAudioPlayer from '@/components/BookAudioPlayer.vue'
 import { vFitChoiceColumns } from '@/directives/fitChoiceColumns'
-import { vJapaneseReadings } from '@/services/japaneseReadings'
+import { correctReadings, vJapaneseReadings } from '@/services/japaneseReadings'
+import { BOOK_READINGS, kanjiWriter } from '@/services/kanjiWriting'
 import JapaneseText from '@/components/common/JapaneseText.vue'
 import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
 import { checkExercises, checkLesson } from '@/services/milestones'
@@ -466,6 +467,14 @@ const blocks = computed(() => audioBlocks(currentGroup.value?.exercises ?? [])
   }))
   .filter(block => block.items.length))
 
+correctReadings(BOOK_READINGS)
+onUnmounted(() => correctReadings())
+/** How each question of the open part is written: in kanji where the book prints hiragana. */
+const writers = computed(() => new Map((currentGroup.value?.exercises ?? []).map(exercise =>
+  [exercise.exerciseKeywordId, kanjiWriter(currentGroup.value!.exerciseTypeName, exercise)])))
+const inKanji = (exercise: ExerciseKeyword | undefined, text: string) =>
+  (exercise && writers.value.get(exercise.exerciseKeywordId)?.(text)) ?? text
+
 const LETTERS = ['A', 'B', 'C', 'D'] as const
 /** The choices of a question (○/× questions have only A and B) with the mark printed before each. */
 const optionsOf = (typeName: string, exercise: ExerciseKeyword) => {
@@ -473,7 +482,7 @@ const optionsOf = (typeName: string, exercise: ExerciseKeyword) => {
   return LETTERS.map((letter, index) => {
     const text = exercise[`answer${letter}`] || ''
     const spoken = track === '06' || (track && text === String(index + 1))
-    return { letter, text, mark: spoken ? '' : exerciseBookLayout(typeName) ? String(index + 1) : `${letter}.` }
+    return { letter, text: inKanji(exercise, text), mark: spoken ? '' : exerciseBookLayout(typeName) ? String(index + 1) : `${letter}.` }
   }).filter((option, index) => index < 2 || option.text)
 }
 
@@ -591,7 +600,7 @@ const submitLabel = computed(() => submitting.value ? 'Đang nộp...' : submitF
               <BookAudioPlayer compact :source="importedAudioUrl(block.audioUrl)" :label="block.label || undefined" />
             </div>
             <div v-if="block.shared" class="audio-block-intro">
-              <div class="audio-block-shared" v-html="block.shared" />
+              <div class="audio-block-shared" v-html="inKanji(block.items[0]?.exercise, block.shared)" />
             </div>
             <div
               v-for="{ exercise, index, content: question } in block.items"
@@ -611,12 +620,12 @@ const submitLabel = computed(() => submitting.value ? 'Đang nộp...' : submitF
                   :key="`read-${exercise.exerciseKeywordId}`"
                   v-japanese-readings
                   class="exercise-title"
-                  v-html="question"/>
+                  v-html="inKanji(exercise, question)"/>
                 <div
                   v-else-if="question && !bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo)"
                   :key="`plain-${exercise.exerciseKeywordId}`"
                   class="exercise-title"
-                  v-html="question"/>
+                  v-html="inKanji(exercise, question)"/>
                 <span v-if="submitted && !selectedAnswers[exercise.exerciseKeywordId]" class="unanswered">Chưa trả lời</span>
               </div>
 
