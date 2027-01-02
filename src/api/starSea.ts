@@ -22,6 +22,8 @@ export interface Island {
   chapter?: string | null
   /** The lessons, in a course studied from the map. */
   stops?: SeaLesson[]
+  /** In such a course: its lessons not finished yet wait for every island before it. */
+  locked?: boolean
 }
 /** `islands` is null while the lessons cannot be read; `gated`: the lessons stay closed until the learner may sail. */
 export interface SeaChart { courseId: number; courseName: string; lessons: number; done: number; islands: Island[] | null; gated?: boolean }

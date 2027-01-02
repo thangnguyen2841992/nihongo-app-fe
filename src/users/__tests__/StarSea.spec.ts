@@ -82,6 +82,25 @@ describe('StarSeaView', () => {
     await wrapper.findAll('button.island')[0]!.trigger('click')
     expect(wrapper.findAll('.stops a')).toHaveLength(2)
   })
+  it('keeps an island closed until the ones before it are finished', async () => {
+    mocks.route.params = { courseId: '7' }
+    const locked = { ...island('Đảo C', 'VISITED', 1, 6), lessons: 2, chapter: 'Hội thi', locked: true, stops: [stop(5, '05. Hội thi (1)', true), stop(6, '06. Hội thi (2)', false)] }
+    const wrapper = await open({ chart: { ...n3, islands: [...n3.islands, locked] } })
+    const places = wrapper.findAll('button.island')
+    expect(places.map((p) => p.find('.bi-lock-fill').exists())).toEqual([false, false, true])
+    expect(places[2]!.text()).toContain('Chưa mở')
+    await places[2]!.trigger('click')
+    const info = wrapper.get('.island-info')
+    expect(info.get('.study-badge').text()).toBe('Chưa mở')
+    expect(info.text()).toContain('Học xong hết bài ở các đảo trước')
+    expect(info.find('.sail').exists()).toBe(false)
+    // A lesson finished earlier stays open for review.
+    expect(info.findAll('.stops a').map((a) => a.text())).toEqual(['05. Hội thi (1) (đã xong)'])
+    expect(info.get('.stops .shut').text()).toBe('06. Hội thi (2) (chưa mở)')
+    await info.get('.back-to-boat').trigger('click')
+    expect(wrapper.get('.chapter').text()).toBe('Chương 2: Kuro')
+    expect(wrapper.find('.sail').exists()).toBe(true)
+  })
   const rules = { questions: 20, pass: 19, minutes: 19, bonus: 20, active: null }
   it.each([
     [{ ready: false, passed: false, target: 'Kết Đan' }, false, 'Còn 1 bài nữa thì mở'],

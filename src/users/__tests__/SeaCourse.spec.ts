@@ -59,6 +59,22 @@ it.each([
   expect(toMap()).toEqual(expected)
 })
 
+it.each([
+  ['a lesson on a closed island', 7, 403, [map]],
+  ['a closed lesson of another course', 4, 403, []],
+  ['a lesson that fails to load', 7, 500, []],
+] as const)('leaves for the map only from %s', async (_, course, status, expected) => {
+  mocks.route = { params: { bookId: '6' }, query: { courseId: String(course), lessonId: '50' } }
+  mocks.get.mockImplementation(async (url: string) => {
+    if (url.endsWith('/books/6')) return { data: { bookId: 6, bookName: 'TRY! N3' } }
+    if (url.endsWith('/getLessonsByBook')) return { data: [] }
+    throw refused(status)
+  })
+  shallowMount(CourseBookDetailView)
+  await flushPromises()
+  expect(toMap()).toEqual(expected)
+})
+
 it('leaves the exercises of a closed N3 lesson for the map', async () => {
   mocks.route = { params: { lessonId: '50' }, query: { courseId: '7' } }
   // The kinds of exercises are the same for everyone.

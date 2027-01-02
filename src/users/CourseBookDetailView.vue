@@ -326,6 +326,17 @@ const rememberPosition = (lessonId: number | null) => {
   })
 }
 
+/** N3, one of its books or lessons may still be closed to this learner: the map tells which and leads on. */
+let leaving = false
+async function leftForMap(error: unknown) {
+  if (![403, 404].includes(apiErrorResponse(error)?.status ?? 0) || !(courseId > 0) || !await findSeaCourse(courseId)) return false
+  if (!disposed && !leaving) {
+    leaving = true
+    void router.replace(seaCourseRoute(courseId))
+  }
+  return true
+}
+
 /* =========================
    FETCH BOOK
 ========================= */
@@ -347,12 +358,7 @@ const fetchBook =
 
       if (disposed) return
       console.error(e)
-      // A book taken out of N3, or N3 still closed to this learner: the map tells which and leads on.
-      if ([403, 404].includes(apiErrorResponse(e)?.status ?? 0) && courseId > 0 && await findSeaCourse(courseId)) {
-        if (!disposed) void router.replace(seaCourseRoute(courseId))
-        return
-      }
-      if (disposed) return
+      if (await leftForMap(e) || disposed) return
       pageError.value = "Không tải được thông tin sách. Vui lòng thử lại."
     }
   }
@@ -487,6 +493,7 @@ const openLesson = async (
   } catch (error) {
     if (requestId !== lessonRequestId) return
     console.error(error)
+    if (await leftForMap(error) || requestId !== lessonRequestId) return
     lessonContentError.value = grammarLoaded
       ? 'Ngữ pháp đã hiển thị nhưng chưa tải được ví dụ. Vui lòng thử lại.'
       : 'Không thể tải nội dung bài học. Vui lòng thử lại.'
