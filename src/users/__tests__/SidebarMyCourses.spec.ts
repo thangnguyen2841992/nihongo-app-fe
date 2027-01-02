@@ -14,7 +14,9 @@ const state = {
 vi.mock('@/services/authState', () => ({ useAuthState: () => state }))
 vi.mock('@/api/study', () => ({ getMyCourses: vi.fn() }))
 vi.mock('@/api/learningPosition', () => ({ saveLearningPosition: vi.fn() }))
-const date = (offset: number) => new Date(Date.now() + offset * 86400000).toISOString()
+/** One moment for all: a course made a millisecond later would count as studied more recently. */
+const now = Date.now()
+const date = (offset: number) => new Date(now + offset * 86400000).toISOString()
 const course = (id: number, input: Partial<MyCourse> = {}): MyCourse => ({
   courseId: id,
   courseName: `Course ${id}`,
@@ -233,7 +235,7 @@ it('shows the sections of N3 and N4 courses and switches from a saved book to fl
   const lists = wrapper!.findAll('.course-sections')
   expect(lists.map(list => list.attributes('aria-label'))).toEqual(['Nội dung Tiếng Nhật N3', 'Nội dung Tiếng Nhật N4'])
   expect(lists[0]!.findAll('.course-section').map(link => link.text())).toEqual([
-    'TRY! N3 · Loạn Tinh Hải', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết', 'Karaoke nói theo', 'Đấu 1–1', 'Hành trình Nhật Bản', 'Luyện viết kanji',
+    'TRY! N3 · Loạn Tinh Hải', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Luyện viết kanji', 'Kiểm tra ngữ pháp', 'Luyện viết', 'Hội thoại', 'Hội thoại AI', 'Karaoke nói theo', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Đấu 1–1', 'Hành trình Nhật Bản',
   ])
   expect(lists[1]!.findAll('.course-section').map(link => link.text())).toEqual([
     'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết', 'Karaoke nói theo', 'Đấu 1–1', 'Hành trình Nhật Bản', 'Luyện viết kanji',
@@ -241,13 +243,49 @@ it('shows the sections of N3 and N4 courses and switches from a saved book to fl
   await router.push('/course/book/12?courseId=42&lessonId=24')
   expect(wrapper!.get('[aria-current="page"]').text()).toBe('TRY! N3 · Loạn Tinh Hải')
   const links = wrapper!.findAll('.course-sections')[0]!.findAll('.course-section')
-  for (const [index, path] of [[1, 'vocabulary-flashcards'], [2, 'vocabulary-quiz'], [3, 'grammar-quiz'], [4, 'conversation-listening'], [5, 'word-game'], [0, 'star-sea']] as const) {
+  for (const [index, path] of [[1, 'vocabulary-flashcards'], [2, 'vocabulary-quiz'], [4, 'grammar-quiz'], [6, 'conversation-listening'], [9, 'word-game'], [0, 'star-sea']] as const) {
     await links[index]!.trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe(`/course/42/${path}`)
     expect(wrapper!.get('[aria-current="page"]').text()).toBe(links[index]!.text())
   }
   expect(saveLearningPosition).not.toHaveBeenCalled()
+})
+
+it('groups what N3 offers by content, and leaves the menu of N4 as it was', async () => {
+  vi.mocked(getMyCourses).mockResolvedValue([course(42, { courseName: 'Tiếng Nhật N3' }), course(4, { courseName: 'Tiếng Nhật N4' })])
+  await open()
+  const [n3, n4] = wrapper!.findAll('.course-sections')
+  expect(n3!.findAll('.course-group').map(group => [group.find('.group-toggle').exists() ? group.get('.group-toggle').text() : '', group.findAll('.course-section').length])).toEqual([
+    ['', 1], ['Từ vựng & Kanji', 3], ['Ngữ pháp & Viết', 2], ['Nghe & Nói', 3], ['Trò chơi', 7],
+  ])
+  expect(n4!.find('.group-toggle').exists()).toBe(false)
+  const names = (list: typeof n3) => list!.findAll('.course-section').slice(1).map(link => link.text()).sort()
+  expect(names(n3)).toEqual(names(n4))
+})
+
+it('opens and closes a group of N3, and opens the one of the current page', async () => {
+  vi.mocked(getMyCourses).mockResolvedValue([course(42, { courseName: 'N3' })])
+  const router = await open()
+  const opened = () => wrapper!.findAll('.group-toggle').map(toggle => toggle.attributes('aria-expanded'))
+  const toggle = (index: number) => wrapper!.findAll('.group-toggle')[index]!
+  expect(opened()).toEqual(['false', 'false', 'false', 'false'])
+  const list = wrapper!.get(`[id="${toggle(0).attributes('aria-controls')}"]`)
+  expect((list.element as HTMLElement).style.display).toBe('none')
+  await toggle(0).trigger('click')
+  expect(opened()).toEqual(['true', 'false', 'false', 'false'])
+  expect((list.element as HTMLElement).style.display).toBe('')
+  expect(router.currentRoute.value.path).toBe('/')
+  await router.push('/course/42/shadowing')
+  await flushPromises()
+  expect(opened()).toEqual(['true', 'false', 'true', 'false'])
+  expect(toggle(2).classes()).toContain('selected')
+  // Closed by hand it stays closed, still marked as the place of the current page.
+  await toggle(2).trigger('click')
+  window.dispatchEvent(new Event('wallet:changed'))
+  await flushPromises()
+  expect(opened()).toEqual(['true', 'false', 'false', 'false'])
+  expect(toggle(2).classes()).toContain('selected')
 })
 
 it('keeps the N3 section selected when another course finishes starting later', async () => {

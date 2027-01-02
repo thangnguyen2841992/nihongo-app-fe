@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, useId, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { getMyCourses, type MyCourse } from '@/api/study'
 import { saveLearningPosition } from '@/api/learningPosition'
@@ -68,6 +68,33 @@ function sections(course: MyCourse) {
     { name: 'course-kanji-writing', label: 'Luyện viết kanji', icon: 'bi-brush', to: { name: 'course-kanji-writing', params } },
   ]
 }
+type Section = ReturnType<typeof sections>[number]
+interface SectionGroup { id: string; label?: string; icon?: string; items: Section[] }
+/** What N3 offers besides its map, by content. */
+const SEA_GROUPS = [
+  { id: 'words', label: 'Từ vựng & Kanji', icon: 'bi-card-text', names: ['course-vocabulary-flashcards', 'course-vocabulary-quiz', 'course-kanji-writing'] },
+  { id: 'grammar', label: 'Ngữ pháp & Viết', icon: 'bi-spellcheck', names: ['course-grammar-quiz', 'course-writing'] },
+  { id: 'speaking', label: 'Nghe & Nói', icon: 'bi-headphones', names: ['course-conversation-listening', 'course-ai-conversation', 'course-shadowing'] },
+  { id: 'games', label: 'Trò chơi', icon: 'bi-controller', names: ['course-word-game', 'course-quiz-runner', 'course-zombie-game', 'course-racing-game', 'course-climb-game', 'course-duel', 'course-journey'] },
+]
+/** The sections of a course in groups; one without a label is always open. */
+function groups(course: MyCourse): SectionGroup[] {
+  const all = sections(course)
+  if (!isSeaCourse(course.courseName)) return [{ id: 'all', items: all }]
+  const grouped = SEA_GROUPS.map(({ names, ...group }) => ({ ...group, items: names.flatMap(name => all.filter(section => section.name === name)) }))
+  return [{ id: 'main', items: all.filter(section => !SEA_GROUPS.some(group => group.names.includes(section.name))) }, ...grouped]
+}
+const menuId = useId()
+const groupKey = (course: MyCourse, group: SectionGroup) => `${course.courseId}-${group.id}`
+const expanded = reactive<Record<string, boolean>>({})
+const isGroupCurrent = (course: MyCourse, group: SectionGroup) => group.items.some(section => isSectionCurrent(course, section.name))
+/** The group of the page on screen opens by itself, and can still be closed by hand. */
+const currentGroup = computed(() => {
+  const course = activeCourses.value.find(item => isCurrent(item) && hasSections(item))
+  const group = course && groups(course).find(item => isGroupCurrent(course, item))
+  return course && group ? groupKey(course, group) : ''
+})
+watch(currentGroup, (key) => { if (key) expanded[key] = true }, { immediate: true })
 function isSectionCurrent(course: MyCourse, name: string) {
   return isCurrent(course) && (route.name === name || (['CourseBooks', 'course-star-sea'].includes(name)
     && ['CourseBookDetail', 'course-lesson-exercises'].includes(String(route.name))))
@@ -201,17 +228,30 @@ onBeforeUnmount(() => {
             }}</small></span
           ></a
         >
-        <ul v-if="hasSections(course)" class="course-sections" :aria-label="`Nội dung ${course.courseName}`">
-          <li v-for="section in sections(course)" :key="section.name">
-            <a
-              :href="router.resolve(section.to).href"
-              class="course-section"
-              :class="{ selected: isSectionCurrent(course, section.name) }"
-              :aria-current="isSectionCurrent(course, section.name) ? 'page' : undefined"
-              @click="openCourse($event, course, section.to)"
-            ><i class="bi" :class="section.icon" aria-hidden="true"></i><span>{{ section.label }}</span></a>
-          </li>
-        </ul>
+        <div v-if="hasSections(course)" class="course-sections" role="group" :aria-label="`Nội dung ${course.courseName}`">
+          <div v-for="group in groups(course)" :key="group.id" class="course-group">
+            <button
+              v-if="group.label"
+              type="button"
+              class="group-toggle"
+              :class="{ selected: isGroupCurrent(course, group) }"
+              :aria-expanded="Boolean(expanded[groupKey(course, group)])"
+              :aria-controls="`${menuId}-${groupKey(course, group)}`"
+              @click="expanded[groupKey(course, group)] = !expanded[groupKey(course, group)]"
+            ><i class="bi" :class="group.icon" aria-hidden="true"></i><span>{{ group.label }}</span><i class="bi chevron" :class="expanded[groupKey(course, group)] ? 'bi-chevron-down' : 'bi-chevron-right'" aria-hidden="true"></i></button>
+            <ul v-show="!group.label || expanded[groupKey(course, group)]" :id="`${menuId}-${groupKey(course, group)}`" :class="{ nested: group.label }" :aria-label="group.label">
+              <li v-for="section in group.items" :key="section.name">
+                <a
+                  :href="router.resolve(section.to).href"
+                  class="course-section"
+                  :class="{ selected: isSectionCurrent(course, section.name) }"
+                  :aria-current="isSectionCurrent(course, section.name) ? 'page' : undefined"
+                  @click="openCourse($event, course, section.to)"
+                ><i class="bi" :class="section.icon" aria-hidden="true"></i><span>{{ section.label }}</span></a>
+              </li>
+            </ul>
+          </div>
+        </div>
       </li>
     </ul>
     <p v-else-if="!loading && !error" class="course-message">Chưa có khóa học còn hạn.</p>
@@ -279,16 +319,28 @@ onBeforeUnmount(() => {
 }
 .quick-course:focus-visible,
 .course-section:focus-visible,
+.group-toggle:focus-visible,
 .course-message button:focus-visible {
   outline: 2px solid var(--jade);
   outline-offset: 2px;
 }
 .course-sections {
-  list-style: none;
   margin: 2px 0 9px 12px;
   padding: 0 0 0 6px;
   border-left: 1px solid var(--line-strong);
 }
+.course-group ul { list-style: none; margin: 0; padding: 0; }
+.course-group ul.nested { margin: 0 0 6px 12px; padding-left: 6px; border-left: 1px solid var(--line-strong); }
+.group-toggle {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+.group-toggle .chevron { margin-left: auto; font-size: 11px; }
+.group-toggle,
 .course-section {
   display: flex;
   align-items: center;
@@ -301,10 +353,14 @@ onBeforeUnmount(() => {
   line-height: 1.5;
   text-decoration: none;
 }
+.group-toggle i,
 .course-section i { flex-shrink: 0; font-size: 14px; }
+.group-toggle span,
 .course-section span { min-width: 0; overflow-wrap: anywhere; }
+.group-toggle:hover,
 .course-section:hover,
 .course-section.selected { color: var(--jade); background: var(--jade-wash); }
+.group-toggle.selected { color: var(--jade); }
 .course-section.selected { font-weight: 650; }
 .course-message {
   padding: 7px 5px;
