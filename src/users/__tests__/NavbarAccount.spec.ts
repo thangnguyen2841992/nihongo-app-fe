@@ -4,6 +4,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import Navbar from '../Navbar.vue'
 import { getUserProfile } from '@/services/userProfile'
 import { logout } from '@/services/authState'
+import { gameToday, type GameToday } from '@/api/game'
+import RealmFrame from '@/components/game/RealmFrame.vue'
 
 vi.mock('@/services/walletApi', () => ({ getWallet: vi.fn().mockResolvedValue({ balance: 0 }), formatMoney: (value: number) => `${value} đ` }))
 vi.mock('@/services/userProfile', () => ({ getUserProfile: vi.fn() }))
@@ -16,7 +18,7 @@ beforeEach(() => {
     fullName: 'Nguyễn Mai', email: 'mai@example.com', phoneNumber: '0901234567', address: 'Hà Nội',
   })
 })
-afterEach(() => { wrapper?.unmount(); wrapper = undefined })
+afterEach(() => { wrapper?.unmount(); wrapper = undefined; gameToday.value = null })
 
 async function showNavbar(role?: string) {
   const router = createRouter({ history: createMemoryHistory(), routes: [
@@ -43,6 +45,19 @@ it('shows Admin and Staff return buttons only to an Admin account', async () => 
   await wrapper.setProps({ role: 'USER' })
   expect(wrapper.find('[aria-label="Về giao diện Admin"]').exists()).toBe(false)
   expect(wrapper.find('[aria-label="Về giao diện Staff"]').exists()).toBe(false)
+})
+
+it('frames the avatar by realm until a bought frame is worn', async () => {
+  const realm = { index: 1, name: 'Trúc Cơ', fullName: 'Trúc Cơ trung kỳ', shortName: 'Trúc Cơ trung', perfected: false, stage: 2, percent: 40, levelXp: 5, nextLevelXp: 35 }
+  const { wrapper } = await showNavbar()
+  expect(wrapper.findComponent(RealmFrame).exists()).toBe(false)
+  gameToday.value = { frame: null, realm, quests: [] } as unknown as GameToday
+  await wrapper.get('.account-trigger').trigger('click')
+  expect(wrapper.findAllComponents(RealmFrame).map(frame => frame.props())).toMatchObject([{ realm: 1, stage: 2 }, { realm: 1, stage: 2 }])
+  gameToday.value = { ...gameToday.value!, frame: 'FRAME_GOLD' }
+  await flushPromises()
+  expect(wrapper.findComponent(RealmFrame).exists()).toBe(false)
+  expect(wrapper.get('.avatar').classes()).toContain('frame-gold')
 })
 
 it('shows the signed-in user profile when their name is clicked and logs out from the panel', async () => {

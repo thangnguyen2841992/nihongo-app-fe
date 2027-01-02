@@ -2,9 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getCultivation, TRIAL_ROUTES, type CultivationState, type TrialType } from '@/api/cultivation'
-import { levelPercent, refreshToday } from '@/api/game'
+import { frameClass, gameToday, levelPercent, refreshToday } from '@/api/game'
 import { apiErrorMessage } from '@/services/apiError'
 import RealmEmblem from '@/components/game/RealmEmblem.vue'
+import RealmFrame from '@/components/game/RealmFrame.vue'
 import './studyPages.css'
 
 /** "Tu luyện": the learner's realm, the way to the next one, and the tests that can move them. */
@@ -16,6 +17,13 @@ const error = ref('')
 const settled = computed(() => route.query.settled === '1')
 
 const left = computed(() => (state.value ? state.value.realm.nextLevelXp - state.value.realm.levelXp : 0))
+/** A frame bought in the shop is worn instead of the realm's. */
+const boughtFrame = computed(() => !!frameClass(gameToday.value?.frame))
+function frameNote(index: number, current: number) {
+  if (index < current) return 'Đã qua'
+  if (index === current) return boughtFrame.value ? 'Đã nhận' : 'Đang đeo'
+  return index === current + 1 ? 'Khung kế tiếp' : 'Chưa mở'
+}
 const STUDY_NOTE = {
   NO_COURSE: 'Bạn chưa có khóa học còn hạn của cấp này nên tu vi chưa tăng.',
   FEW_LESSONS: 'Giáo trình cấp này đang được bổ sung nên tu vi chưa tăng.',
@@ -113,6 +121,19 @@ onMounted(load)
         <p class="study-meta">Ở mỗi cảnh giới từ Trúc Cơ, lên trung kỳ và hậu kỳ cần đậu bài kiểm tra. Đạt 90% tu vi ở hậu kỳ thì qua thiên kiếp để mở cảnh giới kế tiếp. Trượt không mất gì.</p>
       </section>
 
+      <section class="study-panel frames" aria-labelledby="frames">
+        <h2 id="frames">Khung avatar theo cảnh giới</h2>
+        <p>Lên cảnh giới nào, avatar của bạn tự có khung đó. Bạn bè cũng thấy khung này.</p>
+        <ol class="realm-track frame-track">
+          <li v-for="(name, i) in state.realms" :key="name" :data-realm="i" :class="{ current: i === state.realm.index, locked: i > state.realm.index }">
+            <span class="frame-avatar realm-framed" aria-hidden="true">あ<RealmFrame :realm="i" :stage="i < state.realm.index ? 3 : i === state.realm.index ? state.realm.stage : 0" :size="56" /></span>
+            <span>{{ name }}</span>
+            <small>{{ frameNote(i, state.realm.index) }}</small>
+          </li>
+        </ol>
+        <p v-if="boughtFrame" class="study-meta">Bạn đang đeo khung mua bằng xu. Tháo ra ở <RouterLink to="/user/shop">Cửa hàng</RouterLink> để hiện khung cảnh giới.</p>
+      </section>
+
       <section v-if="!state.active && state.entrances?.length" class="study-panel" aria-labelledby="placement">
         <h2 id="placement">Thi vượt cấp</h2>
         <p>Chọn cảnh giới bạn muốn vào thẳng. Trượt thì thi lại lúc nào cũng được, kết quả không bao giờ làm bạn tụt xuống.</p>
@@ -155,6 +176,8 @@ onMounted(load)
 .realm-track small { color: var(--text-soft); }
 .realm-track .current { border-color: rgb(var(--realm-rgb) / 60%); background: radial-gradient(circle at 50% 30%, rgb(var(--realm-rgb) / 24%), transparent 75%); }
 .realm-track .current span { color: var(--realm-light); }
+.frame-track .frame-avatar, .frame-track .current .frame-avatar { display: grid; place-items: center; width: 56px; height: 56px; margin: 30px 0 32px; border-radius: 50%; background: var(--jade-fill); color: var(--on-jade); font-size: 22px; }
+.frame-track .locked .frame-avatar { opacity: .5; filter: grayscale(.6); }
 @media (max-width: 600px) {
   /* Without the scene: its moon would sit behind the emblem. */
   .realm-hero { flex-direction: column; align-items: stretch; background: var(--ornament-corners), linear-gradient(180deg, var(--surface-2), var(--canvas)); text-align: center; }
@@ -164,5 +187,6 @@ onMounted(load)
   .realm-track { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .realm-track li { grid-column: span 2; }
   .realm-track li:nth-child(4) { grid-column: 2 / span 2; }
+  .frame-track .frame-avatar, .frame-track .current .frame-avatar { width: 48px; height: 48px; margin: 26px 0 28px; font-size: 19px; }
 }
 </style>

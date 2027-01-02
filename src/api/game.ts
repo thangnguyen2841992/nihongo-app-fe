@@ -300,6 +300,11 @@ export function frameClass(frame: string | null | undefined) {
   return frame && /^FRAME_[A-Z]+$/.test(frame) ? `frame-${frame.slice(6).toLowerCase()}` : ''
 }
 
+/** The realm whose frame an avatar shows, or null: a frame bought in the shop is worn instead. */
+export function frameRealm(learner: { frame: string | null; realm?: RealmView | null } | null | undefined) {
+  return learner && !frameClass(learner.frame) ? learner.realm ?? null : null
+}
+
 // ------------------------------------------------------------------ friends
 
 export interface FriendView { id: number; name: string; title: string | null; frame: string | null; level: number; weekXp: number; lastActive: string | null; activeToday: boolean; realm?: RealmView | null }

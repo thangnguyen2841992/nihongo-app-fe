@@ -8,7 +8,8 @@ import NotificationBell from '@/components/common/NotificationBell.vue'
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import NavbarPlanTicker from '@/components/common/NavbarPlanTicker.vue'
 import GameStatusChip from '@/components/game/GameStatusChip.vue'
-import { frameClass, gameToday } from '@/api/game'
+import { frameClass, frameRealm, gameToday } from '@/api/game'
+import RealmFrame from '@/components/game/RealmFrame.vue'
 import {useRouter} from "vue-router"
 import {logout} from "@/services/authState.ts"
 import { openJapaneseAiPopup } from '@/services/japaneseAiPopup'
@@ -28,6 +29,7 @@ const emit = defineEmits(["toggle"])
 const router = useRouter()
 const balance = ref<number | null>(null)
 const balanceLoading = ref(false)
+const avatarRealm = computed(() => frameRealm(gameToday.value))
 const accountOpen = ref(false)
 const accountDropdown = ref<HTMLElement | null>(null)
 const profile = ref<UserProfile | null>(null)
@@ -333,7 +335,7 @@ const goToWallet = () => {
             :aria-expanded="accountOpen"
             @click="toggleAccount"
           >
-            <span class="avatar" :class="frameClass(gameToday?.frame)" aria-hidden="true">{{ (name || email || 'U').charAt(0).toUpperCase() }}</span>
+            <span class="avatar" :class="[frameClass(gameToday?.frame), { 'realm-framed': avatarRealm }]" aria-hidden="true">{{ (name || email || 'U').charAt(0).toUpperCase() }}<RealmFrame v-if="avatarRealm" :realm="avatarRealm.index" :stage="avatarRealm.stage" :size="32" /></span>
             <span class="user-detail">
               <span class="user-name">{{ name || 'Người dùng' }}</span>
               <span class="user-email">{{ email }}</span>
@@ -343,7 +345,7 @@ const goToWallet = () => {
 
           <section v-if="accountOpen" id="user-account-panel" class="account-panel" aria-label="Thông tin tài khoản">
             <div class="account-panel-header">
-              <span class="account-panel-avatar" :class="frameClass(gameToday?.frame)" aria-hidden="true">{{ (name || email || 'U').charAt(0).toUpperCase() }}</span>
+              <span class="account-panel-avatar" :class="[frameClass(gameToday?.frame), { 'realm-framed': avatarRealm }]" aria-hidden="true">{{ (name || email || 'U').charAt(0).toUpperCase() }}<RealmFrame v-if="avatarRealm" :realm="avatarRealm.index" :stage="avatarRealm.stage" :size="46" /></span>
               <div>
                 <strong>{{ profile?.fullName || name || 'Người dùng' }}</strong>
                 <span>{{ email }}</span>
@@ -953,6 +955,10 @@ const goToWallet = () => {
   .avatar { width: 38px; height: 38px; }
 
 }
+
+/* The realm's frame is twice the avatar: kept inside the 64px header. */
+.avatar.realm-framed { flex: none; width: 32px; height: 32px; margin: 0 14px; font-size: 14px; }
+.account-panel .account-panel-avatar.realm-framed { margin: 18px 20px; }
 
 /* Room for the clock. */
 .navbar-custom > .ms-auto { padding-left: 14px; }

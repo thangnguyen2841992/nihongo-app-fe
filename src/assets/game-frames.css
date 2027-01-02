@@ -4,4 +4,6 @@
 .frame-fuji { box-shadow: 0 0 0 3px var(--line), 0 0 0 5px var(--violet) !important; }
 .frame-ninja { box-shadow: 0 0 0 3px var(--line-strong), 0 0 0 5px var(--line-strong) !important; }
 .frame-gold { box-shadow: 0 0 0 3px var(--gold), 0 0 0 5px var(--gold), 0 0 10px 4px rgb(255 212 59 / 55%) !important; }
+/* An avatar with a RealmFrame inside: the frame reaches half the avatar's width beyond it. */
+.realm-framed { position: relative; }
 .game-title-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--violet-wash); color: var(--violet); font-size: 11px; font-weight: 700; white-space: nowrap; vertical-align: middle; }

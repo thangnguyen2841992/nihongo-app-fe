@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import CultivationView from '../CultivationView.vue'
 import TrialView from '../TrialView.vue'
+import { gameToday, type GameToday } from '@/api/game'
 import PlacementCard from '@/components/game/PlacementCard.vue'
 
 const mocks = vi.hoisted(() => ({ start: vi.fn(), get: vi.fn(), post: vi.fn(), push: vi.fn(), mic: { supported: true }, route: { params: {} as Record<string, string>, query: {} as Record<string, string> } }))
@@ -65,10 +66,24 @@ describe('CultivationView', () => {
     expect(wrapper.get('h1').text()).toBe('Luyện Khí tầng 5')
     expect(wrapper.text()).toContain('30% tu vi N5 · Còn 5% nữa')
     expect(wrapper.text()).not.toContain('Độ thiên kiếp')
-    expect(wrapper.findAll('.realm-track li')).toHaveLength(5)
+    expect(wrapper.findAll('.realms .realm-track li')).toHaveLength(5)
     expect(wrapper.get('.study-parts').text()).toContain('10/20 bài')
     expect(wrapper.get('.study-parts').text()).toContain('75/150 câu')
     expect(wrapper.get('.realm-track [aria-current]').text()).toContain('Luyện Khí')
+  })
+
+  it('shows the five avatar frames and which one is worn', async () => {
+    gameToday.value = { frame: null, quests: [] } as unknown as GameToday
+    const wrapper = await open({ realm: opened })
+    const frames = wrapper.findAll('.frame-track li')
+    expect(frames.map(frame => frame.get('small').text())).toEqual(['Đã qua', 'Đang đeo', 'Khung kế tiếp', 'Chưa mở', 'Chưa mở'])
+    expect(frames.map(frame => frame.classes('locked'))).toEqual([false, false, true, true, true])
+    expect(wrapper.get('.frames').text()).not.toContain('Cửa hàng')
+    gameToday.value = { ...gameToday.value!, frame: 'FRAME_GOLD' }
+    await flushPromises()
+    expect(wrapper.findAll('.frame-track small')[1]!.text()).toBe('Đã nhận')
+    expect(wrapper.get('.frames').text()).toContain('Bạn đang đeo khung mua bằng xu')
+    gameToday.value = null
   })
 
   it('offers the tribulation to a perfected learner', async () => {

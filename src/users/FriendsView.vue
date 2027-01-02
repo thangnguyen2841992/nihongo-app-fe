@@ -3,11 +3,12 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getMyCourses, type MyCourse } from '@/api/study'
 import {
-  acceptFriend, addFriend, createDuel, frameClass, gameToday, getFriends, lastActiveLabel, normalizeCode, removeFriend,
+  acceptFriend, addFriend, createDuel, frameClass, frameRealm, gameToday, getFriends, lastActiveLabel, normalizeCode, removeFriend,
   type Friends, type FriendView,
 } from '@/api/game'
 import { realmLabel } from '@/api/cultivation'
 import RealmEmblem from '@/components/game/RealmEmblem.vue'
+import RealmFrame from '@/components/game/RealmFrame.vue'
 import { apiErrorMessage } from '@/services/apiError'
 import './studyPages.css'
 
@@ -135,7 +136,7 @@ onMounted(load)
         <ul class="friend-list">
           <li v-for="(f, i) in data.friends" :key="f.id">
             <span class="rank">{{ i + 1 }}</span>
-            <span class="avatar" :class="frameClass(f.frame)" aria-hidden="true">{{ f.name.charAt(0) }}</span>
+            <span class="avatar" :class="[frameClass(f.frame), { 'realm-framed': frameRealm(f) }]" aria-hidden="true">{{ f.name.charAt(0) }}<RealmFrame v-if="frameRealm(f)" :realm="frameRealm(f)!.index" :stage="frameRealm(f)!.stage" :size="40" /></span>
             <span class="who">
               <b>{{ f.name }}</b><span v-if="f.title" class="game-title-tag">{{ f.title }}</span>
               <small><RealmEmblem v-if="f.realm" class="friend-emblem" :realm="f.realm.index" :size="22" /> {{ realmLabel(f) }} · {{ f.weekXp }} XP tuần này · <span :class="{ active: f.activeToday }">{{ lastActiveLabel(today, f.lastActive) }}</span></small>
@@ -168,7 +169,7 @@ onMounted(load)
 .friend-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .friend-list li { display: grid; grid-template-columns: 26px auto 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
 .rank { color: var(--text-soft); text-align: center; font-variant-numeric: tabular-nums; }
-.avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--jade-fill); color: var(--on-jade); font-weight: 700; }
+.avatar { display: grid; place-items: center; width: 40px; height: 40px; margin: 12px 16px; border-radius: 50%; background: var(--jade-fill); color: var(--on-jade); font-weight: 700; }
 .who { display: grid; gap: 2px; min-width: 0; }
 .who small { color: var(--text-soft); }
 .who .active { color: var(--moss); font-weight: 700; }
