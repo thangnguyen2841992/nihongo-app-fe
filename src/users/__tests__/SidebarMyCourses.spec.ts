@@ -114,6 +114,14 @@ it('starts an unstarted course once and opens its book list', async () => {
   expect(saveLearningPosition).toHaveBeenCalledWith(2)
   expect(router.currentRoute.value.fullPath).toBe('/course/2/books')
 })
+it.each(['N3', 'N4'])('opens the map of %s instead of the book read last', async (level) => {
+  vi.mocked(getMyCourses).mockResolvedValue([course(1, { courseName: `Khóa học ${level}`, lastBookId: 12, lastLessonId: 24 })])
+  const router = await open()
+  expect(wrapper!.get('.quick-course').attributes('href')).toBe('/course/1/star-sea')
+  await wrapper!.get('.quick-course').trigger('click')
+  await flushPromises()
+  expect(router.currentRoute.value.path).toBe('/course/1/star-sea')
+})
 it('keeps navigation in place when starting fails', async () => {
   vi.mocked(getMyCourses).mockResolvedValue([course(2, { startedAt: null })])
   vi.mocked(saveLearningPosition).mockRejectedValue(new Error('offline'))
@@ -238,7 +246,7 @@ it('shows the sections of N3 and N4 courses and switches from a saved book to fl
     'TRY! N3 · Loạn Tinh Hải', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Luyện viết kanji', 'Kiểm tra ngữ pháp', 'Luyện viết', 'Hội thoại', 'Hội thoại AI', 'Karaoke nói theo', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Đấu 1–1', 'Hành trình Nhật Bản',
   ])
   expect(lists[1]!.findAll('.course-section').map(link => link.text())).toEqual([
-    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết', 'Karaoke nói theo', 'Đấu 1–1', 'Hành trình Nhật Bản', 'Luyện viết kanji',
+    'Minna N4 · Thiên Nam', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Luyện viết kanji', 'Kiểm tra ngữ pháp', 'Luyện viết', 'Hội thoại', 'Hội thoại AI', 'Karaoke nói theo', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Đấu 1–1', 'Hành trình Nhật Bản',
   ])
   await router.push('/course/book/12?courseId=42&lessonId=24')
   expect(wrapper!.get('[aria-current="page"]').text()).toBe('TRY! N3 · Loạn Tinh Hải')
@@ -252,16 +260,13 @@ it('shows the sections of N3 and N4 courses and switches from a saved book to fl
   expect(saveLearningPosition).not.toHaveBeenCalled()
 })
 
-it('groups what N3 offers by content, and leaves the menu of N4 as it was', async () => {
+it('groups what N3 and N4 offer by content', async () => {
   vi.mocked(getMyCourses).mockResolvedValue([course(42, { courseName: 'Tiếng Nhật N3' }), course(4, { courseName: 'Tiếng Nhật N4' })])
   await open()
   const [n3, n4] = wrapper!.findAll('.course-sections')
-  expect(n3!.findAll('.course-group').map(group => [group.find('.group-toggle').exists() ? group.get('.group-toggle').text() : '', group.findAll('.course-section').length])).toEqual([
+  for (const menu of [n3, n4]) expect(menu!.findAll('.course-group').map(group => [group.find('.group-toggle').exists() ? group.get('.group-toggle').text() : '', group.findAll('.course-section').length])).toEqual([
     ['', 1], ['Từ vựng & Kanji', 3], ['Ngữ pháp & Viết', 2], ['Nghe & Nói', 3], ['Trò chơi', 7],
   ])
-  expect(n4!.find('.group-toggle').exists()).toBe(false)
-  const names = (list: typeof n3) => list!.findAll('.course-section').slice(1).map(link => link.text()).sort()
-  expect(names(n3)).toEqual(names(n4))
 })
 
 it('opens and closes a group of N3, and opens the one of the current page', async () => {

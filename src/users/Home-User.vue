@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { saveLearningPosition } from '@/api/learningPosition'
 import { getMyCourses, getDashboard, type MyCourse, type StudyDashboard as DashboardData } from '@/api/study'
+import { courseEntry } from '@/services/seaCourse'
 import StudyDashboard from './StudyDashboard.vue'
 import './studyPages.css'
 
@@ -30,8 +31,7 @@ async function continueCourse(course: MyCourse) {
   opening.value = true; error.value = ''
   try {
     if (!course.startedAt) await saveLearningPosition(course.courseId)
-    if (course.lastBookId) await router.push({ name: 'CourseBookDetail', params: { bookId: course.lastBookId }, query: { courseId: String(course.courseId), ...(course.lastLessonId ? { lessonId: String(course.lastLessonId) } : {}) } })
-    else await router.push({ name: 'CourseBooks', params: { courseId: course.courseId } })
+    await router.push(courseEntry(course))
   } catch { error.value = 'Không mở được khóa học. Hãy thử lại.' }
   finally { opening.value = false }
 }

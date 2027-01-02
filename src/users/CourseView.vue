@@ -7,6 +7,7 @@ import { useAuthState } from "@/services/authState"
 import {gatewayUrl, publicClient} from "@/api/authApi"
 import { saveLearningPosition } from '@/api/learningPosition'
 import { apiErrorMessage } from '@/services/apiError'
+import { courseEntry } from '@/services/seaCourse'
 
 const router = useRouter()
 const route = useRoute()
@@ -33,6 +34,7 @@ interface Course {
 
 interface MyCourse {
   courseId: number
+  courseName: string
   packageId?: number | null
   expiredAt: string
   startedAt: string | null
@@ -222,18 +224,7 @@ const continueLearning = async (courseId: number) => {
       await saveLearningPosition(courseId)
       course.startedAt = new Date().toISOString()
     }
-    if (course.lastBookId) {
-      await router.push({
-        name: 'CourseBookDetail',
-        params: { bookId: course.lastBookId },
-        query: {
-          courseId: String(courseId),
-          ...(course.lastLessonId ? { lessonId: String(course.lastLessonId) } : {})
-        }
-      })
-    } else {
-      await router.push({ name: 'CourseBooks', params: { courseId } })
-    }
+    await router.push(courseEntry(course))
   } catch (error) {
     console.error(error)
     loadError.value = 'Không thể mở khóa học. Vui lòng thử lại.'

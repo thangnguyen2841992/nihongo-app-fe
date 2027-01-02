@@ -1,18 +1,21 @@
 import { gatewayUrl } from '@/api/authApi'
 import type { RealmView, TestRules, TrialView } from '@/api/cultivation'
 import type { BeastKind, BossState } from '@/api/game'
+import type { RegionId } from '@/services/seaCourse'
 
 /**
  * "Loạn Tinh Hải": the lessons of a course as islands, the weekly boss as the beast of the sea, the cores of those
  * beaten, and "Hư Thiên Điện", a palace open at weekends. All of it is read from what the learner has done.
  */
 export interface SeaLesson { lessonId: number; bookId: number | null; name: string; done: boolean }
+/** The beasts of Thiên Nam live on land. */
+export type GuardKind = BeastKind | 'wolf' | 'ape' | 'serpent' | 'eagle'
 /**
- * The beast that guards an island of N3, beaten in a battle (`fought`) and in a conversation (`talked`), both about the
+ * The beast that guards an island of N3 or a stop of N4, beaten in a battle (`fought`) and in a conversation (`talked`), both about the
  * island's own lessons. `awake`: those are finished, and it can be faced now. `talk`: title of the conversation.
  */
 export interface IslandBeast {
-  number: number; name: string; kind: BeastKind; awake: boolean; fought: boolean; talked: boolean; beaten: boolean
+  number: number; name: string; kind: GuardKind; awake: boolean; fought: boolean; talked: boolean; beaten: boolean
   questions: number; pass: number; minutes: number; talk: string; talkLines: number; talkPatterns: number
 }
 export interface Island {
@@ -44,10 +47,15 @@ export interface Palace {
   shield: number; minutes: number; active: TrialView | null
 }
 /**
- * "Bế quan", the test after the last island. `ready`: every lesson is finished and every beast beaten; `target`: the realm it opens, null for a
+ * The test after the last beast: "bế quan" in N3, the teleport array in N4. `ready`: every lesson is finished and every beast beaten; `target`: the realm it opens, null for a
  * learner already there; `bonus`: percent it adds to the study of that realm.
  */
 export interface Seclusion extends TestRules { ready: boolean; passed: boolean; target: string | null; bonus: number; active: TrialView | null }
+/**
+ * The region the course is studied in. `closed`: what opens its lessons, null when they are open; `teleportCourse`: the
+ * learner's N4 course, when its teleport array is what opens them.
+ */
+export interface SeaRegion { id: RegionId; name: string; level: string; closed: 'DUNGEON' | 'TELEPORT' | null; teleportCourse: number | null; closing: 'SECLUSION' | 'TELEPORT' }
 export interface StarSea {
   realm: RealmView
   /** The realm that may sail; `open`: the learner has it. */
@@ -58,8 +66,10 @@ export interface StarSea {
   cores: BeastCore[]
   palace: Palace
   treasures: Treasure[]
-  /** Only in N3, once the sea is open. */
+  /** Only in N4 and N3, once their lessons are open. */
   seclusion?: Seclusion | null
+  /** Null in the other courses; missing from older servers. */
+  region?: SeaRegion | null
 }
 
 export const getStarSea = async (courseId?: number) =>

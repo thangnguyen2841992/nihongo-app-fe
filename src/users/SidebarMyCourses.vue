@@ -4,7 +4,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { getMyCourses, type MyCourse } from '@/api/study'
 import { saveLearningPosition } from '@/api/learningPosition'
 import { useAuthState } from '@/services/authState'
-import { isSeaCourse, seaCourseRoute } from '@/services/seaCourse'
+import { courseEntry, courseRegion, isSeaCourse, REGIONS, seaCourseRoute } from '@/services/seaCourse'
 
 const emit = defineEmits<{ navigate: [] }>()
 const { isAuthenticated, userEmail, userRole } = useAuthState()
@@ -26,31 +26,16 @@ const activeCourses = computed(() =>
 function recent(course: MyCourse) {
   return Date.parse(course.lastStudiedAt || course.startedAt || course.enrolledAt) || 0
 }
-function destination(course: MyCourse) {
-  return course.lastBookId
-    ? {
-        name: 'CourseBookDetail',
-        params: { bookId: course.lastBookId },
-        query: {
-          courseId: String(course.courseId),
-          ...(course.lastLessonId ? { lessonId: String(course.lastLessonId) } : {}),
-        },
-      }
-    : { name: 'CourseBooks', params: { courseId: course.courseId } }
-}
 function isCurrent(course: MyCourse) {
   return Number(route.query.courseId || route.params.courseId) === course.courseId
 }
-// N3 and N4 courses have their textbook (N3 as a map), vocabulary flashcards and listening sections.
-function hasSections(course: MyCourse) {
-  return /\bN\s*[34]\b/i.test(course.courseName.normalize('NFKC'))
-}
+// N3 and N4 courses have their textbook as a map, vocabulary flashcards and listening sections.
+const hasSections = (course: MyCourse) => isSeaCourse(course.courseName)
 function sections(course: MyCourse) {
   const params = { courseId: course.courseId }
+  const region = courseRegion(course.courseName) ?? 'LOAN_TINH_HAI'
   return [
-    isSeaCourse(course.courseName)
-      ? { name: 'course-star-sea', label: 'TRY! N3 · Loạn Tinh Hải', icon: 'bi-water', to: seaCourseRoute(course.courseId) }
-      : { name: 'CourseBooks', label: 'Giáo trình sách', icon: 'bi-journal-bookmark', to: { name: 'CourseBooks', params } },
+    { name: 'course-star-sea', label: `${REGIONS[region].book} · ${REGIONS[region].name}`, icon: region === 'THIEN_NAM' ? 'bi-signpost-split' : 'bi-water', to: seaCourseRoute(course.courseId) },
     { name: 'course-vocabulary-flashcards', label: 'Flashcard từ vựng', icon: 'bi-card-text', to: { name: 'course-vocabulary-flashcards', params } },
     { name: 'course-vocabulary-quiz', label: 'Kiểm tra từ vựng', icon: 'bi-ui-checks', to: { name: 'course-vocabulary-quiz', params } },
     { name: 'course-grammar-quiz', label: 'Kiểm tra ngữ pháp', icon: 'bi-spellcheck', to: { name: 'course-grammar-quiz', params } },
@@ -70,8 +55,8 @@ function sections(course: MyCourse) {
 }
 type Section = ReturnType<typeof sections>[number]
 interface SectionGroup { id: string; label?: string; icon?: string; items: Section[] }
-/** What N3 offers besides its map, by content. */
-const SEA_GROUPS = [
+/** What a course offers besides its map, by content. */
+const SECTION_GROUPS = [
   { id: 'words', label: 'Từ vựng & Kanji', icon: 'bi-card-text', names: ['course-vocabulary-flashcards', 'course-vocabulary-quiz', 'course-kanji-writing'] },
   { id: 'grammar', label: 'Ngữ pháp & Viết', icon: 'bi-spellcheck', names: ['course-grammar-quiz', 'course-writing'] },
   { id: 'speaking', label: 'Nghe & Nói', icon: 'bi-headphones', names: ['course-conversation-listening', 'course-ai-conversation', 'course-shadowing'] },
@@ -80,9 +65,8 @@ const SEA_GROUPS = [
 /** The sections of a course in groups; one without a label is always open. */
 function groups(course: MyCourse): SectionGroup[] {
   const all = sections(course)
-  if (!isSeaCourse(course.courseName)) return [{ id: 'all', items: all }]
-  const grouped = SEA_GROUPS.map(({ names, ...group }) => ({ ...group, items: names.flatMap(name => all.filter(section => section.name === name)) }))
-  return [{ id: 'main', items: all.filter(section => !SEA_GROUPS.some(group => group.names.includes(section.name))) }, ...grouped]
+  const grouped = SECTION_GROUPS.map(({ names, ...group }) => ({ ...group, items: names.flatMap(name => all.filter(section => section.name === name)) }))
+  return [{ id: 'main', items: all.filter(section => !SECTION_GROUPS.some(group => group.names.includes(section.name))) }, ...grouped]
 }
 const menuId = useId()
 const groupKey = (course: MyCourse, group: SectionGroup) => `${course.courseId}-${group.id}`
@@ -96,7 +80,7 @@ const currentGroup = computed(() => {
 })
 watch(currentGroup, (key) => { if (key) expanded[key] = true }, { immediate: true })
 function isSectionCurrent(course: MyCourse, name: string) {
-  return isCurrent(course) && (route.name === name || (['CourseBooks', 'course-star-sea'].includes(name)
+  return isCurrent(course) && (route.name === name || (name === 'course-star-sea'
     && ['CourseBookDetail', 'course-lesson-exercises'].includes(String(route.name))))
 }
 function progress(course: MyCourse) {
@@ -158,7 +142,7 @@ async function openCourse(event: MouseEvent, course: MyCourse, target?: RouteLoc
     if (!isOwner()) return
     if (!course.startedAt) course.startedAt = new Date().toISOString()
     if (!isLatest()) return
-    await router.push(target ?? destination(course))
+    await router.push(target ?? courseEntry(course))
     if (isLatest()) emit('navigate')
   } catch {
     if (isLatest())
@@ -212,7 +196,7 @@ onBeforeUnmount(() => {
     <ul v-if="activeCourses.length" class="quick-courses">
       <li v-for="course in activeCourses" :key="course.courseId">
         <a
-          :href="router.resolve(destination(course)).href"
+          :href="router.resolve(courseEntry(course)).href"
           class="quick-course"
           :class="{ selected: isCurrent(course) }"
           :aria-current="isCurrent(course) ? (hasSections(course) ? 'location' : 'page') : undefined"

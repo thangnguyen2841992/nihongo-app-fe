@@ -5,7 +5,8 @@ import {
   answerTrial, getCultivation, nextTrialQuestion, startTrial, TRIAL_ROUTES, type Dungeon, type RealmView, type StageTest, type TrialAnswer, type TrialQuestion, type TrialResult, type TrialType, type TrialView,
 } from '@/api/cultivation'
 import { getStarSea, type IslandBeast, type Treasure } from '@/api/starSea'
-import { beastArt, treasureArt } from '@/services/starSeaArt'
+import { guardArt, treasureArt } from '@/services/starSeaArt'
+import { REGIONS, regionOfBeast } from '@/services/seaCourse'
 import { gameToday, refreshToday } from '@/api/game'
 import { apiErrorMessage, apiErrorResponse } from '@/services/apiError'
 import RealmBreakthrough from '@/components/game/RealmBreakthrough.vue'
@@ -18,7 +19,8 @@ import './studyPages.css'
 
 /**
  * One cultivation test: into the next stage, a tribulation ("thiên kiếp"), the dungeon ("phó bản Luyện Khí"), the
- * seclusion ("bế quan") after the sea of N3, the battle with the beast of one of its islands, or the climb of "Hư Thiên Điện". The server asks, times and grades; this page
+ * seclusion ("bế quan") after the sea of N3, the teleport array after the land of N4, the battle with the beast of one of
+ * their places, or the climb of "Hư Thiên Điện". The server asks, times and grades; this page
  * only shows (or plays) a question at a time. A tribulation, the dungeon, the palace and a battle judge each answer at once.
  */
 /** Questions on each floor of the palace. */
@@ -36,7 +38,9 @@ const type = computed(() => (Object.keys(TRIAL_ROUTES) as TrialType[]).find(key 
 const tribulation = computed(() => type.value === 'TRIBULATION')
 const palace = computed(() => type.value === 'VOID_PALACE')
 const dungeon = computed(() => type.value === 'DUNGEON')
-const seclusion = computed(() => type.value === 'SECLUSION')
+const teleport = computed(() => type.value === 'TELEPORT')
+/** The closing test of N3 or N4. */
+const seclusion = computed(() => type.value === 'SECLUSION' || teleport.value)
 const battle = computed(() => type.value === 'ISLAND')
 /** Every answer is judged at once, and one mistake too many ends the test. */
 const live = computed(() => tribulation.value || dungeon.value || palace.value || battle.value)
@@ -69,14 +73,20 @@ const lastGuard = ref(false)
 const health = computed(() => (trial.value ? trial.value.total - maxWrong.value : 0))
 const hits = computed(() => (question.value ? question.value.index + (feedback.value ? 1 : 0) - wrong.value : 0))
 const title = computed(() => {
-  if (battle.value) return trial.value?.target ?? guard.value?.name ?? 'Yêu thú canh đảo'
+  if (battle.value) return trial.value?.target ?? guard.value?.name ?? 'Trận đánh yêu thú'
   if (palace.value) return 'Hư Thiên Điện'
   if (dungeon.value) return 'Phó bản Luyện Khí'
+  if (teleport.value) return 'Cổ truyền tống trận'
   if (seclusion.value) return 'Bế quan'
   const goal = trial.value?.target ?? stage.value?.target
   return `${tribulation.value ? 'Thiên kiếp' : 'Kiểm tra'}${goal ? ` lên ${goal}` : ''}`
 })
 const result = ref<TrialResult | null>(null)
+/** The map this test belongs to. A battle resumed from elsewhere tells its level only at the end. */
+const region = computed(() => {
+  const land = teleport.value || (battle.value && (regionOfBeast(Number(route.query.beast)) === 'THIEN_NAM' || result.value?.levels[0]?.level === 'N4'))
+  return REGIONS[land ? 'THIEN_NAM' : 'LOAN_TINH_HAI']
+})
 /** The realm before this test, to tell whether the result opened a new one. */
 const before = ref<RealmView | null>(null)
 const celebrating = ref(false)
@@ -309,8 +319,8 @@ onBeforeUnmount(() => {
         </ul>
       </template>
       <template v-else-if="battle">
-        <img v-if="guard" class="guard-art" :src="beastArt[guard.kind]" alt="" />
-        <p>{{ guard?.questions ?? 15 }} câu chỉ hỏi những gì đã học ở đảo này: ngữ pháp, từ vựng và nghe, mỗi phần 5 câu.</p>
+        <img v-if="guard" class="guard-art" :src="guardArt[guard.kind]" alt="" />
+        <p>{{ guard?.questions ?? 15 }} câu chỉ hỏi những gì đã học ở {{ region.stop }} này: ngữ pháp, từ vựng và nghe, mỗi phần 5 câu.</p>
         <ul>
           <li>Mỗi câu đúng là một đòn, đủ {{ guard?.pass ?? 13 }} đòn thì yêu thú gục. Được sai 2 câu, sai câu thứ 3 là thua trận.</li>
           <li>Thua không mất gì, và đánh lại lúc nào cũng được.</li>
@@ -318,7 +328,8 @@ onBeforeUnmount(() => {
         </ul>
       </template>
       <template v-else-if="seclusion">
-        <p>20 câu về cả cấp N3, một nửa là câu nghe. Đậu thì tu vi N3 tăng, ai còn ở Trúc Cơ lên thẳng Kết Đan.</p>
+        <p v-if="teleport">20 câu về cả cấp N4, một nửa là câu nghe. Đậu thì truyền tống trận đưa bạn tới Loạn Tinh Hải để học N3, tu vi N4 tăng, ai còn ở Luyện Khí lên thẳng Trúc Cơ.</p>
+        <p v-else>20 câu về cả cấp N3, một nửa là câu nghe. Đậu thì tu vi N3 tăng, ai còn ở Trúc Cơ lên thẳng Kết Đan.</p>
         <ul>
           <li>Đạt khi đúng từ 19/20 câu. Kết quả có ở cuối bài.</li>
           <li>Trượt không mất gì, và thử lại lúc nào cũng được.</li>
@@ -348,7 +359,7 @@ onBeforeUnmount(() => {
 
     <section v-else-if="question" class="study-panel" aria-labelledby="trial-q">
       <div v-if="battle" class="guard-bar">
-        <img v-if="guard" :src="beastArt[guard.kind]" :class="{ hit: feedback?.correct }" alt="" />
+        <img v-if="guard" :src="guardArt[guard.kind]" :class="{ hit: feedback?.correct }" alt="" />
         <div><span>Yêu thú còn {{ health - hits }}/{{ health }} máu</span><div class="study-progress hp" aria-hidden="true"><span :style="{ width: `${((health - hits) / health) * 100}%` }"></span></div></div>
       </div>
       <div class="play-meta">
@@ -404,17 +415,19 @@ onBeforeUnmount(() => {
           <p v-else>Đúng {{ result.correct }} câu. Xem lại các câu sai bên dưới rồi vào lại lúc nào cũng được.</p>
         </template>
         <template v-else-if="battle">
-          <img v-if="guard" class="guard-art" :class="{ beaten: result.passed && guard.talked }" :src="beastArt[guard.kind]" alt="" />
+          <img v-if="guard" class="guard-art" :class="{ beaten: result.passed && guard.talked }" :src="guardArt[guard.kind]" alt="" />
           <h2>{{ !result.passed ? `${title} vẫn đứng vững` : guard?.talked ? `Đã hạ ${title}!` : `Thắng trận với ${title}!` }}</h2>
           <template v-if="result.passed">
-            <p v-if="guard?.talked">{{ lastGuard ? 'Bạn đã chinh phục đảo cuối cùng. Về hải đồ để bế quan.' : 'Bạn đã chinh phục đảo này, đảo kế tiếp đã mở.' }}</p>
-            <p v-else>Còn bài hội thoại của đảo này. Qua nốt thì {{ lastGuard ? 'bế quan' : 'đảo kế tiếp' }} mới mở.</p>
+            <p v-if="guard?.talked">{{ lastGuard ? `Bạn đã chinh phục ${region.stop} cuối cùng. Về bản đồ để ${region.close}.` : `Bạn đã chinh phục ${region.stop} này, ${region.stop} kế tiếp đã mở.` }}</p>
+            <p v-else>Còn bài hội thoại của {{ region.stop }} này. Qua nốt thì {{ lastGuard ? region.level === 'N4' ? 'truyền tống trận' : 'bế quan' : `${region.stop} kế tiếp` }} mới mở.</p>
           </template>
           <p v-else>Đúng {{ result.correct }} câu. Xem lại các câu sai bên dưới rồi đánh lại lúc nào cũng được.</p>
         </template>
         <template v-else-if="seclusion">
-          <h2>{{ !result.passed ? 'Chưa xuất quan được' : ascended ? `Xuất quan! Bạn đã lên ${result.realm.name}` : 'Xuất quan! Tu vi N3 đã tăng' }}</h2>
+          <h2 v-if="teleport">{{ !result.passed ? 'Trận pháp chưa sáng' : ascended ? `Truyền tống trận đã sáng! Bạn đã lên ${result.realm.name}` : 'Truyền tống trận đã sáng! Tu vi N4 đã tăng' }}</h2>
+          <h2 v-else>{{ !result.passed ? 'Chưa xuất quan được' : ascended ? `Xuất quan! Bạn đã lên ${result.realm.name}` : 'Xuất quan! Tu vi N3 đã tăng' }}</h2>
           <p>Đúng {{ result.correct }}/{{ result.total }} câu{{ oralScore }}. Hiện tại: <b>{{ result.realm.fullName }}</b>, {{ result.realm.percent }}% tu vi.</p>
+          <p v-if="teleport && result.passed">Đường tới Loạn Tinh Hải đã thông, khóa N3 đã mở cho bạn.</p>
           <p v-if="!result.passed">Tu vi vẫn giữ nguyên. Xem lại các câu sai bên dưới rồi thử lại lúc nào cũng được.</p>
         </template>
         <template v-else>
@@ -424,7 +437,7 @@ onBeforeUnmount(() => {
         </template>
         <div class="study-actions">
           <RouterLink v-if="battle && result.passed && guard && !guard.talked" class="study-button to-talk" :to="{ name: 'course-ai-conversation', params: { courseId: String(route.query.course) }, query: { beast: String(guard.number) } }">Vào hội thoại</RouterLink>
-          <RouterLink class="study-button back" :class="{ ghost: battle && result.passed && guard && !guard.talked }" :to="home">{{ palace || battle || route.query.course ? 'Về Loạn Tinh Hải' : 'Về trang Tu luyện' }}</RouterLink>
+          <RouterLink class="study-button back" :class="{ ghost: battle && result.passed && guard && !guard.talked }" :to="home">{{ palace || battle || route.query.course ? `Về ${region.name}` : 'Về trang Tu luyện' }}</RouterLink>
           <button v-if="ascended" type="button" class="study-button ghost replay" @click="celebrating = true">Xem lại khoảnh khắc đột phá</button>
         </div>
       </section>

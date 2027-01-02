@@ -25,8 +25,8 @@ export interface RealmView {
   levelXp: number
   nextLevelXp: number
 }
-/** VOID_PALACE: the weekend's climb of "Loạn Tinh Hải"; it opens no realm. SECLUSION: "bế quan", after its last N3 island. ISLAND: the beast of one. */
-export type TrialType = 'DUNGEON' | 'TRIBULATION' | 'STAGE_MIDDLE' | 'STAGE_LATE' | 'VOID_PALACE' | 'SECLUSION' | 'ISLAND'
+/** VOID_PALACE: the weekend's climb of "Loạn Tinh Hải"; it opens no realm. SECLUSION: "bế quan", after its last N3 island. TELEPORT: the array at the end of "Thiên Nam" (N4). ISLAND: the beast of an island or stop. */
+export type TrialType = 'DUNGEON' | 'TRIBULATION' | 'STAGE_MIDDLE' | 'STAGE_LATE' | 'VOID_PALACE' | 'SECLUSION' | 'TELEPORT' | 'ISLAND'
 export interface TrialView { id: string; type: TrialType; position: number; total: number; wrong: number; target: string | null }
 /** One kind of study that fills the realm. */
 export interface StudyPart { code: string; title: string; unit: string; weight: number; done: number; total: number }
@@ -74,7 +74,7 @@ export const trialSpeechPath = (id: string, index: number) => `${base}/trials/${
 export const speechSamplePath = `${base}/speech-sample`
 
 /** Route parameter of the test page for each kind of test. */
-export const TRIAL_ROUTES = { TRIBULATION: 'tribulation', DUNGEON: 'dungeon', STAGE_MIDDLE: 'middle', STAGE_LATE: 'late', VOID_PALACE: 'palace', SECLUSION: 'seclusion', ISLAND: 'island' } as const
+export const TRIAL_ROUTES = { TRIBULATION: 'tribulation', DUNGEON: 'dungeon', STAGE_MIDDLE: 'middle', STAGE_LATE: 'late', VOID_PALACE: 'palace', SECLUSION: 'seclusion', TELEPORT: 'teleport', ISLAND: 'island' } as const
 /** `spoken`: the browser wrote `choice` down from the learner's voice. */
 export const answerTrial = async (id: string, index: number, choice: string, spoken = false) =>
   (await gatewayUrl.post<TrialAnswer>(`${base}/trials/${id}/answers`, spoken ? { index, choice, spoken } : { index, choice })).data

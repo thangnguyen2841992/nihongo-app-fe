@@ -3,6 +3,7 @@ import {computed, onMounted, ref} from "vue"
 import {gatewayUrl} from "@/api/authApi"
 import { useRouter } from "vue-router"
 import { saveLearningPosition } from '@/api/learningPosition'
+import { courseEntry } from '@/services/seaCourse'
 import './studyPages.css'
 
 interface MyCourse {
@@ -53,18 +54,7 @@ const openCourse = async (course: MyCourse) => {
       await saveLearningPosition(course.courseId)
       course.startedAt = new Date().toISOString()
     }
-    if (course.lastBookId) {
-      await router.push({
-        name: 'CourseBookDetail',
-        params: { bookId: course.lastBookId },
-        query: {
-          courseId: String(course.courseId),
-          ...(course.lastLessonId ? { lessonId: String(course.lastLessonId) } : {})
-        }
-      })
-    } else {
-      await router.push({ name: 'CourseBooks', params: { courseId: course.courseId } })
-    }
+    await router.push(courseEntry(course))
   } catch (error) {
     console.error(error)
     actionError.value = 'Không thể mở khóa học. Vui lòng thử lại.'

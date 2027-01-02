@@ -73,6 +73,76 @@ describe('on the map', () => {
   })
 })
 
+/** "Thiên Nam": the same map over the lessons of Minna no Nihongo, ending at the teleport array. */
+describe('in N4', () => {
+  const rules = { ready: false, passed: false, target: 'Trúc Cơ', questions: 20, pass: 19, minutes: 19, bonus: 20, active: null }
+  const region = { id: 'THIEN_NAM', name: 'Thiên Nam', level: 'N4', closed: null, teleportCourse: null, closing: 'TELEPORT' }
+  const wolf = (over: object = {}) => beast({ number: 101, name: 'Thanh Ngưu Sơn Lang', kind: 'wolf', ...over })
+  function land(first: object, closing: object = rules) {
+    const data = sea(first, 2, closing)
+    data.chart.courseName = 'Khóa học N4'
+    data.chart.islands[0]!.chapter = 'Bài 26–27'
+    return { ...data, open: false, realm: { ...realm, index: 0, name: 'Luyện Khí' }, region }
+  }
+  async function open(data: object, mine: object[] = []) {
+    mocks.get.mockImplementation(async (url: string) => ({ data: url.includes('star-sea') ? data : mine }))
+    const wrapper = mount(StarSeaView, { global: { stubs } })
+    await flushPromises()
+    return wrapper
+  }
+
+  it('is open from Luyện Khí and speaks of stops and lessons', async () => {
+    const wrapper = await open(land(wolf({ awake: true })))
+    expect(wrapper.get('h1').text()).toBe('Thiên Nam')
+    expect(wrapper.find('.gate').exists()).toBe(false)
+    expect(wrapper.findAll('button.island')[0]!.text()).toContain('Bài 26–27 · 2/2 bài')
+    expect(wrapper.get('.chapter').text()).toBe('Minna no Nihongo, bài 26–27')
+    expect(wrapper.get('.guard').text()).toContain('Yêu thú canh chặng đã thức dậy')
+    expect(link(wrapper.get('.fight')).query).toEqual({ course: '7', beast: '101' })
+    expect(wrapper.get('.island-info').text()).not.toContain('đảo')
+    expect(wrapper.find('#hu-thien-dien').exists() || wrapper.find('.city-links').exists()).toBe(false)
+  })
+  it('leads to the teleport array once every beast is beaten', async () => {
+    expect((await open(land(wolf({ awake: true })))).get('.seclusion').text()).toContain('Còn 2 yêu thú nữa thì mở')
+    const ready = await open(land(wolf({ beaten: true }), { ...rules, ready: true }))
+    expect(ready.get('.seclusion h2').text()).toBe('Khởi động truyền tống trận')
+    expect(link(ready.get('.seclude'))).toEqual({ name: 'trial', params: { type: 'teleport' }, query: { course: '7' } })
+  })
+  it.each([
+    ['the N3 course', [{ courseId: 9, courseName: 'N3 cũ', expiredAt: '2020-01-01' }, { courseId: 3, courseName: 'Khóa học N3', expiredAt: '2999-01-01' }], { name: 'course-star-sea', params: { courseId: '3' } }],
+    ['the shop, without one', [{ courseId: 7, courseName: 'Khóa học N4', expiredAt: '2999-01-01' }], '/courses'],
+  ])('once passed leads to %s', async (_, mine, to) => {
+    const wrapper = await open(land(wolf({ beaten: true }), { ...rules, passed: true }), mine)
+    expect(link(wrapper.get('.beyond'))).toEqual(to)
+  })
+  it('the sea sends an N4 learner back to the array, and others to the dungeon', async () => {
+    const closed = (reason: string, teleportCourse: number | null) => open({ ...sea(beast()), region: { ...region, id: 'LOAN_TINH_HAI', level: 'N3', closed: reason, teleportCourse } })
+    const back = await closed('TELEPORT', 4)
+    expect(link(back.get('.gate a'))).toEqual({ name: 'course-star-sea', params: { courseId: '4' } })
+    expect(back.find('button.island').exists() || back.find('.island-info').exists()).toBe(false)
+    expect(link((await closed('DUNGEON', null)).get('.gate a')).params).toEqual({ type: 'dungeon' })
+  })
+  it('the array tells what it opens', async () => {
+    const at = { ...realm, percent: 20 }
+    mocks.route.params = { type: 'teleport' }
+    mocks.route.query = { course: '7' }
+    mocks.get.mockResolvedValue({ data: { dungeon: null, active: null, realm: { ...realm, index: 0 }, stage: null } })
+    mocks.post.mockImplementation(async (url: string) => ({ data: url.endsWith('/trials') ? { id: 't', type: 'TELEPORT', position: 19, total: 20, wrong: 0, target: 'Cổ truyền tống trận' }
+      : url.endsWith('/next') ? { kind: 'CHOICE', index: 19, total: 20, prompt: '山', question: '?', promptLang: 'ja', optionLang: 'vi', options: ['a', 'b'], limitMs: 30000, remainingMs: 30000 }
+        : url.endsWith('/answers') ? { index: 19, correct: null, wrong: 0, result: { type: 'TELEPORT', passed: true, correct: 20, total: 20, realm: at, levels: [], mistakes: [] } } : { quests: [] } }))
+    const wrapper = mount(TrialView, { global: { stubs } })
+    await flushPromises()
+    expect(wrapper.get('.intro').text()).toContain('20 câu về cả cấp N4')
+    await wrapper.get('.trial-begin').trigger('click')
+    await flushPromises()
+    await new Promise((r) => setTimeout(r, 320))
+    await wrapper.get('.trial-option').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.result h2').text()).toBe('Truyền tống trận đã sáng! Bạn đã lên Trúc Cơ')
+    expect(wrapper.get('.result .back').text()).toBe('Về Thiên Nam')
+  })
+})
+
 describe('in battle', () => {
   async function fight(index: number, wrong: number, answer: object, over: object = {}) {
     mocks.route.params = { type: 'island' }

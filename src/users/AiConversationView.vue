@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { REGIONS, regionOfBeast } from '@/services/seaCourse'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { checkUnit } from '@/services/milestones'
@@ -158,8 +159,9 @@ async function start(sameAs?: Session) {
   }
 }
 
-/** The beast of an N3 island this page was opened for, from its map or after a battle. */
+/** The beast of an N3 island or an N4 stop this page was opened for, from its map or after a battle. */
 const beast = computed(() => Number(route.query.beast) || session.value?.duel?.beast || 0)
+const region = computed(() => REGIONS[regionOfBeast(beast.value)])
 const sea = computed(() => ({ name: 'course-star-sea', params: { courseId: courseId.value } }))
 const meeting = computed(() => !session.value && !!Number(route.query.beast))
 
@@ -351,13 +353,13 @@ onMounted(async () => {
       </div>
     </section>
 
-    <!-- Yêu thú canh đảo -->
+    <!-- Yêu thú canh đảo (N3) hoặc canh chặng (N4) -->
     <section v-else-if="meeting" class="study-panel talk-section meeting">
       <template v-if="actionError">
         <p class="study-error" role="alert">{{ actionError }}</p>
         <div class="study-actions">
           <button class="study-button" type="button" :disabled="!!busy" @click="meetBeast">Thử lại</button>
-          <RouterLink class="study-button secondary" :to="sea">Về Loạn Tinh Hải</RouterLink>
+          <RouterLink class="study-button secondary" :to="sea">Về {{ region.name }}</RouterLink>
         </div>
       </template>
       <div v-else class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span>Yêu thú đang chuẩn bị cuộc nói chuyện…</div>
@@ -453,10 +455,10 @@ onMounted(async () => {
         </div>
 
         <div v-if="session.duel" class="duel">
-          <p v-if="session.goalReached" class="duel-won" role="status">Bạn đã qua bài hội thoại của đảo này. <RouterLink :to="sea">Về Loạn Tinh Hải</RouterLink></p>
+          <p v-if="session.goalReached" class="duel-won" role="status">Bạn đã qua bài hội thoại của {{ region.stop }} này. <RouterLink :to="sea">Về {{ region.name }}</RouterLink></p>
           <p class="duel-count"><span>Câu đúng <b>{{ Math.min(session.duel.correct, session.duel.needCorrect) }}/{{ session.duel.needCorrect }}</b></span><span>Mẫu ngữ pháp đã dùng <b>{{ Math.min(session.duel.used, session.duel.needUsed) }}/{{ session.duel.needUsed }}</b></span></p>
           <details open>
-            <summary>Ngữ pháp của đảo</summary>
+            <summary>Ngữ pháp của {{ region.stop }}</summary>
             <ul>
               <li v-for="item in session.duel.patterns" :key="item.pattern" :class="{ used: item.used }"><i v-if="item.used" class="bi bi-check-circle-fill" aria-hidden="true"></i><span lang="ja">{{ item.pattern }}</span><small>{{ item.meaning }}</small><span v-if="item.used" class="visually-hidden">(đã dùng)</span></li>
             </ul>
@@ -557,7 +559,7 @@ onMounted(async () => {
           <div class="chat-footer">
             <span class="talk-quota">Còn {{ leftToday(session) }}/{{ session.dailyLimit }} câu hôm nay</span>
             <div class="study-actions">
-              <RouterLink v-if="session.duel" class="study-button secondary" :to="sea">Về Loạn Tinh Hải</RouterLink>
+              <RouterLink v-if="session.duel" class="study-button secondary" :to="sea">Về {{ region.name }}</RouterLink>
               <button v-else class="study-button secondary" type="button" :disabled="!!busy" @click="leaveSession">Chọn tình huống khác</button>
               <button class="study-button" type="button" :disabled="!!busy" @click="finish">
                 {{ busy === 'finish' ? 'Đang tổng kết…' : 'Kết thúc & tổng kết' }}
@@ -620,7 +622,7 @@ onMounted(async () => {
         <p v-else>Bạn chưa nói câu nào trong buổi này nên chưa có nhận xét.</p>
 
         <div class="study-actions review-actions">
-          <RouterLink v-if="session.duel" class="study-button secondary" :to="sea">Về Loạn Tinh Hải</RouterLink>
+          <RouterLink v-if="session.duel" class="study-button secondary" :to="sea">Về {{ region.name }}</RouterLink>
           <button v-if="session.duel && !session.goalReached" class="study-button again" type="button" :disabled="!!busy" @click="meetBeast">{{ busy === 'start' ? 'AI đang chuẩn bị…' : 'Nói lại với yêu thú' }}</button>
           <button v-else-if="!session.duel" class="study-button" type="button" :disabled="!!busy" @click="start(session)">{{ busy === 'start' ? 'AI đang chuẩn bị…' : 'Luyện lại tình huống này' }}</button>
           <button v-if="!session.duel" class="study-button secondary" type="button" :disabled="!!busy" @click="leaveSession">Chọn tình huống khác</button>
