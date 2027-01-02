@@ -2,7 +2,8 @@ import { gatewayUrl } from '@/api/authApi'
 
 /**
  * Cultivation realms ("cảnh giới"), one per JLPT level: studying the level fills it, a test opens each of its stages, a
- * tribulation ("thiên kiếp") opens the next realm, and the entrance test ("thi vượt cấp") opens a higher one. The server asks, times and grades every test; a failed one can be taken again at once.
+ * tribulation ("thiên kiếp") opens the next realm, and the dungeon ("phó bản Luyện Khí") opens Trúc Cơ to newcomers with a
+ * higher course. The server asks, times and grades every test; a failed one can be taken again at once.
  */
 
 const base = '/api/nihongo-user/game'
@@ -24,17 +25,17 @@ export interface RealmView {
   levelXp: number
   nextLevelXp: number
 }
-/** VOID_PALACE: the weekend's climb of "Loạn Tinh Hải"; it opens no realm. */
-export type TrialType = 'PLACEMENT' | 'TRIBULATION' | 'STAGE_MIDDLE' | 'STAGE_LATE' | 'VOID_PALACE'
+/** VOID_PALACE: the weekend's climb of "Loạn Tinh Hải"; it opens no realm. SECLUSION: "bế quan", after its last N3 island. */
+export type TrialType = 'DUNGEON' | 'TRIBULATION' | 'STAGE_MIDDLE' | 'STAGE_LATE' | 'VOID_PALACE' | 'SECLUSION'
 export interface TrialView { id: string; type: TrialType; position: number; total: number; wrong: number; target: string | null }
 /** One kind of study that fills the realm. */
 export interface StudyPart { code: string; title: string; unit: string; weight: number; done: number; total: number }
 /** `pass`: how many of the `questions` must be right; `minutes`: the longest it takes. */
-interface TestRules { questions: number; pass: number; minutes: number }
+export interface TestRules { questions: number; pass: number; minutes: number }
 /** The test into the next stage of the realm, about `lessons`; `ready` from `percent` studied. */
 export interface StageTest extends TestRules { type: TrialType; target: string; lessons: string; percent: number; ready: boolean }
-/** The test into `target` (`realm` is its index): questions of `levels`. */
-export interface Entrance extends TestRules { realm: number; target: string; levels: string[] }
+/** "Phó bản Luyện Khí": questions of `level`, whatever is studied, open `target`. */
+export interface Dungeon extends TestRules { target: string; level: string }
 export interface CultivationState {
   realm: RealmView
   realms: string[]
@@ -45,8 +46,8 @@ export interface CultivationState {
   parts: StudyPart[]
   tribulationReady: boolean
   stage: StageTest | null
-  /** Entrance tests the learner may choose from, lowest first. */
-  entrances: Entrance[]
+  /** Null above the first realm and without a course of a higher level. */
+  dungeon: Dungeon | null
   active: TrialView | null
 }
 export interface TrialQuestion {
@@ -57,21 +58,21 @@ export interface TrialQuestion {
 }
 export interface TrialMistake { prompt: string; question: string; choice: string; expected: string; note: string; timedOut?: boolean }
 export interface TrialResult {
-  type: TrialType; passed: boolean; correct: number; total: number; placed: string | null; realm: RealmView
+  type: TrialType; passed: boolean; correct: number; total: number; realm: RealmView
   levels: { level: string; correct: number; total: number; oral: number; oralTotal: number }[]; mistakes: TrialMistake[]
 }
-/** `correct` is null except in a tribulation and the palace; `timedOut`: wrong because it came too late; `result`: with the last answer. */
+/** `correct` is null except in a tribulation, the dungeon and the palace; `timedOut`: wrong because it came too late; `result`: with the last answer. */
 export interface TrialAnswer { index: number; correct: boolean | null; timedOut?: boolean; wrong: number; result: TrialResult | null }
 
 export const getCultivation = async () => (await gatewayUrl.get<CultivationState>(`${base}/cultivation`)).data
-export const startTrial = async (type: TrialType, target?: number) => (await gatewayUrl.post<TrialView>(`${base}/trials`, { type, target })).data
+export const startTrial = async (type: TrialType) => (await gatewayUrl.post<TrialView>(`${base}/trials`, { type })).data
 export const nextTrialQuestion = async (id: string) => (await gatewayUrl.post<TrialQuestion>(`${base}/trials/${id}/next`)).data
 /** WAV audio of the heard question on screen, or its text as JSON while the voice engine is unavailable. */
 export const trialSpeechPath = (id: string, index: number) => `${base}/trials/${id}/speech?index=${index}`
 export const speechSamplePath = `${base}/speech-sample`
 
 /** Route parameter of the test page for each kind of test. */
-export const TRIAL_ROUTES = { TRIBULATION: 'tribulation', PLACEMENT: 'placement', STAGE_MIDDLE: 'middle', STAGE_LATE: 'late', VOID_PALACE: 'palace' } as const
+export const TRIAL_ROUTES = { TRIBULATION: 'tribulation', DUNGEON: 'dungeon', STAGE_MIDDLE: 'middle', STAGE_LATE: 'late', VOID_PALACE: 'palace', SECLUSION: 'seclusion' } as const
 /** `spoken`: the browser wrote `choice` down from the learner's voice. */
 export const answerTrial = async (id: string, index: number, choice: string, spoken = false) =>
   (await gatewayUrl.post<TrialAnswer>(`${base}/trials/${id}/answers`, spoken ? { index, choice, spoken } : { index, choice })).data

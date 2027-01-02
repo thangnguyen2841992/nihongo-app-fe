@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getMyCourses, type MyCourse } from '@/api/study'
 import { dateRange } from '@/api/game'
+import { TRIAL_ROUTES } from '@/api/cultivation'
 import { CORE_GRADES, getStarSea, seaPath, seaRoute, type Island, type StarSea } from '@/api/starSea'
 import { apiErrorMessage } from '@/services/apiError'
 import { beastArt, islandArt, treasureArt } from '@/services/starSeaArt'
@@ -11,7 +12,10 @@ import city from '@/assets/star-sea/city.svg'
 import palaceArt from '@/assets/star-sea/palace.svg'
 import './studyPages.css'
 
-/** "Loạn Tinh Hải": a map of the course's lessons, the beast of the week, and the palace that opens at weekends. */
+/**
+ * "Loạn Tinh Hải": a map of the course's lessons, the beast of the week, and the palace that opens at weekends. Opened
+ * from a course, it is that course's contents.
+ */
 const SHOWN_CORES = 12
 
 const route = useRoute()
@@ -24,9 +28,18 @@ const error = ref('')
 const chosen = ref<number | null>(null)
 const info = ref<HTMLElement>()
 let request = 0
+/** The course it was opened from; without one the learner chooses. */
+const ownCourse = computed(() => Number(route.params.courseId) || undefined)
 
 const settled = computed(() => route.query.settled === '1')
 const islands = computed(() => sea.value?.chart?.islands ?? [])
+/** The islands are the chapters of TRY! N3, and their lessons open at the entry realm. */
+const gated = computed(() => !!sea.value?.chart?.gated)
+/** A test that leads back to this map. */
+const testRoute = (type: 'DUNGEON' | 'SECLUSION') => ({ name: 'trial', params: { type: TRIAL_ROUTES[type] }, query: { course: String(sea.value?.chart?.courseId) } })
+/** "Bế quan": the test after the last island of N3. */
+const seclusion = computed(() => sea.value?.seclusion)
+const lessonsLeft = computed(() => (sea.value?.chart ? sea.value.chart.lessons - sea.value.chart.done : 0))
 const here = computed(() => {
   const at = islands.value.findIndex((i) => i.state === 'CURRENT')
   return at < 0 ? islands.value.length - 1 : at
@@ -57,9 +70,9 @@ async function choose(i: number) {
   info.value?.scrollIntoView?.({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
 }
 
-function lessonLink(island: Island) {
-  return island.nextBookId
-    ? { name: 'CourseBookDetail', params: { bookId: island.nextBookId }, query: { courseId: String(courseId.value), lessonId: String(island.nextLessonId) } }
+function lessonLink(bookId: number | null, lessonId: number | null) {
+  return bookId
+    ? { name: 'CourseBookDetail', params: { bookId }, query: { courseId: String(courseId.value), lessonId: String(lessonId) } }
     : { name: 'CourseBooks', params: { courseId: courseId.value } }
 }
 
@@ -68,7 +81,8 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    if (!courses.value.length) {
+    if (ownCourse.value) courseId.value = ownCourse.value
+    else if (!courses.value.length) {
       const list = await getMyCourses()
       const studied = (c: MyCourse) => Date.parse(c.lastStudiedAt || c.enrolledAt) || 0
       courses.value = list.filter((c) => Date.parse(c.expiredAt) > Date.now()).sort((a, b) => studied(b) - studied(a))
@@ -84,15 +98,21 @@ async function load() {
     if (mine === request) loading.value = false
   }
 }
-onMounted(load)
+watch(ownCourse, () => {
+  sea.value = null
+  courses.value = []
+  courseId.value = undefined
+  void load()
+}, { immediate: true })
 </script>
 
 <template>
   <main class="study-page sea-page">
     <header class="study-hero sea-hero">
-      <p class="study-eyebrow">Tu luyện ngoài biển</p>
+      <p class="study-eyebrow">{{ gated ? 'TRY! N3' : 'Tu luyện ngoài biển' }}</p>
       <h1>Loạn Tinh Hải</h1>
-      <p>Mỗi đảo là một chặng bài học. Học xong bài thì sương tan, thuyền đi tiếp. Dọc đường có yêu thú để săn, cuối tuần Hư Thiên Điện mở cửa.</p>
+      <p v-if="gated">Mỗi đảo là một chương của TRY! N3. Học xong cả chương thì sương tan, thuyền sang đảo kế tiếp.</p>
+      <p v-else>Mỗi đảo là một chặng bài học. Học xong bài thì sương tan, thuyền đi tiếp. Dọc đường có yêu thú để săn, cuối tuần Hư Thiên Điện mở cửa.</p>
       <label v-if="courses.length > 1" class="course-choice">Hải đồ của khóa
         <select v-model="courseId" :disabled="loading" @change="load">
           <option v-for="c in courses" :key="c.courseId" :value="c.courseId">{{ c.courseName }}</option>
@@ -104,7 +124,7 @@ onMounted(load)
     <div v-if="loading && !sea" class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span>Đang mở hải đồ…</div>
 
     <template v-if="sea && palace && beast">
-      <p v-if="settled" class="study-feedback" role="status">Lượt vào Hư Thiên Điện trước đã hết giờ. Câu chưa làm được tính là sai.</p>
+      <p v-if="settled" class="study-feedback" role="status">{{ ownCourse ? 'Bài thi' : 'Lượt vào Hư Thiên Điện trước' }} đã hết giờ. Câu chưa làm được tính là sai.</p>
 
       <section class="map-panel" :aria-label="`Hải đồ${sea.chart ? ` ${sea.chart.courseName}` : ''}`">
         <div class="map" :class="{ closed: !sea.open }" :style="{ '--rows': wide.rows, '--mrows': narrow.rows }">
@@ -124,7 +144,7 @@ onMounted(load)
             <img :src="islandArt[i % islandArt.length]" alt="" />
             <span class="mist" aria-hidden="true"></span>
             <strong>{{ island.name }}</strong>
-            <small>{{ island.done }}/{{ island.lessons }} bài<i v-if="island.state === 'CLEARED'" class="bi bi-check-circle-fill" aria-hidden="true"></i><span class="visually-hidden"> · {{ STATE_LABEL[island.state] }}</span></small>
+            <small><template v-if="island.chapter">Chương {{ i + 1 }} · </template>{{ island.done }}/{{ island.lessons }} bài<i v-if="island.state === 'CLEARED'" class="bi bi-check-circle-fill" aria-hidden="true"></i><span class="visually-hidden"> · {{ STATE_LABEL[island.state] }}</span></small>
           </component>
           <a href="#hu-thien-dien" class="place palace" :class="{ lit: palace.open }" :style="place(islands.length + 1)">
             <img :src="palaceArt" alt="" />
@@ -133,9 +153,16 @@ onMounted(load)
           </a>
 
           <div v-if="!sea.open" class="gate">
-            <h2>Biển còn phủ sương</h2>
-            <p>Cần cảnh giới {{ sea.entry }} để ra khơi. Bạn đang ở {{ sea.realm.fullName }}. Các bài học vẫn mở như thường.</p>
-            <RouterLink class="study-button" :to="{ name: 'cultivation' }">Tới trang Tu luyện</RouterLink>
+            <template v-if="gated">
+              <h2>Phó bản Luyện Khí</h2>
+              <p>Vượt phó bản để lên {{ sea.entry }} thì mới vào học N3 được. 20 câu N5, sai câu thứ 2 là bị đẩy ra. Vào lại lúc nào cũng được.</p>
+              <RouterLink class="study-button" :to="testRoute('DUNGEON')">Vào phó bản</RouterLink>
+            </template>
+            <template v-else>
+              <h2>Biển còn phủ sương</h2>
+              <p>Cần cảnh giới {{ sea.entry }} để ra khơi. Bạn đang ở {{ sea.realm.fullName }}. Các bài học vẫn mở như thường.</p>
+              <RouterLink class="study-button" :to="{ name: 'cultivation' }">Tới trang Tu luyện</RouterLink>
+            </template>
           </div>
         </div>
 
@@ -143,11 +170,17 @@ onMounted(load)
           <template v-if="selected">
             <div>
               <h2>{{ selected.name }} <span class="study-badge" :class="{ success: selected.state === 'CLEARED', warning: selected.state === 'FOG' }">{{ STATE_LABEL[selected.state] }}</span></h2>
-              <p>{{ selected.first }}<template v-if="selected.last !== selected.first"> đến {{ selected.last }}</template></p>
+              <p v-if="selected.chapter" class="chapter">Chương {{ islands.indexOf(selected) + 1 }}: {{ selected.chapter }}</p>
+              <ol v-if="selected.stops?.length" class="stops">
+                <li v-for="stop in selected.stops" :key="stop.lessonId">
+                  <RouterLink :to="lessonLink(stop.bookId, stop.lessonId)"><i class="bi" :class="stop.done ? 'bi-check-circle-fill' : 'bi-circle'" aria-hidden="true"></i>{{ stop.name }}<span v-if="stop.done" class="visually-hidden"> (đã xong)</span></RouterLink>
+                </li>
+              </ol>
+              <p v-else>{{ selected.first }}<template v-if="selected.last !== selected.first"> đến {{ selected.last }}</template></p>
               <div class="study-progress" aria-hidden="true"><span :style="{ width: `${(selected.done / selected.lessons) * 100}%` }"></span></div>
               <p class="study-meta">Đã xong {{ selected.done }}/{{ selected.lessons }} bài của đảo · cả khóa {{ sea.chart!.done }}/{{ sea.chart!.lessons }} bài</p>
             </div>
-            <RouterLink v-if="selected.nextLessonId" class="study-button sail" :to="lessonLink(selected)">{{ selected.state === 'CURRENT' ? 'Học tiếp' : 'Học bài ở đảo này' }}</RouterLink>
+            <RouterLink v-if="selected.nextLessonId" class="study-button sail" :to="lessonLink(selected.nextBookId, selected.nextLessonId)">{{ selected.state === 'CURRENT' ? 'Học tiếp' : 'Học bài ở đảo này' }}</RouterLink>
           </template>
           <template v-else-if="!sea.chart">
             <p>Bạn chưa có khóa học còn hạn nên hải đồ còn trống.</p>
@@ -165,6 +198,16 @@ onMounted(load)
           <RouterLink to="/user/game">Giải đấu</RouterLink>
           <RouterLink to="/user/friends">Bạn bè</RouterLink>
         </nav>
+      </section>
+
+      <section v-if="seclusion" class="study-panel seclusion" :class="{ lit: seclusion.ready || seclusion.active }" aria-labelledby="seclusion-title">
+        <h2 id="seclusion-title">Bế quan</h2>
+        <p v-if="seclusion.passed">Bạn đã xuất quan, tu vi N3 được cộng {{ seclusion.bonus }}%.</p>
+        <template v-else>
+          <p>Đi hết Loạn Tinh Hải thì bế quan để đột phá: {{ seclusion.questions }} câu N3, đúng từ {{ seclusion.pass }} câu. Đậu thì <template v-if="seclusion.target">lên thẳng {{ seclusion.target }} và </template>tu vi N3 được cộng {{ seclusion.bonus }}%.</p>
+          <RouterLink v-if="seclusion.active || seclusion.ready" class="study-button seclude" :to="testRoute('SECLUSION')">{{ seclusion.active ? 'Làm tiếp' : 'Bế quan' }}</RouterLink>
+          <p v-else-if="lessonsLeft" class="palace-state">Còn {{ lessonsLeft }} bài nữa thì mở.</p>
+        </template>
       </section>
 
       <div class="sea-grid">
@@ -272,6 +315,11 @@ button.place:hover > img:not(.boat) { transform: translateY(-3px); }
 .island-info > div { flex: 1 1 300px; min-width: 0; }
 .island-info h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 4px; color: var(--text-strong); font-size: 19px; font-weight: 700; }
 .island-info p { margin: 0 0 10px; color: var(--text-body); }
+.island-info .chapter { color: var(--text-strong); font-weight: 600; }
+.stops { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.stops a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--text-body); text-decoration: none; }
+.stops a:hover { border-color: var(--line-strong); background: var(--surface-2); color: var(--text-strong); }
+.stops .bi { color: var(--text-soft); } .stops .bi-check-circle-fill { color: var(--moss); }
 .island-info .study-meta { margin: 8px 0 0; }
 .city-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 0 22px 16px; color: var(--text-soft); font-size: 14px; }
 .city-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--jade); font-weight: 600; }
@@ -288,6 +336,7 @@ button.place:hover > img:not(.boat) { transform: translateY(-3px); }
 .floors li { display: flex; justify-content: space-between; width: calc(56% + var(--i, 0) * 11%); padding: 7px 14px; border: 1px solid #6f56b8; border-radius: 8px; background: #2a1d55; color: #efe7ff; font-size: 14px; }
 .floors li:nth-child(2) { --i: 1; } .floors li:nth-child(3) { --i: 2; } .floors li:nth-child(4) { --i: 3; } .floors li:nth-child(5) { --i: 4; }
 .study-panel.lit { border-color: #9a7be8; box-shadow: 0 0 26px rgb(154 123 232 / 35%); }
+.seclusion p:last-child { margin-bottom: 0; }
 .palace-state { color: var(--text-strong) !important; font-weight: 600; }
 
 .cores, .treasures { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px 12px; margin: 0; padding: 0; list-style: none; text-align: center; }

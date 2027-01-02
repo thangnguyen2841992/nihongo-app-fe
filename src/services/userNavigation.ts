@@ -13,7 +13,7 @@ export interface UserNavigationGroup {
 export const userNavigationGroups: UserNavigationGroup[] = [
   {
     id: 'study', icon: 'bi-book', label: 'Học tập', items: [
-      { to: '/user/my-courses', icon: 'bi-journals', label: 'Khóa học của tôi', relatedPaths: /^\/course\/(?:\d+(?:\/books)?|book\/\d+)\/?$/ },
+      { to: '/user/my-courses', icon: 'bi-journals', label: 'Khóa học của tôi', relatedPaths: /^\/course\/(?:\d+(?:\/(?:books|star-sea))?|book\/\d+)\/?$/ },
       { to: '/user/learning-plan', icon: 'bi-signpost', label: 'Lộ trình của tôi' },
       { to: '/user/notebook', icon: 'bi-journal-bookmark', label: 'Sổ tay' },
     ],

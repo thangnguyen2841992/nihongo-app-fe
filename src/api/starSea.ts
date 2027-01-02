@@ -1,11 +1,12 @@
 import { gatewayUrl } from '@/api/authApi'
-import type { RealmView, TrialView } from '@/api/cultivation'
+import type { RealmView, TestRules, TrialView } from '@/api/cultivation'
 import type { BeastKind, BossState } from '@/api/game'
 
 /**
  * "Loạn Tinh Hải": the lessons of a course as islands, the weekly boss as the beast of the sea, the cores of those
  * beaten, and "Hư Thiên Điện", a palace open at weekends. All of it is read from what the learner has done.
  */
+export interface SeaLesson { lessonId: number; bookId: number | null; name: string; done: boolean }
 export interface Island {
   name: string
   /** CURRENT: the first with a lesson left; VISITED: begun, further on; FOG: not reached. */
@@ -17,9 +18,13 @@ export interface Island {
   /** The first lesson not finished; null when all are. */
   nextLessonId: number | null
   nextBookId: number | null
+  /** Title of the textbook chapter the island stands for, if it is one. */
+  chapter?: string | null
+  /** The lessons, in a course studied from the map. */
+  stops?: SeaLesson[]
 }
-/** `islands` is null while the lessons cannot be read. */
-export interface SeaChart { courseId: number; courseName: string; lessons: number; done: number; islands: Island[] | null }
+/** `islands` is null while the lessons cannot be read; `gated`: the lessons stay closed until the learner may sail. */
+export interface SeaChart { courseId: number; courseName: string; lessons: number; done: number; islands: Island[] | null; gated?: boolean }
 export interface BeastCore { week: string; beast: string; kind: BeastKind; grade: 1 | 2 | 3 }
 export interface Treasure { code: string; name: string; description: string; count: number }
 /** `opens`: the first day of this weekend, or of the next; `floors`: the JLPT level of each. */
@@ -27,6 +32,11 @@ export interface Palace {
   open: boolean; opens: string; conquered: boolean; conquests: number; floors: string[]; perFloor: number
   shield: number; minutes: number; active: TrialView | null
 }
+/**
+ * "Bế quan", the test after the last island. `ready`: every lesson is finished; `target`: the realm it opens, null for a
+ * learner already there; `bonus`: percent it adds to the study of that realm.
+ */
+export interface Seclusion extends TestRules { ready: boolean; passed: boolean; target: string | null; bonus: number; active: TrialView | null }
 export interface StarSea {
   realm: RealmView
   /** The realm that may sail; `open`: the learner has it. */
@@ -37,6 +47,8 @@ export interface StarSea {
   cores: BeastCore[]
   palace: Palace
   treasures: Treasure[]
+  /** Only in N3, once the sea is open. */
+  seclusion?: Seclusion | null
 }
 
 export const getStarSea = async (courseId?: number) =>

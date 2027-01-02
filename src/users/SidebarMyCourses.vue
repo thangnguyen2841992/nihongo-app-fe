@@ -4,6 +4,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { getMyCourses, type MyCourse } from '@/api/study'
 import { saveLearningPosition } from '@/api/learningPosition'
 import { useAuthState } from '@/services/authState'
+import { isSeaCourse, seaCourseRoute } from '@/services/seaCourse'
 
 const emit = defineEmits<{ navigate: [] }>()
 const { isAuthenticated, userEmail, userRole } = useAuthState()
@@ -40,14 +41,16 @@ function destination(course: MyCourse) {
 function isCurrent(course: MyCourse) {
   return Number(route.query.courseId || route.params.courseId) === course.courseId
 }
-// N3 and N4 courses have their textbook, vocabulary flashcards and listening sections.
+// N3 and N4 courses have their textbook (N3 as a map), vocabulary flashcards and listening sections.
 function hasSections(course: MyCourse) {
   return /\bN\s*[34]\b/i.test(course.courseName.normalize('NFKC'))
 }
 function sections(course: MyCourse) {
   const params = { courseId: course.courseId }
   return [
-    { name: 'CourseBooks', label: 'Giáo trình sách', icon: 'bi-journal-bookmark', to: { name: 'CourseBooks', params } },
+    isSeaCourse(course.courseName)
+      ? { name: 'course-star-sea', label: 'TRY! N3 · Loạn Tinh Hải', icon: 'bi-water', to: seaCourseRoute(course.courseId) }
+      : { name: 'CourseBooks', label: 'Giáo trình sách', icon: 'bi-journal-bookmark', to: { name: 'CourseBooks', params } },
     { name: 'course-vocabulary-flashcards', label: 'Flashcard từ vựng', icon: 'bi-card-text', to: { name: 'course-vocabulary-flashcards', params } },
     { name: 'course-vocabulary-quiz', label: 'Kiểm tra từ vựng', icon: 'bi-ui-checks', to: { name: 'course-vocabulary-quiz', params } },
     { name: 'course-grammar-quiz', label: 'Kiểm tra ngữ pháp', icon: 'bi-spellcheck', to: { name: 'course-grammar-quiz', params } },
@@ -66,7 +69,7 @@ function sections(course: MyCourse) {
   ]
 }
 function isSectionCurrent(course: MyCourse, name: string) {
-  return isCurrent(course) && (route.name === name || (name === 'CourseBooks'
+  return isCurrent(course) && (route.name === name || (['CourseBooks', 'course-star-sea'].includes(name)
     && ['CourseBookDetail', 'course-lesson-exercises'].includes(String(route.name))))
 }
 function progress(course: MyCourse) {

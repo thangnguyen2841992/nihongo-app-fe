@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { gatewayUrl } from '@/api/authApi'
+import { findSeaCourse, seaCourseRoute } from '@/services/seaCourse'
 import './studyPages.css'
 
 interface BookImage { imageId: number; imgUrl: string }
@@ -19,9 +20,13 @@ const deckLevel = computed(() => ['N3', 'N4'].find(level => books.value.some(boo
 async function loadBooks() {
   loading.value = true
   error.value = ''
-  try { books.value = (await gatewayUrl.get(`/api/nihongo-user/getBooksByLevel/${courseId.value}`)).data }
-  catch { error.value = 'Không tải được danh sách giáo trình. Vui lòng thử lại.' }
-  finally { loading.value = false }
+  const id = courseId.value
+  const [sea, list] = await Promise.allSettled([findSeaCourse(id), gatewayUrl.get(`/api/nihongo-user/getBooksByLevel/${id}`)])
+  // Links "back to the course" all lead here.
+  if (sea.status === 'fulfilled' && sea.value) return void router.replace(seaCourseRoute(id))
+  if (list.status === 'fulfilled') books.value = list.value.data
+  else error.value = 'Không tải được danh sách giáo trình. Vui lòng thử lại.'
+  loading.value = false
 }
 
 function openBook(bookId: number) {

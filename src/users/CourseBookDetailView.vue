@@ -9,6 +9,8 @@ import { useAuthState } from '@/services/authState'
 
 import {gatewayUrl} from "@/api/authApi.ts"
 import { saveLearningPosition } from '@/api/learningPosition'
+import { apiErrorResponse } from '@/services/apiError'
+import { findSeaCourse, seaCourseRoute } from '@/services/seaCourse'
 import GrammarNotes from '@/components/GrammarNotes.vue'
 import LessonCompletionButton from '@/users/LessonCompletionButton.vue'
 import ContentReport from '@/components/operations/ContentReport.vue'
@@ -345,6 +347,12 @@ const fetchBook =
 
       if (disposed) return
       console.error(e)
+      // A book taken out of N3, or N3 still closed to this learner: the map tells which and leads on.
+      if ([403, 404].includes(apiErrorResponse(e)?.status ?? 0) && courseId > 0 && await findSeaCourse(courseId)) {
+        if (!disposed) void router.replace(seaCourseRoute(courseId))
+        return
+      }
+      if (disposed) return
       pageError.value = "Không tải được thông tin sách. Vui lòng thử lại."
     }
   }

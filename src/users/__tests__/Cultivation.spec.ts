@@ -3,7 +3,6 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import CultivationView from '../CultivationView.vue'
 import TrialView from '../TrialView.vue'
 import { gameToday, type GameToday } from '@/api/game'
-import PlacementCard from '@/components/game/PlacementCard.vue'
 
 const mocks = vi.hoisted(() => ({ start: vi.fn(), get: vi.fn(), post: vi.fn(), push: vi.fn(), mic: { supported: true }, route: { params: {} as Record<string, string>, query: {} as Record<string, string> } }))
 vi.mock('@/api/authApi', () => ({ gatewayUrl: { get: mocks.get, post: mocks.post } }))
@@ -33,11 +32,10 @@ const realm = { index: 0, name: 'Luyện Khí', fullName: 'Luyện Khí tầng 5
 const perfected = { ...realm, fullName: 'Luyện Khí tầng 13 · viên mãn', shortName: 'Luyện Khí 13', perfected: true, stage: 13, percent: 92, levelXp: 6, nextLevelXp: 6 }
 const opened = { ...realm, index: 1, name: 'Trúc Cơ', fullName: 'Trúc Cơ sơ kỳ', shortName: 'Trúc Cơ sơ', stage: 1, percent: 0, levelXp: 0, nextLevelXp: 35 }
 const parts = [{ code: 'LESSONS', title: 'Bài học', unit: 'bài', weight: 50, done: 10, total: 20 }, { code: 'SHADOWING', title: 'Shadowing', unit: 'câu', weight: 15, done: 75, total: 150 }]
-const lower = { realm: 1, target: 'Trúc Cơ', levels: ['N5'], questions: 20, pass: 19, minutes: 19 }
-const entrance = { realm: 2, target: 'Kết Đan', levels: ['N5', 'N4'], questions: 40, pass: 38, minutes: 37 }
+const dungeon = { target: 'Trúc Cơ', level: 'N5', questions: 20, pass: 19, minutes: 19 }
 const stage = { type: 'STAGE_MIDDLE', target: 'Trúc Cơ trung kỳ', lessons: 'Bài 26–34', percent: 35, questions: 20, pass: 19, minutes: 19, ready: true }
 const state = { realm, realms: ['Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần'], nextRealm: 'Trúc Cơ', level: 'N5', study: 'READY', parts,
-  tribulationReady: false, stage: null, entrances: [] as object[], active: null }
+  tribulationReady: false, stage: null, dungeon: null as object | null, active: null }
 const stubs = { RouterLink: { props: ['to'], template: '<a :href="JSON.stringify(to)"><slot /></a>' }, JapaneseText: { props: ['text'], template: '<span>{{ text }}</span>' } }
 const mistake = { prompt: '経験', question: 'Chữ Hán này đọc là gì?', choice: 'けいげん', expected: 'けいけん', note: '経験 けいけん – kinh nghiệm' }
 
@@ -94,9 +92,9 @@ describe('CultivationView', () => {
   })
 
   it('resumes an unfinished trial instead of offering another', async () => {
-    const wrapper = await open({ realm: perfected, entrances: [entrance], active: { id: 't', type: 'TRIBULATION', position: 3, total: 10, wrong: 1, target: 'Trúc Cơ' } })
+    const wrapper = await open({ realm: perfected, dungeon, active: { id: 't', type: 'TRIBULATION', position: 3, total: 10, wrong: 1, target: 'Trúc Cơ' } })
     expect(wrapper.get('.trial-resume').text()).toContain('Làm tiếp')
-    expect(wrapper.find('.placement-start').exists()).toBe(false)
+    expect(wrapper.find('.dungeon-start').exists()).toBe(false)
   })
 
   it('says why a level cannot be filled yet', async () => {
@@ -105,11 +103,13 @@ describe('CultivationView', () => {
     expect((await open({ realm: perfected })).text()).toContain('Thiên kiếp của cấp N5 đang được chuẩn bị')
   })
 
-  it('lets the learner choose between entrance tests, each with its rules', async () => {
-    const offered = await open({ entrances: [lower, entrance] })
-    expect(offered.findAll('.placement-start').map(link => JSON.parse(link.attributes('href')!).query.target)).toEqual([1, 2])
-    expect(offered.text().replace(/\s+/g, ' ')).toContain('Lên Trúc Cơ20 câu N5, đúng từ 19 câu.')
-    expect(offered.text().replace(/\s+/g, ' ')).toContain('40 câu N5 và N4, đúng từ 38 câu.')
+  it('offers the dungeon to a newcomer with a higher course', async () => {
+    const wrapper = await open({ study: 'NO_COURSE', dungeon })
+    expect(wrapper.get('.dungeon-start').attributes('href')).toContain('"dungeon"')
+    expect(wrapper.text()).toContain('Vượt qua là lên Trúc Cơ, không cần tu vi. 20 câu N5')
+    expect(wrapper.text()).not.toContain('vượt cấp')
+    expect((await open({})).find('.dungeon-start').exists()).toBe(false)
+    expect((await open({ realm: perfected, tribulationReady: true, dungeon })).find('.dungeon-start').exists()).toBe(false)
   })
 
   it('offers the test into the next stage once enough is studied', async () => {
@@ -148,7 +148,7 @@ describe('TrialView', () => {
   const question = (index: number, total = 20) => ({ kind: 'CHOICE', index, total, prompt: '経験', question: 'Chữ Hán này đọc là gì?', promptLang: 'ja', optionLang: 'ja',
     options: ['けいけん', 'けいげん', 'きょうけん', 'けけん'], limitMs: 30_000, remainingMs: 30_000 })
   /** Answers of the server, in order; asking for a question gives the next one. */
-  function server(type: 'TRIBULATION' | 'PLACEMENT' | 'STAGE_MIDDLE', answers: unknown[], total = 20, kinds: string[] = [], oralMs = 60_000) {
+  function server(type: 'TRIBULATION' | 'DUNGEON' | 'SECLUSION' | 'STAGE_MIDDLE', answers: unknown[], total = 20, kinds: string[] = [], oralMs = 60_000) {
     let index = 0
     const queue = [...answers]
     mocks.post.mockImplementation((url: string) => {
@@ -212,7 +212,7 @@ describe('TrialView', () => {
   it('loses protection with a wrong answer and celebrates a success', async () => {
     server('TRIBULATION', [
       { index: 0, correct: false, wrong: 1, result: null },
-      { index: 1, correct: true, wrong: 1, result: { type: 'TRIBULATION', passed: true, correct: 9, total: 10, placed: null, levels: [], realm: opened, mistakes: [mistake] } },
+      { index: 1, correct: true, wrong: 1, result: { type: 'TRIBULATION', passed: true, correct: 9, total: 10, levels: [], realm: opened, mistakes: [mistake] } },
     ])
     const wrapper = await begin('tribulation')
     await step(wrapper, 1)
@@ -236,7 +236,7 @@ describe('TrialView', () => {
 
   it('shows the mistakes after a failure', async () => {
     server('TRIBULATION', [{ index: 0, correct: false, wrong: 3,
-      result: { type: 'TRIBULATION', passed: false, correct: 0, total: 10, placed: null, levels: [], realm: perfected, mistakes: [mistake] } }])
+      result: { type: 'TRIBULATION', passed: false, correct: 0, total: 10, levels: [], realm: perfected, mistakes: [mistake] } }])
     const wrapper = await begin('tribulation')
     await step(wrapper, 1)
     expect(wrapper.text()).toContain('Chưa qua thiên kiếp')
@@ -246,55 +246,72 @@ describe('TrialView', () => {
     expect(wrapper.get('.mistakes').text()).toContain('kinh nghiệm')
   })
 
-  it('tells the rules of the entrance test and does not judge its answers until the end', async () => {
-    mocks.get.mockResolvedValue({ data: { ...state, entrances: [lower, entrance] } })
-    mocks.route.query = { target: '2' }
-    server('PLACEMENT', [
-      { index: 0, correct: null, wrong: 0, result: null },
-      { index: 1, correct: null, wrong: 0, result: { type: 'PLACEMENT', passed: false, correct: 28, total: 40, placed: 'Trúc Cơ', realm: opened,
-        levels: [{ level: 'N5', correct: 17, total: 20, oral: 9, oralTotal: 10 }, { level: 'N4', correct: 11, total: 20, oral: 4, oralTotal: 10 }], mistakes: [] } },
-    ], 40)
-    const intro = await open('placement')
-    expect(intro.text()).toContain('40 câu N5 và N4')
-    expect(intro.text()).toContain('Đạt khi đúng từ 38/40 câu')
-    intro.unmount()
-    const wrapper = await begin('placement')
-    expect(mocks.post).toHaveBeenCalledWith('/api/nihongo-user/game/trials', { type: 'PLACEMENT', target: 2 })
-    expect(wrapper.text()).toContain('Câu 1/40')
-    expect(wrapper.text()).not.toContain('Hộ thể')
-    await wrapper.get('.dont-know').trigger('click')
+  it('leads through the rooms of the dungeon and back to the N3 map', async () => {
+    mocks.get.mockResolvedValue({ data: { ...state, dungeon } })
+    mocks.route.query = { course: '7' }
+    server('DUNGEON', [
+      { index: 4, correct: true, wrong: 0, result: null },
+      { index: 5, correct: true, wrong: 0, result: { type: 'DUNGEON', passed: true, correct: 20, total: 20, levels: [], realm: opened, mistakes: [] } },
+    ])
+    const wrapper = await open('dungeon')
+    expect(wrapper.get('h1').text()).toBe('Phó bản Luyện Khí')
+    expect(wrapper.text()).toContain('Vượt hết thì lên Trúc Cơ và vào học N3')
+    expect(wrapper.text()).toContain('Không cần tu vi')
+    await check(wrapper)
+    await wrapper.get('.trial-begin').trigger('click')
     await flushPromises()
-    expect(sent()[0]).toEqual({ index: 0, choice: '' })
-    expect(wrapper.find('.trial-feedback').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Câu 2/40')
+    await vi.advanceTimersByTimeAsync(400)
+    expect(mocks.post).toHaveBeenCalledWith('/api/nihongo-user/game/trials', { type: 'DUNGEON' })
+    expect(wrapper.text()).toContain('Ải 1/4 · câu 1/5')
+    expect(wrapper.text()).toContain('Hộ thể còn 1')
+    await step(wrapper, 0)
+    expect(wrapper.text()).toContain('Ải 2/4 · câu 1/5')
     await vi.advanceTimersByTimeAsync(400)
     await step(wrapper, 0)
-    expect(wrapper.text()).toContain('Bạn đã lên Trúc Cơ!') // N5 was solid: a lower realm than the one aimed at
-    expect(wrapper.text()).toContain('chưa đủ điểm cho')
-    expect(wrapper.text()).toContain('thi lại bất cứ lúc nào')
-    expect(wrapper.text()).not.toContain('7 ngày')
+    expect(wrapper.text()).toContain('Vượt phó bản thành công')
     expect(overlay()?.textContent).toContain('Trúc Cơ sơ kỳ')
-    expect(wrapper.text()).toContain('N5: 17/20, N4: 11/20), phần nghe N5 9/10, N4 4/10')
-    expect(wrapper.text()).toContain('Trúc Cơ sơ kỳ')
+    expect(JSON.parse(wrapper.get('.result a').attributes('href')!)).toEqual({ name: 'course-star-sea', params: { courseId: '7' } })
   })
 
-  it('celebrates a passed entrance test, and starts even when its rules cannot load', async () => {
+  it('starts the dungeon even when its rules cannot load, and lets a loser in again', async () => {
     mocks.get.mockRejectedValue(new Error('down'))
-    server('PLACEMENT', [{ index: 0, correct: null, wrong: 0, result: { type: 'PLACEMENT', passed: true, correct: 33, total: 40, placed: 'Kết Đan',
-      realm: { ...opened, index: 2, name: 'Kết Đan', fullName: 'Kết Đan sơ kỳ' }, levels: [], mistakes: [] } }], 40)
-    const wrapper = await begin('placement')
-    await step(wrapper, 0)
-    expect(wrapper.text()).toContain('Đạt! Bạn vào thẳng Kết Đan')
+    server('DUNGEON', [{ index: 1, correct: false, wrong: 2, result: { type: 'DUNGEON', passed: false, correct: 0, total: 20, levels: [], realm, mistakes: [mistake] } }])
+    const wrapper = await begin('dungeon')
+    await step(wrapper, 1)
+    expect(wrapper.text()).toContain('Bị đẩy ra khỏi phó bản')
+    expect(wrapper.text()).toContain('vào lại lúc nào cũng được')
+    expect(overlay()).toBeNull()
   })
 
-  it('celebrates nothing when an entrance test changes nothing', async () => {
-    mocks.get.mockResolvedValue({ data: { ...state, realm: opened, entrances: [entrance] } })
-    server('PLACEMENT', [{ index: 0, correct: null, wrong: 0, result: { type: 'PLACEMENT', passed: false, correct: 9, total: 40, placed: 'Trúc Cơ', realm: opened, levels: [], mistakes: [] } }], 40)
-    const wrapper = await begin('placement')
+  const ketDan = { ...opened, index: 2, name: 'Kết Đan', fullName: 'Kết Đan sơ kỳ', percent: 70 }
+  const secluded = (over: object) => [{ index: 0, correct: null, wrong: 0, result: { type: 'SECLUSION', passed: true, correct: 19, total: 20, realm: ketDan, mistakes: [],
+    levels: [{ level: 'N3', correct: 19, total: 20, oral: 9, oralTotal: 10 }], ...over } }]
+  it('celebrates the realm that the seclusion opens', async () => {
+    mocks.get.mockResolvedValue({ data: { ...state, realm: opened } })
+    server('SECLUSION', secluded({}))
+    const wrapper = await begin('seclusion')
+    expect(wrapper.get('h1').text()).toBe('Bế quan')
+    expect(wrapper.text()).not.toContain('Hộ thể')
     await step(wrapper, 0)
-    expect(wrapper.text()).toContain('Chưa đạt lần này')
+    expect(wrapper.text()).toContain('Xuất quan! Bạn đã lên Kết Đan')
+    expect(wrapper.text()).toContain('Đúng 19/20 câu, phần nghe 9/10')
+    expect(overlay()?.textContent).toContain('Kết Đan sơ kỳ')
+  })
+
+  it('only adds study for a learner already in Kết Đan, and nothing after a failure', async () => {
+    mocks.get.mockResolvedValue({ data: { ...state, realm: ketDan } })
+    server('SECLUSION', secluded({ realm: { ...ketDan, percent: 90 } }))
+    const wrapper = await begin('seclusion')
+    await step(wrapper, 0)
+    expect(wrapper.text()).toContain('Tu vi N3 đã tăng')
+    expect(wrapper.text()).toContain('90% tu vi')
     expect(overlay()).toBeNull()
     expect(wrapper.find('.replay').exists()).toBe(false)
+    wrapper.unmount()
+    server('SECLUSION', secluded({ passed: false, correct: 9 }))
+    const failed = await begin('seclusion')
+    await step(failed, 0)
+    expect(failed.text()).toContain('Chưa xuất quan được')
   })
 
   it('plays a sentence twice at most and sends what was typed', async () => {
@@ -318,7 +335,7 @@ describe('TrialView', () => {
   })
 
   it('lets the learner say a sentence again once before sending it', async () => {
-    server('STAGE_MIDDLE', [{ index: 0, correct: null, wrong: 0, result: { type: 'STAGE_MIDDLE', passed: true, correct: 17, total: 20, placed: null,
+    server('STAGE_MIDDLE', [{ index: 0, correct: null, wrong: 0, result: { type: 'STAGE_MIDDLE', passed: true, correct: 17, total: 20,
       realm: { ...opened, fullName: 'Trúc Cơ trung kỳ', stage: 2 }, levels: [{ level: 'N4', correct: 17, total: 20, oral: 8, oralTotal: 10 }], mistakes: [] } }], 20, ['HEARD'])
     const wrapper = await begin('middle')
     const say = async (text: string) => {
@@ -419,7 +436,7 @@ describe('TrialView', () => {
 
   it('says an answer came too late instead of calling it wrong', async () => {
     server('TRIBULATION', [{ index: 0, correct: false, timedOut: true, wrong: 3,
-      result: { type: 'TRIBULATION', passed: false, correct: 0, total: 10, placed: null, levels: [], realm: perfected, mistakes: [{ ...mistake, choice: 'けいけん', timedOut: true }] } }])
+      result: { type: 'TRIBULATION', passed: false, correct: 0, total: 10, levels: [], realm: perfected, mistakes: [{ ...mistake, choice: 'けいけん', timedOut: true }] } }])
     const wrapper = await begin('tribulation')
     await wrapper.findAll('.trial-option')[0]!.trigger('click')
     await flushPromises()
@@ -465,35 +482,5 @@ describe('TrialView', () => {
     const wrapper = await begin('tribulation')
     await step(wrapper, 0)
     expect(mocks.push).toHaveBeenCalledWith({ name: 'cultivation', query: { settled: '1' } })
-  })
-})
-
-describe('PlacementCard', () => {
-  async function open(over: object) {
-    mocks.get.mockResolvedValue({ data: { ...state, ...over } })
-    const wrapper = mount(PlacementCard, { global: { stubs } })
-    await flushPromises()
-    return wrapper
-  }
-
-  it('invites learners who can take the test', async () => {
-    expect((await open({ entrances: [lower, entrance] })).text()).toContain('Thi vượt cấp 40 câu để vào thẳng Kết Đan')
-    expect((await open({ entrances: [] })).find('section').exists()).toBe(false)
-  })
-
-  it('stays away once a beginner declines', async () => {
-    const wrapper = await open({ entrances: [lower, entrance] })
-    await wrapper.get('.placement-skip').trigger('click')
-    expect(wrapper.find('section').exists()).toBe(false)
-    mocks.get.mockClear()
-    expect((await open({ entrances: [lower, entrance] })).find('section').exists()).toBe(false)
-    expect(mocks.get).not.toHaveBeenCalled()
-  })
-
-  it('never gets in the way when it cannot load', async () => {
-    mocks.get.mockRejectedValue(new Error('down'))
-    const wrapper = mount(PlacementCard, { global: { stubs } })
-    await flushPromises()
-    expect(wrapper.find('section').exists()).toBe(false)
   })
 })

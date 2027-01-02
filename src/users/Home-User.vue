@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { saveLearningPosition } from '@/api/learningPosition'
 import { getMyCourses, getDashboard, type MyCourse, type StudyDashboard as DashboardData } from '@/api/study'
-import PlacementCard from '@/components/game/PlacementCard.vue'
 import StudyDashboard from './StudyDashboard.vue'
 import './studyPages.css'
 
@@ -52,7 +51,6 @@ onMounted(load)
       <section class="study-panel"><span class="study-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span><h2>Thẻ cần ôn</h2><div class="study-count">{{ dueCount }}</div><p>Thẻ đã đến lịch ôn tập.</p><RouterLink class="study-button secondary" to="/user/review">Ôn tập ngay</RouterLink></section>
       <section class="study-panel"><span class="study-icon"><i class="bi bi-graph-down" aria-hidden="true"></i></span><h2>Bài cần luyện lại</h2><div class="study-count">{{ weakCount }}</div><p>Bài có lần làm gần nhất dưới 80 điểm.</p><RouterLink class="study-button secondary" :to="{ path: '/user/review', query: { tab: 'lessons' } }">Xem bài yếu</RouterLink></section>
     </div>
-    <PlacementCard v-if="!loading" />
     <StudyDashboard v-if="!loading && dashboard" :dashboard="dashboard" :courses="courses" @saved="load" />
   </div>
 </template>

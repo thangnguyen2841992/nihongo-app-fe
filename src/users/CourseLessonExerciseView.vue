@@ -2,6 +2,8 @@
 import {computed, onMounted, onUnmounted, ref, watch} from "vue"
 import {useRoute, useRouter} from "vue-router"
 import {gatewayUrl} from "@/api/authApi.ts";
+import { apiErrorResponse } from '@/services/apiError'
+import { findSeaCourse, seaCourseRoute } from '@/services/seaCourse'
 
 import BookExerciseHeading from '@/components/BookExerciseHeading.vue'
 import ContentReport from '@/components/operations/ContentReport.vue'
@@ -436,6 +438,8 @@ const fetchExercises =
     } catch (e) {
 
       console.error(e)
+      if (apiErrorResponse(e)?.status === 403 && courseId.value && await findSeaCourse(courseId.value))
+        return void router.replace(seaCourseRoute(courseId.value))
       exercises.value = []
       exerciseLoadError.value = true
 

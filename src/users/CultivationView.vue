@@ -30,7 +30,9 @@ const STUDY_NOTE = {
   UNKNOWN: 'Chưa đọc được tiến độ học lúc này. Cảnh giới đã đạt vẫn được giữ.',
 }
 const trialRoute = (type: TrialType) => ({ name: 'trial', params: { type: TRIAL_ROUTES[type] } })
-const entranceRoute = (target: number) => ({ ...trialRoute('PLACEMENT'), query: { target } })
+const ACTIVE_TITLE: Partial<Record<TrialType, string>> = {
+  VOID_PALACE: 'Hư Thiên Điện đang dở', TRIBULATION: 'Thiên kiếp đang dở', DUNGEON: 'Phó bản Luyện Khí đang dở', SECLUSION: 'Bế quan đang dở',
+}
 
 async function load() {
   loading.value = true
@@ -75,7 +77,7 @@ onMounted(load)
       <p v-if="settled" class="study-feedback" role="status">Bài thi đã hết giờ và được chấm. Câu chưa làm được tính là sai.</p>
 
       <section v-if="state.active" class="study-panel action" aria-labelledby="trial-active">
-        <h2 id="trial-active">{{ state.active.type === 'VOID_PALACE' ? 'Hư Thiên Điện đang dở' : state.active.type === 'TRIBULATION' ? 'Thiên kiếp đang dở' : state.active.type === 'PLACEMENT' ? 'Bài thi vượt cấp đang dở' : `Bài kiểm tra lên ${state.active.target} đang dở` }}</h2>
+        <h2 id="trial-active">{{ ACTIVE_TITLE[state.active.type] ?? `Bài kiểm tra lên ${state.active.target} đang dở` }}</h2>
         <p>Bạn đã làm {{ state.active.position }}/{{ state.active.total }} câu. Hết thời gian của bài thì câu chưa làm bị tính là sai.</p>
         <RouterLink class="study-button trial-resume" :to="trialRoute(state.active.type)">Làm tiếp</RouterLink>
       </section>
@@ -87,6 +89,12 @@ onMounted(load)
           <RouterLink class="study-button tribulation-start" :to="trialRoute('TRIBULATION')"><i class="bi bi-cloud-lightning-fill" aria-hidden="true"></i>Độ thiên kiếp</RouterLink>
         </template>
         <p v-else>Thiên kiếp của cấp {{ state.level }} đang được chuẩn bị.</p>
+      </section>
+
+      <section v-if="!state.active && state.dungeon && !state.tribulationReady" class="study-panel action" aria-labelledby="dungeon">
+        <h2 id="dungeon">Phó bản Luyện Khí</h2>
+        <p>Vượt qua là lên {{ state.dungeon.target }}, không cần tu vi. {{ state.dungeon.questions }} câu {{ state.dungeon.level }}, một nửa là câu nghe, đúng từ {{ state.dungeon.pass }} câu. Trượt thì vào lại lúc nào cũng được.</p>
+        <RouterLink class="study-button dungeon-start" :to="trialRoute('DUNGEON')">Vào phó bản</RouterLink>
       </section>
 
       <section v-if="!state.active && state.stage" class="study-panel" :class="{ action: state.stage.ready }" aria-labelledby="stage-test">
@@ -133,21 +141,6 @@ onMounted(load)
         </ol>
         <p v-if="boughtFrame" class="study-meta">Bạn đang đeo khung mua bằng xu. Tháo ra ở <RouterLink to="/user/shop">Cửa hàng</RouterLink> để hiện khung cảnh giới.</p>
       </section>
-
-      <section v-if="!state.active && state.entrances?.length" class="study-panel" aria-labelledby="placement">
-        <h2 id="placement">Thi vượt cấp</h2>
-        <p>Chọn cảnh giới bạn muốn vào thẳng. Trượt thì thi lại lúc nào cũng được, kết quả không bao giờ làm bạn tụt xuống.</p>
-        <ul class="entrances">
-          <li v-for="test in state.entrances" :key="test.realm">
-            <RealmEmblem :realm="test.realm" :size="56" />
-            <div>
-              <h3>Lên {{ test.target }}</h3>
-              <p>{{ test.questions }} câu {{ test.levels.join(' và ') }}, đúng từ {{ test.pass }} câu.</p>
-            </div>
-            <RouterLink class="study-button secondary placement-start" :aria-label="`Thi lên ${test.target}`" :to="entranceRoute(test.realm)">Thi</RouterLink>
-          </li>
-        </ul>
-      </section>
     </template>
   </main>
 </template>
@@ -158,12 +151,6 @@ onMounted(load)
 .study-parts { display: grid; gap: 14px; margin: 0 0 14px; padding: 0; list-style: none; }
 .study-parts li > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-bottom: 6px; color: var(--text-strong); font-weight: 600; }
 .study-parts .study-meta { font-weight: 400; font-variant-numeric: tabular-nums; }
-.entrances { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.entrances li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-/* The button sits under the text: the floating chat buttons cover the right edge. */
-.entrances .study-button, .entrances li > .study-meta { grid-column: 2; justify-self: start; }
-.entrances h3 { margin: 0 0 2px; color: var(--text-strong); font-size: 17px; font-weight: 700; }
-.entrances p { margin: 0; }
 .action { border-color: var(--gold-line); }
 .realm-hero { display: flex; align-items: center; gap: 12px 28px; }
 .hero-text { flex: 1; min-width: 0; }

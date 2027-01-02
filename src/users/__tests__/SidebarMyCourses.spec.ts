@@ -59,6 +59,7 @@ async function open() {
       { path: '/course/:courseId/ai-conversation', name: 'course-ai-conversation', component: { template: '<div />' } },
       { path: '/course/:courseId/writing', name: 'course-writing', component: { template: '<div />' } },
       { path: '/course/:courseId/shadowing', name: 'course-shadowing', component: { template: '<div />' } },
+      { path: '/course/:courseId/star-sea', name: 'course-star-sea', component: { template: '<div />' } },
       { path: '/course/:courseId/duel', name: 'course-duel', component: { template: '<div />' } },
       { path: '/course/:courseId/journey', name: 'course-journey', component: { template: '<div />' } },
       { path: '/course/:courseId/kanji-writing', name: 'course-kanji-writing', component: { template: '<div />' } },
@@ -221,7 +222,7 @@ it('deduplicates starting the same course while letting the latest selection fin
   expect(wrapper!.findAll('[aria-busy="true"]')).toHaveLength(0)
 })
 
-it('shows the sections of N3 and N4 courses and switches from a saved book to flashcards, conversation and books', async () => {
+it('shows the sections of N3 and N4 courses and switches from a saved book to flashcards, conversation and the map', async () => {
   vi.mocked(getMyCourses).mockResolvedValue([
     course(42, { courseName: 'Tiếng Nhật N3', lastBookId: 12, lastLessonId: 24 }),
     course(4, { courseName: 'Tiếng Nhật N4' }),
@@ -232,15 +233,15 @@ it('shows the sections of N3 and N4 courses and switches from a saved book to fl
   const lists = wrapper!.findAll('.course-sections')
   expect(lists.map(list => list.attributes('aria-label'))).toEqual(['Nội dung Tiếng Nhật N3', 'Nội dung Tiếng Nhật N4'])
   expect(lists[0]!.findAll('.course-section').map(link => link.text())).toEqual([
-    'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết', 'Karaoke nói theo', 'Đấu 1–1', 'Hành trình Nhật Bản', 'Luyện viết kanji',
+    'TRY! N3 · Loạn Tinh Hải', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết', 'Karaoke nói theo', 'Đấu 1–1', 'Hành trình Nhật Bản', 'Luyện viết kanji',
   ])
   expect(lists[1]!.findAll('.course-section').map(link => link.text())).toEqual([
     'Giáo trình sách', 'Flashcard từ vựng', 'Kiểm tra từ vựng', 'Kiểm tra ngữ pháp', 'Hội thoại', 'Game phản xạ', 'Vượt chướng ngại vật', 'Bắn zombie', 'Đua xe', 'Leo núi Phú Sĩ', 'Hội thoại AI', 'Luyện viết', 'Karaoke nói theo', 'Đấu 1–1', 'Hành trình Nhật Bản', 'Luyện viết kanji',
   ])
   await router.push('/course/book/12?courseId=42&lessonId=24')
-  expect(wrapper!.get('[aria-current="page"]').text()).toBe('Giáo trình sách')
+  expect(wrapper!.get('[aria-current="page"]').text()).toBe('TRY! N3 · Loạn Tinh Hải')
   const links = wrapper!.findAll('.course-sections')[0]!.findAll('.course-section')
-  for (const [index, path] of [[1, 'vocabulary-flashcards'], [2, 'vocabulary-quiz'], [3, 'grammar-quiz'], [4, 'conversation-listening'], [5, 'word-game'], [0, 'books']] as const) {
+  for (const [index, path] of [[1, 'vocabulary-flashcards'], [2, 'vocabulary-quiz'], [3, 'grammar-quiz'], [4, 'conversation-listening'], [5, 'word-game'], [0, 'star-sea']] as const) {
     await links[index]!.trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe(`/course/42/${path}`)

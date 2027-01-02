@@ -64,6 +64,48 @@ describe('StarSeaView', () => {
     expect(wrapper.find('.enter').exists()).toBe(false)
     expect(wrapper.find('.hunt').exists()).toBe(true)
   })
+  const stop = (lessonId: number, name: string, done: boolean) => ({ lessonId, bookId: 6, name, done })
+  const n3 = { courseId: 7, courseName: 'Khóa học N3', lessons: 4, done: 3, gated: true, islands: [
+    { ...island('Đảo A', 'CLEARED', 2, null), lessons: 2, chapter: 'Lần đầu leo núi Phú Sĩ', stops: [stop(1, '01. Lần đầu leo núi Phú Sĩ (1)', true), stop(2, '02. Lần đầu leo núi Phú Sĩ (2)', true)] },
+    { ...island('Đảo B', 'CURRENT', 1, 4), lessons: 2, chapter: 'Kuro', stops: [stop(3, '03. Kuro (1)', true), stop(4, '04. Kuro (2)', false)] },
+  ] }
+  it('is the contents of a course it was opened from, a chapter an island', async () => {
+    mocks.route.params = { courseId: '7' }
+    const wrapper = await open({ chart: n3 })
+    expect(askedFor()).toEqual([7])
+    expect(wrapper.find('.course-choice').exists()).toBe(false)
+    expect(wrapper.get('.study-eyebrow').text()).toBe('TRY! N3')
+    expect(wrapper.findAll('button.island')[1]!.text()).toContain('Chương 2 · 1/2 bài')
+    expect(wrapper.get('.chapter').text()).toBe('Chương 2: Kuro')
+    expect(wrapper.findAll('.stops a').map((a) => a.text())).toEqual(['03. Kuro (1) (đã xong)', '04. Kuro (2)'])
+    expect(JSON.parse(wrapper.findAll('.stops a')[0]!.attributes('href')!)).toEqual({ name: 'CourseBookDetail', params: { bookId: 6 }, query: { courseId: '7', lessonId: '3' } })
+    await wrapper.findAll('button.island')[0]!.trigger('click')
+    expect(wrapper.findAll('.stops a')).toHaveLength(2)
+  })
+  const rules = { questions: 20, pass: 19, minutes: 19, bonus: 20, active: null }
+  it.each([
+    [{ ready: false, passed: false, target: 'Kết Đan' }, false, 'Còn 1 bài nữa thì mở'],
+    [{ ready: true, passed: false, target: 'Kết Đan' }, true, 'lên thẳng Kết Đan và tu vi N3 được cộng 20%'],
+    [{ ready: true, passed: false, target: null }, true, 'Đậu thì tu vi N3 được cộng 20%'],
+    [{ ready: false, passed: true, target: null }, false, 'Bạn đã xuất quan'],
+  ])('ends the sea of N3 with the seclusion: %o', async (over, enter, text) => {
+    mocks.route.params = { courseId: '7' }
+    const wrapper = await open({ chart: n3, seclusion: { ...rules, ...over } })
+    expect(wrapper.get('.seclusion').text()).toContain(text)
+    expect(wrapper.find('.seclude').exists()).toBe(enter)
+    if (enter) expect(JSON.parse(wrapper.get('.seclude').attributes('href')!)).toEqual({ name: 'trial', params: { type: 'seclusion' }, query: { course: '7' } })
+  })
+  it('has no seclusion in other seas', async () => {
+    expect((await open()).find('.seclusion').exists()).toBe(false)
+  })
+  it('sends a newcomer to the dungeon that opens N3, and back to this map', async () => {
+    mocks.route.params = { courseId: '7' }
+    const wrapper = await open({ open: false, realm: { ...realm, index: 0, fullName: 'Luyện Khí tầng 1' }, chart: { ...n3, islands: [{ ...island('Đảo A', 'FOG', 0, null), lessons: 0, first: null, last: null, stops: [] }] } })
+    expect(wrapper.get('.gate').text()).toContain('Vượt phó bản để lên Trúc Cơ thì mới vào học N3 được')
+    expect(wrapper.get('.gate').text()).not.toContain('vẫn mở như thường')
+    expect(JSON.parse(wrapper.get('.gate a').attributes('href')!)).toEqual({ name: 'trial', params: { type: 'dungeon' }, query: { course: '7' } })
+    expect(wrapper.find('.stops').exists()).toBe(false)
+  })
   it('works without a course and without the lessons', async () => {
     expect((await open({ chart: null }, [])).get('.island-info').text()).toContain('chưa có khóa học còn hạn')
     const wrapper = await open({ chart: { ...sea.chart, islands: null } })
@@ -98,10 +140,10 @@ describe('StarSeaView', () => {
 
 describe('Hư Thiên Điện', () => {
   const question = (index: number) => ({ kind: 'CHOICE', index, total: 20, prompt: '水', question: '?', promptLang: 'vi', optionLang: 'ja', options: ['a', 'b'], limitMs: 30000, remainingMs: 30000 })
-  const result = { type: 'VOID_PALACE', passed: true, correct: 18, total: 20, placed: null, realm, levels: [], mistakes: [] }
+  const result = { type: 'VOID_PALACE', passed: true, correct: 18, total: 20, realm, levels: [], mistakes: [] }
   async function climb(index: number, answer: object) {
     mocks.route.params = { type: 'palace' }
-    mocks.get.mockImplementation(async (url: string) => ({ data: url.includes('star-sea') ? { ...sea, palace: { ...palace, conquests: 1 } } : { entrances: [], active: null, realm, stage: null } }))
+    mocks.get.mockImplementation(async (url: string) => ({ data: url.includes('star-sea') ? { ...sea, palace: { ...palace, conquests: 1 } } : { dungeon: null, active: null, realm, stage: null } }))
     mocks.post.mockImplementation(async (url: string) => ({ data: url.endsWith('/trials') ? { id: 't', type: 'VOID_PALACE', position: index, total: 20, wrong: 1, target: 'Hư Thiên Điện' }
       : url.endsWith('/next') ? question(index) : url.endsWith('/answers') ? { index, timedOut: false, ...answer } : { quests: [] } }))
     const wrapper = mount(TrialView, { global: { stubs } })
@@ -119,7 +161,7 @@ describe('Hư Thiên Điện', () => {
   }
   it('starts the palace and shows the floor and what is left of the shield', async () => {
     const wrapper = await climb(9, {})
-    expect(mocks.post).toHaveBeenCalledWith(expect.stringContaining('/trials'), { type: 'VOID_PALACE', target: undefined })
+    expect(mocks.post).toHaveBeenCalledWith(expect.stringContaining('/trials'), { type: 'VOID_PALACE' })
     expect(wrapper.get('h1').text()).toBe('Hư Thiên Điện')
     expect(wrapper.get('.play-meta').text()).toContain('Tầng 3/5 · câu 2/4')
     expect(wrapper.get('.shield').text()).toContain('còn 2')

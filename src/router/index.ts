@@ -42,7 +42,7 @@ const routes = [
       {path: 'user/learning-plan', meta: {requiresAuth: true}, component: () => import('@/users/LearningPlanView.vue')},
       {path: 'user/game', name: 'game-hub', meta: {requiresAuth: true}, component: () => import('@/users/GameHubView.vue')},
       {path: 'user/cultivation', name: 'cultivation', meta: {requiresAuth: true}, component: () => import('@/users/CultivationView.vue')},
-      {path: 'user/cultivation/trial/:type(tribulation|placement|middle|late|palace)', name: 'trial', meta: {requiresAuth: true}, component: () => import('@/users/TrialView.vue')},
+      {path: 'user/cultivation/trial/:type(tribulation|dungeon|middle|late|palace|seclusion)', name: 'trial', meta: {requiresAuth: true}, component: () => import('@/users/TrialView.vue')},
       {path: 'user/star-sea', name: 'star-sea', meta: {requiresAuth: true}, component: () => import('@/users/StarSeaView.vue')},
       {path: 'user/boss', name: 'weekly-boss', meta: {requiresAuth: true}, component: () => import('@/users/BossBattleView.vue')},
       {path: 'user/shop', name: 'game-shop', meta: {requiresAuth: true}, component: () => import('@/users/ShopView.vue')},
@@ -117,6 +117,12 @@ const routes = [
         name: 'course-journey',
         meta: { requiresAuth: true },
         component: () => import('@/users/JourneyMapView.vue')
+      },
+      {
+        path: '/course/:courseId/star-sea',
+        name: 'course-star-sea',
+        meta: { requiresAuth: true },
+        component: () => import('@/users/StarSeaView.vue')
       },
       {
         path: '/course/:courseId/duel',
