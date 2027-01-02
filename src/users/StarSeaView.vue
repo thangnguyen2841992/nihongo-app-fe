@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { getMyCourses, type MyCourse } from '@/api/study'
 import { dateRange } from '@/api/game'
 import { TRIAL_ROUTES } from '@/api/cultivation'
-import { CORE_GRADES, getStarSea, seaPath, seaRoute, type Island, type StarSea } from '@/api/starSea'
+import { CORE_GRADES, getStarSea, seaPath, seaRoute, type Island, type IslandBeast, type StarSea } from '@/api/starSea'
 import { apiErrorMessage } from '@/services/apiError'
 import { beastArt, islandArt, treasureArt } from '@/services/starSeaArt'
 import boat from '@/assets/star-sea/boat.svg'
@@ -37,9 +37,13 @@ const islands = computed(() => sea.value?.chart?.islands ?? [])
 const gated = computed(() => !!sea.value?.chart?.gated)
 /** A test that leads back to this map. */
 const testRoute = (type: 'DUNGEON' | 'SECLUSION') => ({ name: 'trial', params: { type: TRIAL_ROUTES[type] }, query: { course: String(sea.value?.chart?.courseId) } })
+/** The two ways to face the beast of an island; it falls after both. */
+const battleRoute = (beast: IslandBeast) => ({ name: 'trial', params: { type: TRIAL_ROUTES.ISLAND }, query: { course: String(sea.value?.chart?.courseId), beast: String(beast.number) } })
+const talkRoute = (beast: IslandBeast) => ({ name: 'course-ai-conversation', params: { courseId: String(sea.value?.chart?.courseId) }, query: { beast: String(beast.number) } })
 /** "Bế quan": the test after the last island of N3. */
 const seclusion = computed(() => sea.value?.seclusion)
 const lessonsLeft = computed(() => (sea.value?.chart ? sea.value.chart.lessons - sea.value.chart.done : 0))
+const beastsLeft = computed(() => islands.value.filter((i) => i.beast && !i.beast.beaten).length)
 const here = computed(() => {
   const at = islands.value.findIndex((i) => i.state === 'CURRENT')
   return at < 0 ? islands.value.length - 1 : at
@@ -112,7 +116,7 @@ watch(ownCourse, () => {
     <header class="study-hero sea-hero">
       <p class="study-eyebrow">{{ gated ? 'TRY! N3' : 'Tu luyện ngoài biển' }}</p>
       <h1>Loạn Tinh Hải</h1>
-      <p v-if="gated">Mỗi đảo là một chương của TRY! N3. Học xong hết bài ở đảo này thì đảo kế tiếp mới mở.</p>
+      <p v-if="gated">Mỗi đảo là một chương của TRY! N3. Học xong các bài rồi hạ yêu thú canh đảo thì đảo kế tiếp mới mở.</p>
       <p v-else>Mỗi đảo là một chặng bài học. Học xong bài thì sương tan, thuyền đi tiếp. Dọc đường có yêu thú để săn, cuối tuần Hư Thiên Điện mở cửa.</p>
       <label v-if="courses.length > 1" class="course-choice">Hải đồ của khóa
         <select v-model="courseId" :disabled="loading" @change="load">
@@ -143,9 +147,10 @@ watch(ownCourse, () => {
                      :aria-pressed="sea.open ? selected === island : undefined" :style="place(i + 1)" @click="sea.open && choose(i)">
             <img v-if="sea.open && i === here" class="boat" :src="boat" alt="" />
             <img :src="islandArt[i % islandArt.length]" alt="" />
+            <img v-if="sea.open && island.beast" class="guard-mark" :class="{ awake: island.beast.awake, beaten: island.beast.beaten }" :src="beastArt[island.beast.kind]" alt="" />
             <span class="mist" aria-hidden="true"></span>
             <strong>{{ island.name }}</strong>
-            <small><template v-if="island.chapter">Chương {{ i + 1 }} · </template>{{ island.done }}/{{ island.lessons }} bài<i v-if="island.locked" class="bi bi-lock-fill" aria-hidden="true"></i><i v-else-if="island.state === 'CLEARED'" class="bi bi-check-circle-fill" aria-hidden="true"></i><span class="visually-hidden"> · {{ stateLabel(island) }}</span></small>
+            <small><template v-if="island.chapter">Chương {{ i + 1 }} · </template>{{ island.done }}/{{ island.lessons }} bài<i v-if="island.locked" class="bi bi-lock-fill" aria-hidden="true"></i><i v-else-if="island.state === 'CLEARED'" class="bi bi-check-circle-fill" aria-hidden="true"></i><span class="visually-hidden"> · {{ stateLabel(island) }}{{ island.beast?.awake ? ', yêu thú đã thức dậy' : '' }}</span></small>
           </component>
           <a href="#hu-thien-dien" class="place palace" :class="{ lit: palace.open }" :style="place(islands.length + 1)">
             <img :src="palaceArt" alt="" />
@@ -179,12 +184,33 @@ watch(ownCourse, () => {
                 </li>
               </ol>
               <p v-else>{{ selected.first }}<template v-if="selected.last !== selected.first"> đến {{ selected.last }}</template></p>
-              <p v-if="selected.locked" class="lock-note">Học xong hết bài ở các đảo trước thì đảo này mới mở.</p>
+              <p v-if="selected.locked" class="lock-note">Học xong bài và hạ yêu thú ở các đảo trước thì đảo này mới mở.</p>
               <div class="study-progress" aria-hidden="true"><span :style="{ width: `${(selected.done / selected.lessons) * 100}%` }"></span></div>
               <p class="study-meta">Đã xong {{ selected.done }}/{{ selected.lessons }} bài của đảo · cả khóa {{ sea.chart!.done }}/{{ sea.chart!.lessons }} bài</p>
             </div>
             <button v-if="selected.locked" type="button" class="study-button secondary back-to-boat" @click="choose(here)">Về đảo đang học</button>
             <RouterLink v-else-if="selected.nextLessonId" class="study-button sail" :to="lessonLink(selected.nextBookId, selected.nextLessonId)">{{ selected.state === 'CURRENT' ? 'Học tiếp' : 'Học bài ở đảo này' }}</RouterLink>
+            <section v-if="selected.beast" class="guard" :class="{ awake: selected.beast.awake }" aria-labelledby="guard-title">
+              <img :src="beastArt[selected.beast.kind]" :class="{ beaten: selected.beast.beaten }" alt="" />
+              <div>
+                <h3 id="guard-title">{{ selected.beast.name }}</h3>
+                <p v-if="selected.beast.beaten">Bạn đã hạ yêu thú canh đảo này.</p>
+                <p v-else-if="selected.beast.awake">Yêu thú canh đảo đã thức dậy. Thắng cả hai phần thì qua đảo, làm phần nào trước cũng được. Mọi câu chỉ hỏi những gì đã học ở đảo này.</p>
+                <p v-else>Yêu thú canh đảo còn ngủ. Học xong các bài của đảo thì nó thức dậy.</p>
+                <ul v-if="!selected.beast.beaten">
+                  <li>
+                    <span><b>Trận đánh</b> {{ selected.beast.questions }} câu nghe, ngữ pháp, từ vựng. Đúng {{ selected.beast.pass }} câu là thắng.</span>
+                    <span v-if="selected.beast.fought" class="won"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Đã thắng</span>
+                    <RouterLink v-else-if="selected.beast.awake" class="study-button fight" :to="battleRoute(selected.beast)">Đánh yêu thú</RouterLink>
+                  </li>
+                  <li>
+                    <span><b>Hội thoại: {{ selected.beast.talk }}</b> Nói đúng {{ selected.beast.talkLines }} câu, dùng {{ selected.beast.talkPatterns }} mẫu ngữ pháp của đảo.</span>
+                    <span v-if="selected.beast.talked" class="won"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Đã qua</span>
+                    <RouterLink v-else-if="selected.beast.awake" class="study-button talk" :to="talkRoute(selected.beast)">Vào hội thoại</RouterLink>
+                  </li>
+                </ul>
+              </div>
+            </section>
           </template>
           <template v-else-if="!sea.chart">
             <p>Bạn chưa có khóa học còn hạn nên hải đồ còn trống.</p>
@@ -210,7 +236,8 @@ watch(ownCourse, () => {
         <template v-else>
           <p>Đi hết Loạn Tinh Hải thì bế quan để đột phá: {{ seclusion.questions }} câu N3, đúng từ {{ seclusion.pass }} câu. Đậu thì <template v-if="seclusion.target">lên thẳng {{ seclusion.target }} và </template>tu vi N3 được cộng {{ seclusion.bonus }}%.</p>
           <RouterLink v-if="seclusion.active || seclusion.ready" class="study-button seclude" :to="testRoute('SECLUSION')">{{ seclusion.active ? 'Làm tiếp' : 'Bế quan' }}</RouterLink>
-          <p v-else-if="lessonsLeft" class="palace-state">Còn {{ lessonsLeft }} bài nữa thì mở.</p>
+          <p v-else-if="lessonsLeft" class="palace-state">Còn {{ lessonsLeft }} bài{{ beastsLeft ? ` và ${beastsLeft} yêu thú` : '' }} nữa thì mở.</p>
+          <p v-else-if="beastsLeft" class="palace-state">Còn {{ beastsLeft }} yêu thú nữa thì mở.</p>
         </template>
       </section>
 
@@ -289,22 +316,24 @@ watch(ownCourse, () => {
 .route.narrow { display: none; }
 
 .place { position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; width: 170px; padding: 0; border: 0; background: none; color: #eaf4fb; font: inherit; line-height: 1.3; text-align: center; text-decoration: none; text-shadow: 0 1px 4px #03101f, 0 0 10px #03101f; transform: translate(-50%, -50%); }
-.place > img:not(.boat) { width: 118px; height: 84px; object-fit: contain; transition: filter .3s, transform .2s; }
+.place > img:not(.boat, .guard-mark) { width: 118px; height: 84px; object-fit: contain; transition: filter .3s, transform .2s; }
 .place.city > img, .place.palace > img { width: 138px; height: 108px; }
 .place strong { font-size: 15px; font-weight: 700; }
 .place small { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
 .place small .bi { color: var(--moss); }
 .place small .bi-lock-fill { color: inherit; }
 button.place { cursor: pointer; border-radius: 14px; }
-button.place:hover > img:not(.boat) { transform: translateY(-3px); }
+button.place:hover > img:not(.boat, .guard-mark) { transform: translateY(-3px); }
 .place:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .place.selected strong { color: var(--gold); }
-.place.cleared > img:not(.boat) { filter: drop-shadow(0 0 12px rgb(var(--gold-rgb) / 55%)); }
-.place.current > img:not(.boat) { filter: drop-shadow(0 0 16px rgb(120 215 255 / 75%)); }
+.place.cleared > img:not(.boat, .guard-mark) { filter: drop-shadow(0 0 12px rgb(var(--gold-rgb) / 55%)); }
+.place.current > img:not(.boat, .guard-mark) { filter: drop-shadow(0 0 16px rgb(120 215 255 / 75%)); }
 .place.fog > img { filter: grayscale(.75) brightness(.6); }
 .mist { display: none; }
 .place.fog .mist { position: absolute; top: 22px; display: block; width: 160px; height: 58px; border-radius: 50%; background: radial-gradient(ellipse at 30% 55%, rgb(196 218 235 / 62%), transparent 60%), radial-gradient(ellipse at 72% 45%, rgb(176 202 224 / 55%), transparent 60%); filter: blur(5px); animation: drift 9s ease-in-out infinite alternate; }
 .boat { position: absolute; z-index: 1; top: 34px; left: 0; width: 54px; animation: bob 3.2s ease-in-out infinite; }
+.guard-mark { position: absolute; z-index: 1; top: 30px; right: 2px; width: 50px; height: 50px; object-fit: contain; opacity: .7; }
+.guard-mark.awake { opacity: 1; filter: drop-shadow(0 0 10px #ff8a7a); }
 .place.palace > img { filter: saturate(.5) brightness(.75); }
 .place.palace.lit > img { filter: drop-shadow(0 0 20px #a987ff); }
 @keyframes bob { 50% { transform: translateY(-5px) rotate(2deg); } }
@@ -327,6 +356,18 @@ button.place:hover > img:not(.boat) { transform: translateY(-3px); }
 .stops .bi { color: var(--text-soft); } .stops .bi-check-circle-fill { color: var(--moss); }
 .stops .shut { border-style: dashed; color: var(--text-soft); }
 .island-info .study-meta { margin: 8px 0 0; }
+.island-info > .guard { flex: 1 1 100%; display: flex; align-items: flex-start; gap: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.guard.awake { border-color: var(--crimson); }
+.guard > img { flex: none; width: 120px; }
+.guard:not(.awake) > img { opacity: .55; }
+.guard > img.beaten, .guard-mark.beaten { filter: grayscale(1); opacity: .5; }
+.guard > div { flex: 1; min-width: 0; }
+.guard h3 { margin: 0 0 4px; color: var(--text-strong); font-size: 18px; font-weight: 700; }
+.guard ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.guard li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--text-body); }
+.guard li > span:first-child { flex: 1 1 240px; }
+.guard li b { display: block; color: var(--text-strong); }
+.guard .won { display: inline-flex; align-items: center; gap: 6px; color: var(--moss); font-weight: 600; }
 .city-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 0 22px 16px; color: var(--text-soft); font-size: 14px; }
 .city-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--jade); font-weight: 600; }
 
@@ -359,6 +400,9 @@ button.place:hover > img:not(.boat) { transform: translateY(-3px); }
 .treasures .locked strong { color: var(--text-soft); }
 
 @media (max-width: 760px) {
+  .island-info > .guard { display: block; padding: 14px; }
+  .guard > img { float: left; width: 84px; margin: 0 12px 4px 0; }
+  .guard ul { clear: both; }
   .map { height: calc(var(--mrows) * 168px); }
   .place { left: var(--mx); top: var(--my); width: 150px; }
   .route.wide { display: none; } .route.narrow { display: block; }
@@ -367,5 +411,5 @@ button.place:hover > img:not(.boat) { transform: translateY(-3px); }
   /* The invitation stays near the top of a tall map. */
   .gate { align-content: start; padding-top: 90px; }
 }
-@media (prefers-reduced-motion: reduce) { .boat, .mist { animation: none; } .place > img:not(.boat) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .boat, .mist { animation: none; } .place > img:not(.boat, .guard-mark) { transition: none; } }
 </style>

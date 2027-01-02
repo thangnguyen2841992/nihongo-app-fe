@@ -158,6 +158,34 @@ async function start(sameAs?: Session) {
   }
 }
 
+/** The beast of an N3 island this page was opened for, from its map or after a battle. */
+const beast = computed(() => Number(route.query.beast) || session.value?.duel?.beast || 0)
+const sea = computed(() => ({ name: 'course-star-sea', params: { courseId: courseId.value } }))
+const meeting = computed(() => !session.value && !!Number(route.query.beast))
+
+/** Faces the beast: the server goes on with the unfinished conversation, or starts one. */
+async function meetBeast() {
+  if (busy.value || !beast.value) return
+  const number = beast.value
+  busy.value = 'start'
+  actionError.value = ''
+  quiet()
+  try {
+    session.value = (await gatewayUrl.post<Session>(`${base.value}/beasts/${number}`, undefined, aiRequest)).data
+    resetChatState()
+    const query: typeof route.query = { ...route.query, session: session.value.id }
+    delete query.beast
+    await router.replace({ query })
+    await scrollToEnd()
+    input.value?.focus()
+    readLatest()
+  } catch (error) {
+    actionError.value = message(error, 'Chưa bắt đầu được buổi hội thoại. Hãy thử lại.')
+  } finally {
+    busy.value = ''
+  }
+}
+
 async function send() {
   const text = draft.value.trim()
   if (!session.value || !text || busy.value || blocker.value) return
@@ -301,6 +329,7 @@ onMounted(async () => {
   focusFromLink()
   const id = typeof route.query.session === 'string' ? route.query.session : ''
   if (id && !loadError.value) await openSession(id)
+  else if (meeting.value && !loadError.value) await meetBeast()
 })
 </script>
 
@@ -320,6 +349,18 @@ onMounted(async () => {
         <button class="study-button" type="button" @click="loadOptions">Thử lại</button>
         <RouterLink class="study-button secondary" to="/courses">Xem khóa học</RouterLink>
       </div>
+    </section>
+
+    <!-- Yêu thú canh đảo -->
+    <section v-else-if="meeting" class="study-panel talk-section meeting">
+      <template v-if="actionError">
+        <p class="study-error" role="alert">{{ actionError }}</p>
+        <div class="study-actions">
+          <button class="study-button" type="button" :disabled="!!busy" @click="meetBeast">Thử lại</button>
+          <RouterLink class="study-button secondary" :to="sea">Về Loạn Tinh Hải</RouterLink>
+        </div>
+      </template>
+      <div v-else class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span>Yêu thú đang chuẩn bị cuộc nói chuyện…</div>
     </section>
 
     <!-- Chọn tình huống -->
@@ -409,6 +450,17 @@ onMounted(async () => {
             <label class="chat-translate"><input v-model="showTranslations" type="checkbox"> Hiện bản dịch</label>
             <label class="chat-translate"><input v-model="autoRead" type="checkbox"> Tự đọc câu của AI</label>
           </div>
+        </div>
+
+        <div v-if="session.duel" class="duel">
+          <p v-if="session.goalReached" class="duel-won" role="status">Bạn đã qua bài hội thoại của đảo này. <RouterLink :to="sea">Về Loạn Tinh Hải</RouterLink></p>
+          <p class="duel-count"><span>Câu đúng <b>{{ Math.min(session.duel.correct, session.duel.needCorrect) }}/{{ session.duel.needCorrect }}</b></span><span>Mẫu ngữ pháp đã dùng <b>{{ Math.min(session.duel.used, session.duel.needUsed) }}/{{ session.duel.needUsed }}</b></span></p>
+          <details open>
+            <summary>Ngữ pháp của đảo</summary>
+            <ul>
+              <li v-for="item in session.duel.patterns" :key="item.pattern" :class="{ used: item.used }"><i v-if="item.used" class="bi bi-check-circle-fill" aria-hidden="true"></i><span lang="ja">{{ item.pattern }}</span><small>{{ item.meaning }}</small><span v-if="item.used" class="visually-hidden">(đã dùng)</span></li>
+            </ul>
+          </details>
         </div>
 
         <div ref="chatLog" class="chat-log" aria-live="polite">
@@ -505,7 +557,8 @@ onMounted(async () => {
           <div class="chat-footer">
             <span class="talk-quota">Còn {{ leftToday(session) }}/{{ session.dailyLimit }} câu hôm nay</span>
             <div class="study-actions">
-              <button class="study-button secondary" type="button" :disabled="!!busy" @click="leaveSession">Chọn tình huống khác</button>
+              <RouterLink v-if="session.duel" class="study-button secondary" :to="sea">Về Loạn Tinh Hải</RouterLink>
+              <button v-else class="study-button secondary" type="button" :disabled="!!busy" @click="leaveSession">Chọn tình huống khác</button>
               <button class="study-button" type="button" :disabled="!!busy" @click="finish">
                 {{ busy === 'finish' ? 'Đang tổng kết…' : 'Kết thúc & tổng kết' }}
               </button>
@@ -567,8 +620,10 @@ onMounted(async () => {
         <p v-else>Bạn chưa nói câu nào trong buổi này nên chưa có nhận xét.</p>
 
         <div class="study-actions review-actions">
-          <button class="study-button" type="button" :disabled="!!busy" @click="start(session)">{{ busy === 'start' ? 'AI đang chuẩn bị…' : 'Luyện lại tình huống này' }}</button>
-          <button class="study-button secondary" type="button" :disabled="!!busy" @click="leaveSession">Chọn tình huống khác</button>
+          <RouterLink v-if="session.duel" class="study-button secondary" :to="sea">Về Loạn Tinh Hải</RouterLink>
+          <button v-if="session.duel && !session.goalReached" class="study-button again" type="button" :disabled="!!busy" @click="meetBeast">{{ busy === 'start' ? 'AI đang chuẩn bị…' : 'Nói lại với yêu thú' }}</button>
+          <button v-else-if="!session.duel" class="study-button" type="button" :disabled="!!busy" @click="start(session)">{{ busy === 'start' ? 'AI đang chuẩn bị…' : 'Luyện lại tình huống này' }}</button>
+          <button v-if="!session.duel" class="study-button secondary" type="button" :disabled="!!busy" @click="leaveSession">Chọn tình huống khác</button>
         </div>
         <p v-if="actionError" class="study-error" role="alert">{{ actionError }}</p>
       </section>
@@ -618,6 +673,17 @@ onMounted(async () => {
 .chat-roles { margin: 4px 0 0; color: var(--text-soft); font-size: 13px; }
 .chat-mission { margin: 6px 0 0; color: var(--text-body); font-size: 14px; }
 .chat-mission.done { color: var(--moss); font-weight: 600; }
+.duel { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text-body); font-size: 14px; }
+.duel p { margin: 0 0 8px; }
+.duel-won { color: var(--moss); font-weight: 600; }
+.duel-count { display: flex; flex-wrap: wrap; gap: 4px 20px; font-variant-numeric: tabular-nums; }
+.duel-count b { color: var(--text-strong); }
+.duel summary { color: var(--text-strong); cursor: pointer; }
+.duel ul { display: flex; flex-wrap: wrap; gap: 6px; max-height: 172px; margin: 8px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.duel li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--text-strong); }
+.duel li small { color: var(--text-soft); }
+.duel li.used { border-color: var(--moss); background: var(--moss-wash); }
+.duel li .bi { color: var(--moss); }
 .chat-meta { display: grid; justify-items: end; gap: 6px; color: var(--text-soft); font-size: 13px; font-variant-numeric: tabular-nums; }
 .chat-translate { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 

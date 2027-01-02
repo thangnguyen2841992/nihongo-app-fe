@@ -7,9 +7,17 @@ import type { BeastKind, BossState } from '@/api/game'
  * beaten, and "Hư Thiên Điện", a palace open at weekends. All of it is read from what the learner has done.
  */
 export interface SeaLesson { lessonId: number; bookId: number | null; name: string; done: boolean }
+/**
+ * The beast that guards an island of N3, beaten in a battle (`fought`) and in a conversation (`talked`), both about the
+ * island's own lessons. `awake`: those are finished, and it can be faced now. `talk`: title of the conversation.
+ */
+export interface IslandBeast {
+  number: number; name: string; kind: BeastKind; awake: boolean; fought: boolean; talked: boolean; beaten: boolean
+  questions: number; pass: number; minutes: number; talk: string; talkLines: number; talkPatterns: number
+}
 export interface Island {
   name: string
-  /** CURRENT: the first with a lesson left; VISITED: begun, further on; FOG: not reached. */
+  /** CURRENT: the first with a lesson or its beast left; VISITED: begun, further on; FOG: not reached. */
   state: 'CLEARED' | 'CURRENT' | 'VISITED' | 'FOG'
   lessons: number
   done: number
@@ -22,8 +30,9 @@ export interface Island {
   chapter?: string | null
   /** The lessons, in a course studied from the map. */
   stops?: SeaLesson[]
-  /** In such a course: its lessons not finished yet wait for every island before it. */
+  /** In such a course: its lessons not finished yet wait for every island before it, beast included. */
   locked?: boolean
+  beast?: IslandBeast | null
 }
 /** `islands` is null while the lessons cannot be read; `gated`: the lessons stay closed until the learner may sail. */
 export interface SeaChart { courseId: number; courseName: string; lessons: number; done: number; islands: Island[] | null; gated?: boolean }
@@ -35,7 +44,7 @@ export interface Palace {
   shield: number; minutes: number; active: TrialView | null
 }
 /**
- * "Bế quan", the test after the last island. `ready`: every lesson is finished; `target`: the realm it opens, null for a
+ * "Bế quan", the test after the last island. `ready`: every lesson is finished and every beast beaten; `target`: the realm it opens, null for a
  * learner already there; `bonus`: percent it adds to the study of that realm.
  */
 export interface Seclusion extends TestRules { ready: boolean; passed: boolean; target: string | null; bonus: number; active: TrialView | null }

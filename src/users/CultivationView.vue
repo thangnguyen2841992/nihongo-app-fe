@@ -31,7 +31,7 @@ const STUDY_NOTE = {
 }
 const trialRoute = (type: TrialType) => ({ name: 'trial', params: { type: TRIAL_ROUTES[type] } })
 const ACTIVE_TITLE: Partial<Record<TrialType, string>> = {
-  VOID_PALACE: 'Hư Thiên Điện đang dở', TRIBULATION: 'Thiên kiếp đang dở', DUNGEON: 'Phó bản Luyện Khí đang dở', SECLUSION: 'Bế quan đang dở',
+  VOID_PALACE: 'Hư Thiên Điện đang dở', TRIBULATION: 'Thiên kiếp đang dở', DUNGEON: 'Phó bản Luyện Khí đang dở', SECLUSION: 'Bế quan đang dở', ISLAND: 'Trận đánh yêu thú đang dở',
 }
 
 async function load() {

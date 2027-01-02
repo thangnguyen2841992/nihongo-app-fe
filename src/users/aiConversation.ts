@@ -17,6 +17,8 @@ export interface Turn { seq: number; role: 'AI' | 'LEARNER'; text: string; trans
 export interface Mistake { wrong: string; right: string; note: string }
 export interface NewWord { word: string; reading: string; meaning: string }
 export interface Summary { goalReached: boolean; overall: string; strengths: string[]; mistakes: Mistake[]; newWords: NewWord[] }
+/** The conversation with the beast of an N3 island: correct lines, and patterns of its chapter used in them. */
+export interface Duel { beast: number; correct: number; needCorrect: number; used: number; needUsed: number; patterns: { pattern: string; meaning: string; used: boolean }[] }
 export interface Session {
   id: string; scenario: string; title: string; icon: string; aiRole: string; learnerRole: string; mission: string
   unit: number | null; unitName: string | null; level: string; status: 'ACTIVE' | 'FINISHED'; goalReached: boolean
@@ -24,6 +26,7 @@ export interface Session {
   turns: Turn[]; summary: Summary | null
   /** A mystery quest: the AI hides an answer the learner must find out. */
   quest?: boolean
+  duel?: Duel | null
 }
 export interface Hint { japanese: string; vietnamese: string }
 export interface Hints { hints: Hint[]; hintsLeft: number }

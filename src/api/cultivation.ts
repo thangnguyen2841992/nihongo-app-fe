@@ -25,8 +25,8 @@ export interface RealmView {
   levelXp: number
   nextLevelXp: number
 }
-/** VOID_PALACE: the weekend's climb of "Loạn Tinh Hải"; it opens no realm. SECLUSION: "bế quan", after its last N3 island. */
-export type TrialType = 'DUNGEON' | 'TRIBULATION' | 'STAGE_MIDDLE' | 'STAGE_LATE' | 'VOID_PALACE' | 'SECLUSION'
+/** VOID_PALACE: the weekend's climb of "Loạn Tinh Hải"; it opens no realm. SECLUSION: "bế quan", after its last N3 island. ISLAND: the beast of one. */
+export type TrialType = 'DUNGEON' | 'TRIBULATION' | 'STAGE_MIDDLE' | 'STAGE_LATE' | 'VOID_PALACE' | 'SECLUSION' | 'ISLAND'
 export interface TrialView { id: string; type: TrialType; position: number; total: number; wrong: number; target: string | null }
 /** One kind of study that fills the realm. */
 export interface StudyPart { code: string; title: string; unit: string; weight: number; done: number; total: number }
@@ -61,18 +61,20 @@ export interface TrialResult {
   type: TrialType; passed: boolean; correct: number; total: number; realm: RealmView
   levels: { level: string; correct: number; total: number; oral: number; oralTotal: number }[]; mistakes: TrialMistake[]
 }
-/** `correct` is null except in a tribulation, the dungeon and the palace; `timedOut`: wrong because it came too late; `result`: with the last answer. */
+/** `correct` is null except in a tribulation, the dungeon, the palace and a battle; `timedOut`: wrong because it came too late; `result`: with the last answer. */
 export interface TrialAnswer { index: number; correct: boolean | null; timedOut?: boolean; wrong: number; result: TrialResult | null }
 
 export const getCultivation = async () => (await gatewayUrl.get<CultivationState>(`${base}/cultivation`)).data
-export const startTrial = async (type: TrialType) => (await gatewayUrl.post<TrialView>(`${base}/trials`, { type })).data
+/** `beast`: the number of the one to fight, in an ISLAND battle. */
+export const startTrial = async (type: TrialType, beast?: number) =>
+  (await gatewayUrl.post<TrialView>(`${base}/trials`, beast ? { type, beast } : { type })).data
 export const nextTrialQuestion = async (id: string) => (await gatewayUrl.post<TrialQuestion>(`${base}/trials/${id}/next`)).data
 /** WAV audio of the heard question on screen, or its text as JSON while the voice engine is unavailable. */
 export const trialSpeechPath = (id: string, index: number) => `${base}/trials/${id}/speech?index=${index}`
 export const speechSamplePath = `${base}/speech-sample`
 
 /** Route parameter of the test page for each kind of test. */
-export const TRIAL_ROUTES = { TRIBULATION: 'tribulation', DUNGEON: 'dungeon', STAGE_MIDDLE: 'middle', STAGE_LATE: 'late', VOID_PALACE: 'palace', SECLUSION: 'seclusion' } as const
+export const TRIAL_ROUTES = { TRIBULATION: 'tribulation', DUNGEON: 'dungeon', STAGE_MIDDLE: 'middle', STAGE_LATE: 'late', VOID_PALACE: 'palace', SECLUSION: 'seclusion', ISLAND: 'island' } as const
 /** `spoken`: the browser wrote `choice` down from the learner's voice. */
 export const answerTrial = async (id: string, index: number, choice: string, spoken = false) =>
   (await gatewayUrl.post<TrialAnswer>(`${base}/trials/${id}/answers`, spoken ? { index, choice, spoken } : { index, choice })).data

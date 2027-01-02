@@ -92,7 +92,7 @@ describe('StarSeaView', () => {
     await places[2]!.trigger('click')
     const info = wrapper.get('.island-info')
     expect(info.get('.study-badge').text()).toBe('Chưa mở')
-    expect(info.text()).toContain('Học xong hết bài ở các đảo trước')
+    expect(info.text()).toContain('Học xong bài và hạ yêu thú ở các đảo trước')
     expect(info.find('.sail').exists()).toBe(false)
     // A lesson finished earlier stays open for review.
     expect(info.findAll('.stops a').map((a) => a.text())).toEqual(['05. Hội thi (1) (đã xong)'])
