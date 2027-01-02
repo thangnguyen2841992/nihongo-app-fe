@@ -44,7 +44,7 @@ async function match(wrapper: Wrapper, right = true) {
   const word = wrapper.get('.match-word.active').text()
   const kind = wrapper.get('.round-title').text().includes('nghĩa') ? 'MEANING' : 'READING'
   const answer = answers[`${word}:${kind}`]
-  await wrapper.findAll('.option').find((o) => !o.attributes('disabled') && (o.find('span').text() === answer) === right)!.trigger('click')
+  await wrapper.findAll('.option').find((o) => o.attributes('disabled') === undefined && (o.find('span').text() === answer) === right)!.trigger('click')
   return { word, answer }
 }
 const graded = (total: number, correct: number, list: unknown[] = []) => ({ data: { attemptId: 1, unit: 26, total, correct, percent: Math.floor(correct * 100 / total), bestPercent: 75, newBest: false, answers: list } })

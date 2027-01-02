@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, onUnmounted, ref, watch} from "vue"
+import {computed, nextTick, onMounted, onUnmounted, ref, watch} from "vue"
 import {useRoute, useRouter} from "vue-router"
 import {gatewayUrl} from "@/api/authApi.ts";
 import { apiErrorResponse } from '@/services/apiError'
@@ -17,10 +17,11 @@ import { vJapaneseReadings } from '@/services/japaneseReadings'
 import JapaneseText from '@/components/common/JapaneseText.vue'
 import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
 import { checkExercises, checkLesson } from '@/services/milestones'
+import { clearExerciseDraft, readExerciseDraft, saveExerciseDraft } from '@/services/exerciseDraft'
 import { useLessonStudy } from '@/services/lessonStudy'
 import LessonStudyBar from './LessonStudyBar.vue'
 import LessonNextStep from './LessonNextStep.vue'
-import { exerciseBookLayout, exerciseGroups, bookChoiceColumns, bookAudioTrack, bookListeningItem, bookAnswersPending, tryN3Listening, audioBlocks } from '@/services/exerciseBookLayout'
+import { exerciseBookLayout, exerciseGroups, bookChoiceColumns, bookAudioTrack, bookListeningItem, bookAnswersPending, tryN3Listening, audioBlocks, partNames } from '@/services/exerciseBookLayout'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,20 +48,10 @@ const confirmingSubmit = ref(false)
 const draftNotice = ref('')
 const answeredCount = computed(() => exercises.value.filter(e => selectedAnswers.value[e.exerciseKeywordId]).length)
 const unansweredNow = computed(() => exercises.value.length - answeredCount.value)
-// An attempt in progress survives a reload or leaving the page (same tab): answers and the deadline are kept until
-// the attempt is submitted or restarted.
-type Draft = { answers: Record<number, string>; deadline: number | null; timed: boolean }
-const draftKey = () => `exercise-draft:${lessonId.value}`
+// An attempt in progress survives a reload and closing the page: see exerciseDraft.
 const saveDraft = () => {
   if (!started.value || submitted.value) return
-  try { sessionStorage.setItem(draftKey(), JSON.stringify({ answers: selectedAnswers.value, deadline, timed: timed.value } satisfies Draft)) } catch { /* optional */ }
-}
-const clearDraft = () => { try { sessionStorage.removeItem(draftKey()) } catch { /* optional */ } }
-const readDraft = (): Draft | null => {
-  try {
-    const draft = JSON.parse(sessionStorage.getItem(draftKey()) || 'null') as Draft | null
-    return draft && typeof draft.answers === 'object' ? draft : null
-  } catch { return null }
+  saveExerciseDraft(lessonId.value, { answers: selectedAnswers.value, deadline, timed: timed.value, part: currentPart.value })
 }
 const tick = () => {
   if (deadline === null) return
@@ -75,7 +66,7 @@ const startTimer = () => {
   if (!submitted.value && !submitting.value) timer = window.setInterval(tick, 500)
 }
 const showResult = ref(false)
-const showTimeUp = ref(false)
+const timeUp = ref(false)
 const unansweredCount = ref(0)
 const score = ref<ScoreResult>({
   total: 0,
@@ -153,13 +144,6 @@ const comment = computed(() => {
 })
 
 
-const isAutoScrolling =
-  ref(false)
-const activeGroupId =
-  ref<number | null>(null)
-const activeExerciseId =
-  ref<number | null>(null)
-
 const exercises =
   ref<ExerciseKeyword[]>([])
 
@@ -219,13 +203,15 @@ const restartExercise = () => {
   confirmingSubmit.value = false
   draftNotice.value = ''
   deadline = null
-  clearDraft()
+  clearExerciseDraft(lessonId.value)
+  wrongOnly.value = false
 
   pendingSubmission = null
   unansweredCount.value = 0
 
   showResult.value = false
-  showTimeUp.value = false
+  timeUp.value = false
+  currentPart.value = parts.value[0]?.id ?? null
 
   remainSeconds.value = 0
 
@@ -252,6 +238,7 @@ const submitExercise = async (isTimeUp = false, confirmed = false) => {
   if (answersPending.value || submitted.value || submitting.value) {
     return
   }
+  draftNotice.value = ''
   // Unanswered questions count as wrong: ask once on the page before submitting (never when time is up).
   if (!isTimeUp && !confirmed && !submitFailed.value && unansweredNow.value > 0) {
     confirmingSubmit.value = true
@@ -278,7 +265,7 @@ const submitExercise = async (isTimeUp = false, confirmed = false) => {
     submitted.value = true
     submitFailed.value = false
     deadline = null
-    clearDraft()
+    clearExerciseDraft(lessonId.value)
     if (courseId.value) void checkExercises({ lessonId: lessonId.value, courseId: courseId.value })
     void study.refresh()
   } catch {
@@ -288,15 +275,8 @@ const submitExercise = async (isTimeUp = false, confirmed = false) => {
     submitting.value = false
   }
 
-  if (isTimeUp) {
-
-    showTimeUp.value = true
-
-  } else {
-
-    showResult.value = true
-
-  }
+  timeUp.value = isTimeUp
+  showResult.value = true
 
 }
 const exerciseTypes =
@@ -318,97 +298,9 @@ const selectAnswer = (
 
   selectedAnswers.value[exerciseId] = answer
   confirmingSubmit.value = false
+  draftNotice.value = ''
   saveDraft()
 
-}
-const scrollToListening = () => {
-  document.getElementById('book-listening')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-const handleScroll = () => {
-  const listening = document.getElementById('book-listening')
-  if (!hasListeningExercises.value && !isAutoScrolling.value && listening && listening.getBoundingClientRect().top <= 180) {
-    activeGroupId.value = -4
-    return
-  }
-
-  if (
-    isAutoScrolling.value
-  ) {
-    return
-  }
-
-  // Đầu trang
-  if (
-    window.scrollY < 100 &&
-    groupedExercises.value.length
-  ) {
-
-    const firstGroup =
-      groupedExercises.value[0]
-
-    if (firstGroup) {
-
-      activeGroupId.value =
-        firstGroup.exerciseTypeId
-    }
-
-    return
-  }
-
-  // Cuối trang
-  const isBottom =
-    window.innerHeight +
-    window.scrollY >=
-    document.documentElement
-      .scrollHeight - 20
-
-  if (
-    isBottom &&
-    groupedExercises.value.length
-  ) {
-
-    const lastGroup =
-      groupedExercises.value[
-      groupedExercises.value.length - 1
-        ]
-
-    if (lastGroup) {
-
-      activeGroupId.value =
-        lastGroup.exerciseTypeId
-
-    }
-
-    return
-  }
-
-  // Vị trí kích hoạt active
-  const triggerLine = 180
-
-  for (const group of groupedExercises.value) {
-    const el =
-      document.getElementById(
-        `group-${group.exerciseTypeId}`
-      )
-
-    if (!el) {
-      continue
-    }
-
-    const rect =
-      el.getBoundingClientRect()
-
-    if (
-      rect.top <= triggerLine &&
-      rect.bottom > triggerLine
-    ) {
-
-      activeGroupId.value =
-        Number(group.exerciseTypeId)
-
-      return
-    }
-  }
 }
 const fetchExerciseTypes =
   async () => {
@@ -479,47 +371,33 @@ const courseId = computed(() => Number(route.query.courseId) || 0)
 onMounted(async () => {
   // Remembers a lesson that is not finished yet, to celebrate it once these exercises finish it.
   if (courseId.value) void checkLesson({ lessonId: lessonId.value, courseId: courseId.value })
-  window.addEventListener(
-    "scroll",
-    handleScroll
-  )
-
   await Promise.all([
     fetchLesson(),
     fetchExercises(),
     fetchExerciseTypes()
   ])
-  if (groupedExercises.value.length) {
-    activeGroupId.value =
-      groupedExercises.value[0]!.exerciseTypeId
-  }
-  handleScroll()
   restoreDraft()
-
 })
 function restoreDraft() {
-  const draft = readDraft()
+  const draft = readExerciseDraft(lessonId.value)
   if (!draft || !exercises.value.length || answersPending.value) return
   const known = new Set(exercises.value.map(e => e.exerciseKeywordId))
   selectedAnswers.value = Object.fromEntries(Object.entries(draft.answers).filter(([id]) => known.has(Number(id))))
+  if (parts.value.some(part => part.id === draft.part)) currentPart.value = draft.part!
+  // A draft can be days old: when its time ran out meanwhile, the answers are kept and the rest is done without a timer.
+  const late = draft.timed && draft.deadline !== null && draft.deadline <= Date.now()
   started.value = true
-  timed.value = draft.timed
-  deadline = draft.timed ? draft.deadline : null
-  if (deadline !== null && deadline <= Date.now()) {
-    draftNotice.value = 'Đã hết giờ trong lúc bạn rời trang, bài làm dở được nộp tự động.'
-    void submitExercise(true)
-    return
-  }
-  draftNotice.value = 'Đã khôi phục bài làm dở của bạn.'
+  timed.value = draft.timed && !late
+  deadline = timed.value ? draft.deadline : null
+  draftNotice.value = late
+    ? 'Đã hết giờ trong lúc bạn rời trang. Bài làm vẫn còn, bạn làm tiếp không tính giờ.'
+    : `Đã khôi phục bài làm dở (${answeredCount.value}/${exercises.value.length} câu).`
   startTimer()
+  saveDraft()
+  void nextTick(showCurrentTab)
 }
 onUnmounted(() => {
   if (timer !== null) clearInterval(timer)
-
-  window.removeEventListener(
-    "scroll",
-    handleScroll
-  )
 })
 
 // Opened from Review or a bookmark there may be no in-app history: go to the lesson itself instead of leaving the app.
@@ -540,7 +418,7 @@ let tabsObserver: ResizeObserver | null = null
 const measureTabs = () => {
   const bar = tabsBar.value
   if (!bar) return
-  audioStickyTop.value = Math.round((parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight + 8)
+  audioStickyTop.value = Math.round((parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight)
 }
 watch(tabsBar, bar => {
   tabsObserver?.disconnect()
@@ -555,201 +433,138 @@ const groupedExercises = computed<ExerciseGroup[]>(() => exerciseGroups(exercise
 const isBookReview = computed(() => exercises.value.some(e => exerciseBookLayout(e.exerciseTypeName)))
 const answersPending = computed(() => exercises.value.some(e => bookAnswersPending(e.exerciseTypeName)))
 const hasListeningExercises = computed(() => exercises.value.some(e => exerciseBookLayout(e.exerciseTypeName)?.title === '聴解'))
-const scrollToGroup =
-  (exerciseTypeId: number) => {
 
-    isAutoScrolling.value =
-      true
+/** Only one part is on the page at a time: a lesson can have more than 60 questions. */
+const LISTENING_PREVIEW = -4
+interface Part { id: number; name: string; total: number; answered: number; correct: number }
+const currentPart = ref<number | null>(null)
+const isRight = (e: ExerciseKeyword) => !!e.correctAnswer && selectedAnswers.value[e.exerciseKeywordId] === e.correctAnswer
+const parts = computed<Part[]>(() => {
+  const names = partNames(groupedExercises.value.map(group => group.exerciseTypeName))
+  const list = groupedExercises.value.map((group, index) => ({
+    id: Number(group.exerciseTypeId),
+    name: names[index]!,
+    total: group.exercises.length,
+    answered: group.exercises.filter(e => selectedAnswers.value[e.exerciseKeywordId]).length,
+    correct: submitted.value ? group.exercises.filter(isRight).length : 0
+  }))
+  if (isBookReview.value && !hasListeningExercises.value) list.push({ id: LISTENING_PREVIEW, name: '問題4', total: 0, answered: 0, correct: 0 })
+  return list
+})
+const partIndex = computed(() => Math.max(0, parts.value.findIndex(part => part.id === currentPart.value)))
+const part = computed(() => parts.value[partIndex.value])
+const currentGroup = computed(() => groupedExercises.value.find(group => Number(group.exerciseTypeId) === part.value?.id))
+const missingParts = computed(() => parts.value.filter(p => p.answered < p.total).map(p => `${p.name}: ${p.total - p.answered}`).join(', '))
 
-    activeGroupId.value =
-      exerciseTypeId
+/** After submitting, the learner can go through only what was wrong or left empty. */
+const wrongOnly = ref(false)
+const blocks = computed(() => audioBlocks(currentGroup.value?.exercises ?? [])
+  .map(block => ({
+    ...block,
+    grouped: block.items.length > 1,
+    items: submitted.value && wrongOnly.value ? block.items.filter(item => !isRight(item.exercise)) : block.items
+  }))
+  .filter(block => block.items.length))
 
-    const element =
-      document.getElementById(
-        `group-${exerciseTypeId}`
-      )
+const LETTERS = ['A', 'B', 'C', 'D'] as const
+/** The choices of a question (○/× questions have only A and B) with the mark printed before each. */
+const optionsOf = (typeName: string, exercise: ExerciseKeyword) => {
+  const track = bookAudioTrack(typeName, exercise.contentNihongo)
+  return LETTERS.map((letter, index) => {
+    const text = exercise[`answer${letter}`] || ''
+    const spoken = track === '06' || (track && text === String(index + 1))
+    return { letter, text, mark: spoken ? '' : exerciseBookLayout(typeName) ? String(index + 1) : `${letter}.` }
+  }).filter((option, index) => index < 2 || option.text)
+}
 
-    if (!element) {
-
-      isAutoScrolling.value =
-        false
-
-      return
-    }
-
-    const y =
-      element.getBoundingClientRect().top +
-      window.scrollY -
-      180
-
-    window.scrollTo({
-      top: y,
-      behavior: "smooth"
-    })
-
-    setTimeout(() => {
-
-      isAutoScrolling.value =
-        false
-
-    }, 600)
-  }
+const content = ref<HTMLElement | null>(null)
+/** The row of parts scrolls sideways on a phone. */
+const showCurrentTab = () => tabsBar.value?.querySelector('.exercise-tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+const openPart = async (id: number) => {
+  currentPart.value = id
+  saveDraft()
+  await nextTick()
+  showCurrentTab()
+  // Start the part at its first question, unless the top of the page is still in view.
+  const top = content.value?.getBoundingClientRect().top ?? 0
+  if (top < audioStickyTop.value) window.scrollTo({ top: top + window.scrollY - audioStickyTop.value })
+}
+const openMissing = async () => {
+  confirmingSubmit.value = false
+  const group = groupedExercises.value.find(g => g.exercises.some(e => !selectedAnswers.value[e.exerciseKeywordId]))
+  if (!group) return
+  await openPart(Number(group.exerciseTypeId))
+  const shown = blocks.value.flatMap(block => block.items).find(item => !selectedAnswers.value[item.exercise.exerciseKeywordId])
+  document.getElementById(`exercise-${shown?.exercise.exerciseKeywordId}`)?.scrollIntoView?.({ block: 'start' })
+}
+const reviewAnswers = (id?: number) => {
+  showResult.value = false
+  void openPart(id ?? parts.value.find(p => p.correct < p.total)?.id ?? parts.value[0]!.id)
+}
+/** An attempt is under way, being sent, or waiting to be sent again. */
+const working = computed(() => !submitted.value && (started.value || submitting.value || submitFailed.value))
+const submitLabel = computed(() => submitting.value ? 'Đang nộp...' : submitFailed.value ? 'Nộp lại' : 'Nộp bài')
 </script>
 
 <template>
-
   <div class="container-fluid py-4 exercise-page" :class="{ 'book-review': isBookReview }" :style="{ '--audio-sticky-top': `${audioStickyTop}px` }">
-    <ContentReport :lesson-id="lessonId" style="margin-bottom:16px" />
-
-    <!-- HEADER -->
-
-    <div
-      class="
-        page-header
-        d-flex
-        justify-content-between
-        align-items-center
-        mb-4
-      "
-    >
-
-      <div>
-
-        <h2 class="page-title">
-          <i class="bi bi-journal-text" aria-hidden="true"></i> Bài tập:
-          {{
-            lesson?.name ||
-            "Đang tải..."
-          }}
-        </h2>
-
-      </div>
-
+    <div class="page-header">
+      <h2 class="page-title"><i class="bi bi-journal-text" aria-hidden="true"></i> Bài tập: {{ lesson?.name || "Đang tải..." }}</h2>
       <div class="header-actions">
-
-        <!-- Lịch sử làm bài -->
-
-        <button
-          class="history-btn"
-          @click="goToHistory"
-        >
-          <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Lịch sử làm bài
-        </button>
-
-        <!-- Quay lại -->
-
-        <button
-          v-if="!study.lesson.value"
-          class="back-btn"
-          @click="goBack"
-        >
-          ← Quay lại
-        </button>
-
+        <JapaneseReadingToggle class="exercise-reading-toggle" :meaning="false" />
+        <button type="button" class="history-btn" @click="goToHistory"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Lịch sử làm bài</button>
+        <button v-if="!study.lesson.value" type="button" class="back-btn" @click="goBack">← Quay lại</button>
       </div>
-
     </div>
 
     <LessonStudyBar :study="study" />
 
-    <!-- MENU -->
-
+    <!-- Stays on screen: the parts, the state of the attempt and what needs an answer now. -->
     <div v-if="!loadingExercises && exercises.length" ref="tabsBar" class="exercise-tabs">
-
-      <div class="tabs-left">
-
+      <div class="tabs-left" role="group" aria-label="Các phần bài tập">
         <button
-          v-for="(group, groupIndex) in groupedExercises"
-          :key="group.exerciseTypeId"
-          class="exercise-tab"
-          :class="{
-        active:
-        activeGroupId ===
-        Number(group.exerciseTypeId)
-      }"
-          @click="
-        scrollToGroup(
-          Number(group.exerciseTypeId)
-        )
-      "
-        >
-          {{ exerciseBookLayout(group.exerciseTypeName) ? '問題' + exerciseBookLayout(group.exerciseTypeName)?.number : 'Bài ' + (groupIndex + 1) }}
-        </button>
-        <button v-if="isBookReview && !hasListeningExercises" class="exercise-tab" :class="{ active: activeGroupId === -4 }" @click="scrollToListening">問題4</button>
-
-      </div>
-
-      <div v-if="started && !submitted" class="timer" :class="{ warning: timed && remainSeconds <= 60 }" role="timer">
-        <template v-if="timed"><i class="bi bi-alarm" aria-hidden="true"></i> {{ formattedTime }} · </template>Đã làm {{ answeredCount }}/{{ exercises.length }}
-      </div>
-
-      <button
-        v-if="submitted"
-        class="restart-btn"
-        @click="restartExercise">
-
-        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Làm lại
-
-      </button>
-      <JapaneseReadingToggle class="exercise-reading-toggle" :meaning="false" />
-      <div class="submit-wrap">
-
-        <button
-          v-if="!started && !submitted && !submitFailed"
+          v-for="p in parts"
+          :key="p.id"
           type="button"
-          class="practice-btn"
-          title="Làm bài không giới hạn thời gian; kết quả vẫn được lưu"
-          :disabled="answersPending || submitting || !exercises.length"
-          @click="startExercise(false)">
-          Luyện không tính giờ
-        </button>
-        <button
-          class="start-btn"
-          @click="startExercise(true)"
-          :disabled="answersPending || started || submitted || submitting || submitFailed || !exercises.length">
-
-          {{
-            submitted
-              ? "Đã kết thúc"
-              : started
-                ? "Đang làm bài"
-                : "Bắt đầu (tính giờ)"
-          }}
-
-        </button>
-
-        <button
-          class="submit-btn"
-          @click="submitExercise()"
-          :disabled="answersPending || (!started && !submitFailed) || submitted || submitting"
+          class="exercise-tab"
+          :class="{ active: p.id === part?.id, complete: p.total > 0 && (submitted ? p.correct : p.answered) === p.total }"
+          :aria-current="p.id === part?.id ? 'true' : undefined"
+          @click="openPart(p.id)"
         >
-          {{ submitting ? "Đang nộp..." : submitted ? "Đã nộp" : submitFailed ? "Nộp lại" : "Nộp bài" }}
+          <span>{{ p.name }}</span>
+          <small v-if="p.total">{{ submitted ? `đúng ${p.correct}/${p.total}` : working ? `${p.answered}/${p.total}` : `${p.total} câu` }}</small>
         </button>
-
       </div>
-    </div>
-    <div v-if="confirmingSubmit" class="exercise-notice warning" role="alert">
-      <span>Còn {{ unansweredNow }} câu chưa trả lời; câu bỏ trống được tính là sai.</span>
-      <span class="notice-actions">
-        <button type="button" class="confirm-submit-btn" @click="submitExercise(false, true)">Vẫn nộp bài</button>
-        <button type="button" class="keep-working-btn" @click="confirmingSubmit = false">Làm tiếp</button>
-      </span>
-    </div>
-    <p v-if="submitFailed && !submitting" class="exercise-notice error" role="alert">Chưa lưu được bài làm. Đáp án vẫn được giữ, hãy bấm “Nộp lại”.</p>
-    <p v-if="draftNotice" class="exercise-notice" role="status">{{ draftNotice }}</p>
 
-    <!-- CONTENT -->
-
-    <div
-      class="
-        exercise-content
-      "
-    >
-
-      <div v-if="loadingExercises"
-           class="empty-state">
-        Đang tải...
+      <div class="exercise-tools">
+        <div v-if="working" class="timer" :class="{ warning: timed && remainSeconds <= 60 }" role="timer">
+          <template v-if="timed"><i class="bi bi-alarm" aria-hidden="true"></i> {{ formattedTime }} · </template><span class="timer-label">Đã làm </span>{{ answeredCount }}/{{ exercises.length }}
+        </div>
+        <strong v-if="submitted" class="score-line">Đúng {{ score.correct }}/{{ score.total }}</strong>
+        <template v-if="submitted">
+          <button v-if="score.correct < score.total" type="button" class="practice-btn wrong-only-btn" :aria-pressed="wrongOnly" @click="wrongOnly = !wrongOnly">{{ wrongOnly ? 'Xem tất cả' : 'Chỉ xem câu sai' }}</button>
+          <button type="button" class="restart-btn" @click="restartExercise"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Làm lại</button>
+        </template>
+        <button v-else-if="working" type="button" class="submit-btn" :disabled="submitting" @click="submitExercise()">{{ submitLabel }}</button>
+        <template v-else>
+          <button type="button" class="practice-btn" title="Làm bài không giới hạn thời gian; kết quả vẫn được lưu" :disabled="answersPending" @click="startExercise(false)">Luyện không tính giờ</button>
+          <button type="button" class="start-btn" :disabled="answersPending" @click="startExercise(true)">Bắt đầu (tính giờ)</button>
+        </template>
       </div>
+
+      <div v-if="confirmingSubmit" class="exercise-notice warning" role="alert">
+        <span>Còn {{ unansweredNow }} câu chưa trả lời ({{ missingParts }}); câu bỏ trống được tính là sai.</span>
+        <span class="notice-actions">
+          <button type="button" class="keep-working-btn" @click="openMissing">Làm câu còn thiếu</button>
+          <button type="button" class="confirm-submit-btn" @click="submitExercise(false, true)">Vẫn nộp bài</button>
+        </span>
+      </div>
+      <p v-if="submitFailed && !submitting" class="exercise-notice error" role="alert">Chưa lưu được bài làm. Đáp án vẫn được giữ, hãy bấm “Nộp lại”.</p>
+      <p v-if="draftNotice" class="exercise-notice" role="status"><span>{{ draftNotice }}</span><button type="button" class="notice-close" aria-label="Ẩn thông báo" @click="draftNotice = ''"><i class="bi bi-x-lg" aria-hidden="true"></i></button></p>
+    </div>
+
+    <div ref="content" class="exercise-content">
+      <div v-if="loadingExercises" class="empty-state">Đang tải...</div>
 
       <div v-else-if="exerciseLoadError" class="empty-state" role="alert">
         <div class="empty-state-title">Không tải được danh sách bài tập</div>
@@ -763,1452 +578,245 @@ const scrollToGroup =
         <button type="button" class="back-btn" @click="goBack">← Quay lại bài học</button>
       </div>
 
-      <div
-        v-else
-        class="exercise-list"
-      >
+      <div v-else class="exercise-list">
         <h2 v-if="isBookReview" class="book-review-title" lang="ja">まとめの問題 <small>Bài ôn tập</small></h2>
 
-        <div
-          v-for="(group, groupIndex) in groupedExercises"
-          :key="group.exerciseTypeId"
-          :id="`group-${group.exerciseTypeId}`"
-          class="exercise-group">
-          <BookExerciseHeading :type-name="group.exerciseTypeName" :index="groupIndex" />
+        <div v-if="currentGroup" :id="`group-${currentGroup.exerciseTypeId}`" :key="currentGroup.exerciseTypeId" class="exercise-group">
+          <BookExerciseHeading :type-name="currentGroup.exerciseTypeName" />
+          <p v-if="!blocks.length" class="part-clear" role="status">Phần này bạn làm đúng hết.</p>
           <!-- Questions that play the same listening file are shown together under one player. -->
-          <div
-            v-for="block in audioBlocks(group.exercises)"
-            :key="block.key"
-            :class="{ 'audio-block': importedAudioUrl(block.audioUrl) }"
-          >
-          <!-- The player stays in view below the toolbar while the questions of its file are answered. -->
-          <div v-if="importedAudioUrl(block.audioUrl)" class="audio-block-player">
-            <BookAudioPlayer :source="importedAudioUrl(block.audioUrl)" :label="block.label ? `Nghe: ${block.label}` : undefined" />
-          </div>
-          <div v-if="block.shared || (importedAudioUrl(block.audioUrl) && block.items.length > 1)" class="audio-block-intro">
-            <div v-if="block.shared" class="audio-block-shared" v-html="block.shared" />
-            <p v-if="importedAudioUrl(block.audioUrl) && block.items.length > 1" class="audio-block-note">{{ block.items.length }} câu dùng chung file nghe này.</p>
-          </div>
-          <div
-            v-for="{ exercise, index, content } in block.items"
-            :key="
-      exercise.exerciseKeywordId
-    "
-            :id="
-      `exercise-${exercise.exerciseKeywordId}`
-    "
-            class="exercise-card"
-            :class="{
-      compact: block.items.length > 1,
-      highlight:
-        activeExerciseId ===
-        exercise.exerciseKeywordId
-    }"
-          >
-
-            <p v-if="bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06'" class="listening-instruction" lang="ja">2. {{ tryN3Listening.instruction2 }}</p>
-            <p v-if="bookListeningItem(bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo))?.item === 1 && bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) !== '06'" class="listening-instruction" lang="ja">聴解 {{ bookListeningItem(bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo))?.part }}</p>
+          <div v-for="block in blocks" :key="block.key" :class="{ 'audio-block': importedAudioUrl(block.audioUrl) }">
+            <!-- The player stays in view below the toolbar while the questions of its file are answered. -->
+            <div v-if="importedAudioUrl(block.audioUrl)" class="audio-block-player">
+              <BookAudioPlayer compact :source="importedAudioUrl(block.audioUrl)" :label="block.label || undefined" />
+            </div>
+            <div v-if="block.shared" class="audio-block-intro">
+              <div class="audio-block-shared" v-html="block.shared" />
+            </div>
             <div
-              class="exercise-header"
+              v-for="{ exercise, index, content: question } in block.items"
+              :id="`exercise-${exercise.exerciseKeywordId}`"
+              :key="exercise.exerciseKeywordId"
+              class="exercise-card"
+              :class="{ compact: block.grouped }"
             >
-
+              <p v-if="bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo) === '06'" class="listening-instruction" lang="ja">2. {{ tryN3Listening.instruction2 }}</p>
+              <p v-if="bookListeningItem(bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo))?.item === 1 && bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo) !== '06'" class="listening-instruction" lang="ja">聴解 {{ bookListeningItem(bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo))?.part }}</p>
               <div class="exercise-title-wrapper">
-
                 <div class="question-number">
-                  {{ exerciseBookLayout(group.exerciseTypeName) ? (bookListeningItem(bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo))?.item ?? index + 1) : (block.items.length > 1 ? '' : 'Câu ') + (index + 1) }}
+                  {{ exerciseBookLayout(currentGroup.exerciseTypeName) ? (bookListeningItem(bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo))?.item ?? index + 1) : (block.grouped ? '' : 'Câu ') + (index + 1) }}
                 </div>
-
                 <div
-                  v-if="content && !bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && readingsShown(content)"
+                  v-if="question && !bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo) && readingsShown(question)"
                   :key="`read-${exercise.exerciseKeywordId}`"
                   v-japanese-readings
                   class="exercise-title"
-                  v-html="content"/>
+                  v-html="question"/>
                 <div
-                  v-else-if="content && !bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo)"
+                  v-else-if="question && !bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo)"
                   :key="`plain-${exercise.exerciseKeywordId}`"
                   class="exercise-title"
-                  v-html="content"/>
-
+                  v-html="question"/>
+                <span v-if="submitted && !selectedAnswers[exercise.exerciseKeywordId]" class="unanswered">Chưa trả lời</span>
               </div>
-              <div class="action-group">
-              </div>
-            </div>
 
-            <BookAudioPlayer v-if="!importedAudioUrl(exercise.audioUrl) && bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo)" :track="bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo)!" />
-            <div
-              v-fit-choice-columns="exerciseBookLayout(group.exerciseTypeName) ? bookChoiceColumns(group.exerciseTypeName, index, exercise.answerD ? 4 : 3) : (exercise.answerD ? 4 : 3)"
-              class="answer-grid fit-choices"
-              :style="{ '--choice-columns': bookChoiceColumns(group.exerciseTypeName, index, exercise.answerD ? 4 : 3) }">
-
+              <BookAudioPlayer v-if="!importedAudioUrl(exercise.audioUrl) && bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo)" :track="bookAudioTrack(currentGroup.exerciseTypeName, exercise.contentNihongo)!" />
               <div
-                class="answer-item"
-                :class="{
-
-        selected:
-        selectedAnswers[exercise.exerciseKeywordId]=='A',
-
-        wrong:
-        submitted &&
-        selectedAnswers[exercise.exerciseKeywordId]=='A' &&
-        exercise.correctAnswer!='A'
-
-    }"
-                @click="selectAnswer(exercise.exerciseKeywordId, 'A')"
+                v-fit-choice-columns="exerciseBookLayout(currentGroup.exerciseTypeName) ? bookChoiceColumns(currentGroup.exerciseTypeName, index, exercise.answerD ? 4 : 3) : (exercise.answerD ? 4 : 3)"
+                class="answer-grid fit-choices"
+                :class="{ locked: submitted }"
               >
-                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerA === '1')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '1' : 'A.') }} <JapaneseText :text="exercise.answerA || ''" :readings="readingsShown(content)" />
+                <div
+                  v-for="option in optionsOf(currentGroup.exerciseTypeName, exercise)"
+                  :key="option.letter"
+                  class="answer-item"
+                  :class="{
+                    selected: selectedAnswers[exercise.exerciseKeywordId] === option.letter,
+                    correct: submitted && exercise.correctAnswer === option.letter,
+                    wrong: submitted && selectedAnswers[exercise.exerciseKeywordId] === option.letter && exercise.correctAnswer !== option.letter
+                  }"
+                  @click="selectAnswer(exercise.exerciseKeywordId, option.letter)"
+                >
+                  <i v-if="submitted && exercise.correctAnswer === option.letter" class="bi bi-check-lg" role="img" aria-label="Đáp án đúng"></i>
+                  <i v-else-if="submitted && selectedAnswers[exercise.exerciseKeywordId] === option.letter" class="bi bi-x-lg" role="img" aria-label="Bạn chọn sai"></i>
+                  {{ option.mark }} <JapaneseText :text="option.text" :readings="readingsShown(question)" />
+                </div>
               </div>
-
-              <div
-                class="answer-item"
-                :class="{
-
-        selected:
-        selectedAnswers[exercise.exerciseKeywordId]=='B',
-
-        wrong:
-        submitted &&
-        selectedAnswers[exercise.exerciseKeywordId]=='B' &&
-        exercise.correctAnswer!='B'
-
-    }"
-                @click="selectAnswer(exercise.exerciseKeywordId, 'B')"
-              >
-                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerB === '2')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '2' : 'B.') }} <JapaneseText :text="exercise.answerB || ''" :readings="readingsShown(content)" />
-              </div>
-
-              <!-- ○/× questions have only A and B. -->
-              <div v-if="exercise.answerC"
-                class="answer-item"
-                :class="{
-
-        selected:
-        selectedAnswers[exercise.exerciseKeywordId]=='C',
-
-        wrong:
-        submitted &&
-        selectedAnswers[exercise.exerciseKeywordId]=='C' &&
-        exercise.correctAnswer!='C'
-
-    }"
-                @click="selectAnswer(exercise.exerciseKeywordId, 'C')"
-              >
-                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerC === '3')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '3' : 'C.') }} <JapaneseText :text="exercise.answerC || ''" :readings="readingsShown(content)" />
-              </div>
-
-              <div v-if="exercise.answerD"
-                class="answer-item"
-                :class="{
-
-        selected:
-        selectedAnswers[exercise.exerciseKeywordId]=='D',
-
-        wrong:
-        submitted &&
-        selectedAnswers[exercise.exerciseKeywordId]=='D' &&
-        exercise.correctAnswer!='D'
-
-    }"
-                @click="selectAnswer(exercise.exerciseKeywordId, 'D')"
-              >
-                {{ (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) === '06' || (bookAudioTrack(group.exerciseTypeName, exercise.contentNihongo) && exercise.answerD === '4')) ? '' : (exerciseBookLayout(group.exerciseTypeName) ? '4' : 'D.') }} <JapaneseText :text="exercise.answerD || ''" :readings="readingsShown(content)" />
-              </div>
-
+              <BookAiSolution :exercise="exercise" :visible="submitted || answersPending" :answer-key-hidden="!submitted" />
             </div>
-            <BookAiSolution :exercise="exercise" :visible="submitted || answersPending" :answer-key-hidden="!submitted" />
           </div>
-          </div>
-
         </div>
+        <BookListeningPreview v-else-if="part?.id === LISTENING_PREVIEW" />
 
+        <nav class="part-foot" aria-label="Chuyển phần">
+          <button v-if="partIndex > 0" type="button" class="practice-btn" @click="openPart(parts[partIndex - 1]!.id)">← {{ parts[partIndex - 1]!.name }}</button>
+          <button v-if="partIndex < parts.length - 1" type="button" class="next-part-btn" @click="openPart(parts[partIndex + 1]!.id)">Phần tiếp: {{ parts[partIndex + 1]!.name }} →</button>
+          <button v-else-if="working" type="button" class="next-part-btn" :disabled="submitting" @click="submitExercise()">{{ submitLabel }}</button>
+        </nav>
       </div>
-
     </div>
 
-    <BookListeningPreview v-if="isBookReview && !hasListeningExercises && !loadingExercises" />
+    <ContentReport :lesson-id="lessonId" class="exercise-report" />
   </div>
-  <div
-    v-if="showTimeUp"
-    class="result-mask">
 
-    <div class="result-dialog">
-
-      <div class="result-icon">
-        <i class="bi bi-stars" aria-hidden="true"></i>
-      </div>
-
-      <h2>Kết quả bài làm</h2>
-
-      <div class="result-summary">
-
-        <div class="summary-item">
-          <span>Tổng câu</span>
-          <strong>{{ score.total }}</strong>
-        </div>
-
-        <div class="summary-item correct">
-          <span>Đúng</span>
-          <strong>{{ score.correct }}</strong>
-        </div>
-
-        <div class="summary-item wrong">
-          <span>Sai</span>
-          <strong>{{ score.wrong }}</strong>
-        </div>
-        <div class="summary-item"><span>Chưa trả lời</span><strong>{{ unansweredCount }}</strong></div>
-
-      </div>
-
-      <div class="score-circle">
-
-        {{ percent }}
-
-        <small>điểm</small>
-
-      </div>
+  <div v-if="showResult" class="result-mask">
+    <div class="result-dialog" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <h2 id="result-title">{{ timeUp ? 'Hết giờ, bài đã được nộp' : 'Hoàn thành bài tập' }}</h2>
+      <p class="result-score"><strong>{{ percent }}</strong> điểm</p>
+      <p>Đúng {{ score.correct }}/{{ score.total }} câu, sai {{ score.wrong }}<template v-if="unansweredCount">, chưa trả lời {{ unansweredCount }}</template>.</p>
+      <p class="result-comment">{{ comment }}</p>
 
       <LessonNextStep :study="study" />
 
+      <ul v-if="parts.length > 1" class="result-parts" aria-label="Kết quả từng phần">
+        <template v-for="p in parts" :key="p.id">
+          <li v-if="p.total"><button type="button" :class="{ complete: p.correct === p.total }" @click="reviewAnswers(p.id)"><span>{{ p.name }}</span><strong>{{ p.correct }}/{{ p.total }}</strong></button></li>
+        </template>
+      </ul>
+
       <div class="dialog-actions">
-
-        <button
-          class="restart-btn"
-          @click="restartExercise">
-
-          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Làm lại
-
-        </button>
-
-        <button
-          class="close-btn"
-          @click="showTimeUp=false">
-
-          Đóng
-
-        </button>
-
-      </div>
-
-    </div>
-
-  </div>
-  <div
-    v-if="showResult"
-    class="result-mask"
-  >
-
-    <div class="result-dialog">
-
-      <div class="result-icon">
-        <i class="bi bi-trophy" aria-hidden="true"></i>
-      </div>
-
-      <h2>Hoàn thành bài tập</h2>
-
-      <div
-        class="badge"
-        :class="{
-            excellent: percent>=90,
-            good: percent>=70 && percent<90,
-            normal: percent<70
-        }">
-
-        {{
-          percent >= 90
-            ? 'Xuất sắc'
-            : percent >= 70
-              ? 'Tốt'
-              : 'Cần cố gắng'
-        }}
-
-      </div>
-      <!-- THÊM Ở ĐÂY -->
-      <p class="result-comment">
-        {{ comment }}
-      </p>
-
-      <div class="score-circle">
-
-        <div class="score-number">
-          {{ percent }}
-        </div>
-
-        <span>điểm</span>
-
-      </div>
-
-      <LessonNextStep :study="study" />
-      <div class="result-grid">
-
-        <div class="item">
-
-          <small>Tổng câu</small>
-
-          <strong>{{ score.total }}</strong>
-
-        </div>
-
-        <div class="item correct">
-
-          <small>Đúng</small>
-
-          <strong>{{ score.correct }}</strong>
-
-        </div>
-
-        <div class="item wrong">
-
-          <small>Sai</small>
-
-          <strong>{{ score.wrong }}</strong>
-
-        </div>
-        <div class="item"><small>Chưa trả lời</small><strong>{{ unansweredCount }}</strong></div>
-
-      </div>
-      <div class="progress-box">
-
-        <div class="progress-bar-custom">
-
-          <div
-            class="progress-correct"
-            :style="{width: percent+'%'}"/>
-
-          <div
-            class="progress-wrong"
-            :style="{width:(100-percent)+'%'}"/>
-
-        </div>
-
-        <div class="progress-text">
-
-          {{ percent }}%
-
-        </div>
-
-      </div>
-      <div class="dialog-actions">
-
-        <button
-          class="restart-btn"
-          @click="restartExercise">
-
-          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Làm lại
-
-        </button>
-
-        <button
-          class="answer-btn" @click="showResult=false">
-
-          <i class="bi bi-book-half" aria-hidden="true"></i> Xem đáp án
-
-        </button>
-
-        <button
-          class="close-btn"
-          @click="showResult=false">
-
-          Đóng
-
-        </button>
-
+        <button type="button" class="restart-btn" @click="restartExercise"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Làm lại</button>
+        <button type="button" class="answer-btn" @click="reviewAnswers()"><i class="bi bi-book-half" aria-hidden="true"></i> Xem đáp án</button>
       </div>
     </div>
-
   </div>
-
-
 </template>
 
 <style scoped>
-.exercise-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--learn-primary-softer); color: var(--learn-heading); font-size: 14px; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 16px; }
+.page-title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.4; color: var(--learn-text); overflow-wrap: anywhere; }
+.header-actions { display: flex; flex-shrink: 0; gap: 10px; }
+.history-btn, .back-btn { padding: 9px 16px; border: 0; border-radius: 10px; background: var(--learn-primary-soft); color: var(--learn-primary); font-weight: 600; cursor: pointer; }
+.back-btn { background: var(--surface); color: var(--learn-heading); }
+
+.exercise-reading-toggle { align-self: center; }
+
+/* Toolbar */
+.exercise-tabs { position: sticky; top: 64px; z-index: 1000; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 18px; padding: 10px 14px; border: 1px solid rgb(var(--jade-rgb) / 22%); border-radius: 14px; background: var(--surface); box-shadow: 0 8px 24px rgb(0 0 0 / 30%); }
+.tabs-left { display: flex; flex: 1 1 auto; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.exercise-tab { display: grid; flex: 0 0 auto; align-content: center; min-height: 46px; padding: 4px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text-strong); font-size: 15px; font-weight: 600; line-height: 1.3; white-space: nowrap; cursor: pointer; }
+.exercise-tab small { font-size: 12px; font-weight: 500; color: var(--learn-muted); font-variant-numeric: tabular-nums; }
+.exercise-tab:hover { background: var(--learn-primary-soft); }
+.exercise-tab.complete small { color: var(--moss); }
+.exercise-tab.active { background: var(--learn-primary); color: var(--on-jade); }
+.exercise-tab.active small { color: inherit; }
+.exercise-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px; margin-left: auto; }
+.timer, .score-line { font-size: 15px; font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.timer.warning { color: var(--crimson); }
+.start-btn, .submit-btn, .next-part-btn, .answer-btn { padding: 9px 16px; border: 0; border-radius: 10px; background: var(--learn-primary); color: var(--on-jade); font-size: 15px; font-weight: 600; cursor: pointer; }
+.practice-btn, .notice-actions button { padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--jade); font-size: 15px; font-weight: 600; cursor: pointer; }
+.restart-btn { padding: 9px 16px; border: 0; border-radius: 10px; background: var(--gold-fill); color: var(--on-gold); font-size: 15px; font-weight: 700; cursor: pointer; }
+.start-btn:disabled, .submit-btn:disabled, .practice-btn:disabled, .next-part-btn:disabled { opacity: .5; cursor: not-allowed; }
+.exercise-notice { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--learn-primary-softer); color: var(--learn-heading); font-size: 14px; }
+.exercise-notice > span:first-child { flex: 1 1 200px; }
 .exercise-notice.warning { border-color: var(--gold-line); background: var(--gold-wash); color: var(--gold); }
 .exercise-notice.error { border-color: var(--crimson-line); background: var(--crimson-wash); color: var(--crimson); }
-.notice-actions { display: flex; gap: 8px; }
-.notice-actions button, .practice-btn { padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--jade); font-weight: 600; cursor: pointer; }
-.confirm-submit-btn { background: var(--jade-fill-hover) !important; border-color: var(--jade) !important; color: var(--on-jade) !important; }
-.practice-btn:disabled { opacity: .5; cursor: not-allowed; }
-.start-btn:disabled, .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+.exercise-notice:has(.notice-close) { flex-wrap: nowrap; }
+.notice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.notice-actions .confirm-submit-btn { border-color: var(--jade); background: var(--jade-fill-hover); color: var(--on-jade); }
+.notice-close { padding: 4px 8px; border: 0; background: none; color: inherit; cursor: pointer; }
 
-.page-title {
-
-  font-size: 30px;
-
-  font-weight: 700;
-
-  margin: 0;
-}
-
-.exercise-tabs {
-  position: sticky;
-  top: 80px;
-  z-index: 1000;
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-
-  padding: 18px 24px;
-
-  background: var(--surface);
-
-  border-radius: 22px;
-
-  border: 1px solid rgb(var(--jade-rgb) / 22%);
-
-  box-shadow: 0 12px 40px rgb(0 0 0 / 36%),
-  0 2px 8px rgb(0 0 0 / 24%);
-
-  margin-bottom: 30px;
-}
-
-.exercise-tab {
-
-  border: none;
-
-  padding: 12px 18px;
-
-  border-radius: 14px;
-
-  background: var(--surface);
-
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.exercise-tab:hover {
-  background: var(--learn-primary-soft);
-
-  color: var(--learn-primary);
-
-  transform: translateY(-1px);
-}
-
-.exercise-tab.active {
-
-  background: linear-gradient(
-    135deg,
-    var(--learn-primary),
-    var(--learn-accent)
-  );
-
-  color: var(--on-jade);
-}
-
-.empty-state {
-
-  padding: 64px 24px;
-
-  text-align: center;
-
-  color: var(--learn-muted);
-}
-.empty-state-icon { font-size: 36px; margin-bottom: 12px; }
+.empty-state { padding: 64px 24px; text-align: center; color: var(--learn-muted); }
+.empty-state-icon { margin-bottom: 12px; font-size: 36px; }
 .empty-state-title { color: var(--learn-heading); font-size: 20px; font-weight: 700; }
 .empty-state p { margin: 10px 0 20px; }
 .empty-retry-btn { margin-top: 16px; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--surface-3); color: var(--learn-primary); font-weight: 600; cursor: pointer; }
 
-.page-title {
-
-  font-size: 30px;
-
-  font-weight: 700;
-
-  margin: 0;
-
-  color: var(--learn-text);
-}
-
-.exercise-list {
-
-  display: flex;
-
-  flex-direction: column;
-
-  gap: 18px;
-}
-
-.exercise-card {
-
-  background: var(--surface);
-
-  border: 1px solid var(--learn-border);
-
-  border-radius: 18px;
-
-  padding: 20px;
-
-  transition: all .35s ease;
-}
-
-.exercise-card.highlight {
-
-  border: 2px solid var(--learn-primary);
-
-  box-shadow: 0 0 0 6px rgb(var(--jade-rgb) / 15%);
-
-  transform: scale(1.02);
-}
-
-.exercise-card:hover {
-
-  transform: translateY(-2px);
-
-  box-shadow: 0 10px 30px rgb(0 0 0 / 24%);
-}
-
-.exercise-header {
-
-  display: flex;
-
-  justify-content: space-between;
-
-  align-items: flex-start;
-
-  margin-bottom: 16px;
-}
-
-
-.answer-grid {
-
-  display: grid;
-
-  grid-template-columns:
-    repeat(
-      2,
-      1fr
-    );
-
-  gap: 12px;
-}
-
-@media (max-width: 768px) {
-
-  .answer-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .exercise-header {
-    flex-direction: column;
-  }
-
-  .action-group {
-    width: 100%;
-  }
-}
-
-.answer-item {
-
-  border: 1px solid var(--learn-border);
-  border-radius: 12px;
-  padding: 12px 14px;
-  background: var(--learn-surface-muted);
-  cursor: pointer;
-  transition: all .2s;
-}
-
-.answer-item:hover {
-  background: var(--learn-primary-soft);
-  border-color: var(--learn-primary);
-}
-
-.answer-item.selected {
-  background: var(--learn-primary-soft);
-  border-color: var(--learn-primary);
-  color: var(--learn-primary);
-  font-weight: 700;
-}
-
-.answer-item.wrong {
-
-  background: var(--crimson-wash);
-
-  border: 2px solid var(--crimson);
-
-  color: var(--crimson);
-
-  font-weight: 700;
-
-}
-
-
-.exercise-title {
-
-  font-size: 18px;
-
-  font-weight: 700;
-
-  color: var(--learn-text);
-}
-
-.action-group {
-
-  display: flex;
-
-  gap: 8px;
-
-  align-items: center;
-}
-
-.exercise-group {
-  margin-bottom: 40px;
-  scroll-margin-top: 90px;
-}
-
-/* One listening file shared by several questions: one player, the instruction once, compact questions. */
-.audio-block {
-  border: 1px solid var(--learn-border);
-  border-left: 4px solid var(--learn-primary);
-  border-radius: 16px;
-  padding: 0 0 6px;
-  margin: 16px 0;
-  background: var(--surface);
-}
-.audio-block-player {
-  position: sticky;
-  top: var(--audio-sticky-top, 170px);
-  z-index: 20;
-  background: var(--learn-primary-softer);
-  border-bottom: 1px solid var(--learn-border);
-  border-radius: 12px 12px 0 0;
-  padding: 6px 14px 4px;
-}
-.audio-block-intro { padding: 10px 16px 4px; }
-.audio-block-shared { font-size: 15px; line-height: 1.6; color: var(--learn-text); }
-.audio-block-shared :deep(p) { margin: 0 0 2px; }
-.audio-block-note { margin: 4px 0 0; font-size: 13px; color: var(--learn-muted); }
-.exercise-card.compact {
-  border: 0;
-  border-top: 1px dashed var(--learn-border);
-  border-radius: 0;
-  padding: 10px 16px;
-  margin: 0;
-  box-shadow: none;
-  transform: none;
-}
-.exercise-card.compact:hover { transform: none; box-shadow: none; background: var(--learn-primary-softer); }
-.exercise-card.compact.highlight { box-shadow: inset 3px 0 0 var(--learn-primary); transform: none; }
-.exercise-card.compact .exercise-title-wrapper { align-items: baseline; gap: 10px; }
-.exercise-card.compact .question-number { min-width: 30px; padding: 2px 8px; font-size: 13px; }
-.exercise-card.compact .exercise-title { font-size: 16px; font-weight: 600; }
-.exercise-card.compact .exercise-title :deep(p) { margin: 0; }
-.exercise-card.compact .answer-grid,
-.book-review .exercise-card.compact .answer-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: 6px;
-  margin: 8px 0 0 40px;
-}
-.exercise-card.compact .answer-item { padding: 6px 10px; border-radius: 10px; font-size: 15px; line-height: 1.4; }
-@media (max-width: 768px) {
-  .audio-block-player { padding: 4px 10px 2px; }
-  .audio-block-intro { padding: 8px 12px 2px; }
-  .exercise-card.compact { padding: 10px 12px; }
-  .exercise-card.compact .exercise-header { flex-direction: row; }
-  .exercise-card.compact .answer-grid,
-  .book-review .exercise-card.compact .answer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-left: 0; }
-}
-
-.group-header {
-  display: flex;
-  align-items: center;
-
-  margin-bottom: 20px;
-  padding: 14px 18px;
-
-  border-radius: 16px;
-
-  background: linear-gradient(
-    135deg,
-    var(--learn-primary),
-    var(--learn-accent)
-  );
-
-  color: var(--on-jade);
-
-  font-size: 22px;
-  font-weight: 700;
-
-  box-shadow: 0 8px 24px rgb(var(--jade-rgb) / 25%);
-}
-
-.exercise-title-wrapper {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-}
-
-.question-number {
-  min-width: 70px;
-
-  padding: 6px 12px;
-
-  border-radius: 999px;
-
-  background: var(--learn-primary-soft);
-
-  color: var(--learn-primary);
-
-  font-size: 14px;
-  font-weight: 700;
-
-  text-align: center;
-}
-
-.exercise-title {
-  flex: 1;
-  word-break: break-word;
-  font-size: 20px;
-  line-height: 1.8;
-
-  font-family: "Noto Sans JP",
-  sans-serif;
-}
-
-.tabs-left {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  overflow-x: auto;
-}
-
-.tabs-left::-webkit-scrollbar {
-  height: 6px;
-}
-
-.tabs-left::-webkit-scrollbar-thumb {
-  background: var(--learn-border);
-  border-radius: 999px;
-}
-
-.submit-wrap {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.start-btn {
-  margin-right: 10px;
-}
-
-.submit-btn, .start-btn {
-  border: none;
-  padding: 12px 18px;
-  border-radius: 14px;
-  background: var(--surface);
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 18px;
-  background: linear-gradient(135deg, var(--learn-primary), var(--learn-primary));
-  color: var(--on-jade);
-}
-
-.timer {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 20px;
-  border-radius: 14px;
-  background: var(--learn-surface-muted);
-  border: 2px solid var(--learn-primary);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.time {
-  color: var(--crimson);
-  font-size: 26px;
-  font-weight: 800;
-  min-width: 70px;
-  text-align: center;
-}
-
-.timer.warning {
-
-  animation: blink .8s infinite;
-
-}
-
-@keyframes blink {
-
-  0% {
-    background: var(--surface);
-  }
-
-  50% {
-    background: var(--crimson-wash);
-  }
-
-  100% {
-    background: var(--surface);
-  }
-
-}
-
-.answer-item.wrong {
-
-  background: var(--crimson-wash);
-
-  border-color: var(--crimson);
-
-  color: var(--crimson);
-
-}
-
-.result-mask {
-
-  position: fixed;
-
-  inset: 0;
-
-  /* Below the top bar, which stays above the mask. */
-  box-sizing: border-box;
-  padding: 76px 12px 12px;
-
-  background: rgba(0, 0, 0, .45);
-
-  display: flex;
-
-  justify-content: center;
-
-  align-items: center;
-
-  z-index: 9999;
-
-  animation: fadeIn .25s ease;
-
-}
-
-.result-dialog h2 {
-
-  margin-bottom: 20px;
-
-  font-size: 28px;
-
-  font-weight: 700;
-
-  color: var(--learn-text);
-
-}
-
-.result-dialog p {
-
-  margin: 12px 0;
-
-  font-size: 18px;
-
-  color: var(--learn-heading);
-
-}
-
-.result-dialog .score {
-
-  margin: 24px 0;
-
-  font-size: 42px;
-
-  font-weight: 800;
-
-  color: var(--learn-primary);
-
-}
-
-.close-btn {
-
-  margin-top: 24px;
-
-  width: 100%;
-
-  padding: 12px;
-
-  border: none;
-
-  border-radius: 12px;
-
-  background: linear-gradient(
-    135deg,
-    var(--learn-primary),
-    var(--learn-primary)
-  );
-
-  color: var(--on-jade);
-
-  font-size: 17px;
-
-  font-weight: 700;
-
-  cursor: pointer;
-
-  transition: .2s;
-
-}
-
-.close-btn:hover {
-
-  transform: translateY(-2px);
-
-  box-shadow: 0 10px 20px rgb(0 0 0 / 55%);
-
-}
-
-@keyframes fadeIn {
-
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-
-}
-
-@keyframes popup {
-
-  from {
-
-    opacity: 0;
-
-    transform: scale(.85);
-
-  }
-
-  to {
-
-    opacity: 1;
-
-    transform: scale(1);
-
-  }
-
-}
-
-.result-icon {
-
-  width: 90px;
-  height: 90px;
-
-  margin: auto;
-
-  border-radius: 50%;
-
-  background: var(--learn-primary-soft);
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  font-size: 45px;
-
-  margin-bottom: 20px;
-
-}
-
-.result-summary {
-
-  display: grid;
-
-  grid-template-columns:repeat(3, 1fr);
-
-  gap: 15px;
-
-  margin: 25px 0;
-
-}
-
-.summary-item {
-
-  background: var(--learn-surface-muted);
-
-  padding: 15px;
-
-  border-radius: 15px;
-
-}
-
-.summary-item span {
-
-  display: block;
-
-  color: var(--learn-muted);
-
-  margin-bottom: 8px;
-
-}
-
-.summary-item strong {
-
-  font-size: 28px;
-
-}
-
-.summary-item.correct {
-
-  background: var(--moss-wash);
-
-  color: var(--moss);
-
-}
-
-.summary-item.wrong {
-
-  background: var(--crimson-wash);
-
-  color: var(--crimson);
-
-}
-
-@keyframes zoom {
-
-  0% {
-
-    transform: scale(.5);
-
-    opacity: 0;
-
-  }
-
-  100% {
-
-    transform: scale(1);
-
-    opacity: 1;
-
-  }
-
-}
-
-.score-circle::before {
-
-  content: "";
-
-  position: absolute;
-
-  width: 240px;
-
-  height: 240px;
-
-  background: rgba(255, 255, 255, .18);
-
-  border-radius: 50%;
-
-  top: -130px;
-
-  left: -40px;
-
-}
-
-
-.score-circle small {
-
-  font-size: 18px;
-
-  font-weight: 600;
-
-}
-
-.dialog-actions {
-
-  display: flex;
-
-  gap: 15px;
-
-  margin-top: 25px;
-
-}
-
-.dialog-actions button {
-
-  flex: 1;
-
-}
-
-.restart-btn {
-
-  border: none;
-
-  padding: 14px;
-
-  border-radius: 12px;
-
-  background: var(--gold-fill);
-
-  color: var(--on-gold);
-
-  font-weight: 700;
-
-  cursor: pointer;
-
-  transition: .2s;
-
-}
-
-.restart-btn:hover {
-
-  background: var(--gold-fill);
-
-  transform: translateY(-2px);
-
-}
-
-.close-btn {
-
-  margin-top: 0;
-
-}
-
-.result-dialog {
-
-  width: 620px;
-
-  max-width: 92vw;
-
-  max-height: 100%;
-  overflow-y: auto;
-
-  border-radius: 24px;
-
-  padding: 28px 40px;
-
-  background: var(--surface);
-
-  box-shadow: 0 25px 70px rgb(0 0 0 / 55%);
-
-}
-
-.result-grid {
-
-  display: grid;
-
-  grid-template-columns:repeat(3, 1fr);
-
-  gap: 18px;
-
-  margin: 30px 0;
-
-}
-
-.item {
-
-  background: var(--learn-surface-muted);
-
-  border-radius: 18px;
-
-  padding: 20px;
-
-  text-align: center;
-  transition: .25s;
-}
-
-.item:hover {
-
-  transform: translateY(-4px);
-
-  box-shadow: 0 10px 30px rgb(0 0 0 / 24%);
-
-}
-
-.score-circle {
-
-  position: relative;
-  overflow: hidden;
-
-  width: 130px;
-  height: 130px;
-
-  margin: 16px auto;
-
-  border-radius: 50%;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-
-  background: linear-gradient(135deg, var(--learn-primary), var(--learn-accent));
-
-  color: var(--on-jade);
-
-  font-weight: 800;
-
-  box-shadow: 0 18px 40px rgb(0 0 0 / 55%);
-
-  animation: zoom .5s ease;
-
-}
-
-.progress-bar-custom {
-
-  display: flex;
-
-  height: 20px;
-
-  border-radius: 999px;
-
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / 24%);
-
-  overflow: hidden;
-
-  background: var(--learn-surface-muted);
-
-  margin-top: 20px;
-
-}
-
-.progress-correct {
-
-  background: var(--moss-fill);
-
-  transition: 1s;
-  animation: fillGreen 1s ease;
-}
-
-.progress-wrong {
-
-  background: var(--crimson-fill);
-
-  transition: 1s;
-  animation: fillRed 1s ease;
-}
-
-.badge {
-
-  display: inline-flex;
-
-  align-items: center;
-
-  justify-content: center;
-
-  border-radius: 999px;
-
-  font-size: 20px;
-
-  letter-spacing: 1px;
-
-  padding: 12px 28px;
-
-  font-weight: 700;
-
-  margin: 20px auto;
-
-}
-
-.badge.excellent {
-
-  background: var(--gold-wash);
-
-  color: var(--gold);
-
-}
-
-.badge.good {
-
-  background: var(--moss-wash);
-
-  color: var(--moss);
-
-}
-
-.badge.normal {
-
-  background: var(--crimson-wash);
-
-  color: var(--crimson);
-
-}
-
-.score-number {
-
-  font-size: 58px;
-
-  font-weight: 900;
-
-  line-height: 1;
-
-}
-
-.score-circle span {
-
-  margin-top: 8px;
-
-  font-size: 18px;
-
-  opacity: .9;
-
-}
-
-.result-comment {
-
-  margin-top: 18px;
-
-  color: var(--learn-muted);
-
-  font-size: 17px;
-
-  line-height: 1.7;
-
-}
-.header-actions {
-
-  display: flex;
-
-  align-items: center;
-
-  gap: 10px;
-
-}
-
-.history-btn {
-
-  border: none;
-
-  padding: 10px 18px;
-
-  border-radius: 12px;
-
-  background: var(--learn-primary-soft);
-
-  color: var(--learn-primary);
-
-  font-weight: 600;
-
-  cursor: pointer;
-
-  transition: all .2s ease;
-
-}
-
-.history-btn:hover {
-
-  background: var(--learn-primary-soft);
-
-  transform: translateY(-1px);
-
-}
-
-.back-btn {
-
-  border: none;
-
-  padding: 10px 18px;
-
-  border-radius: 12px;
-
-  background: var(--surface);
-
-  color: var(--learn-heading);
-
-  font-weight: 600;
-
-  cursor: pointer;
-
-  transition: all .2s ease;
-
-}
-
-.back-btn:hover {
-
-  background: var(--learn-surface-muted);
-
-  transform: translateY(-1px);
-
-}
-
-@media (max-width: 768px) {
-
-  .page-header {
-
-    align-items: flex-start !important;
-
-    gap: 15px;
-
-  }
-
-  .header-actions {
-
-    flex-direction: column;
-
-    align-items: stretch;
-
-  }
-
-  .history-btn,
-  .back-btn {
-
-    white-space: nowrap;
-
-  }
-
-}
-
-.book-review .exercise-list { background: var(--surface); border: 1px solid var(--learn-border); border-radius: 12px; padding: 28px; }
-.book-review .exercise-group { margin-bottom: 36px; }
-.book-review .exercise-card { border: 0; border-radius: 0; box-shadow: none; padding: 20px 0; margin: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
-.book-review .exercise-header { gap: 16px; }
-.book-review .question-number { min-width: 34px; width: 34px; height: 28px; padding: 0; display: grid; place-items: center; border: 1px solid var(--learn-subtle); border-radius: 0; background: var(--surface); color: var(--learn-text); font-size: 16px; flex-shrink: 0; }
-.book-review .exercise-title { font-size: 18px; font-weight: 400; line-height: 1.9; }
-.book-review .answer-grid { grid-template-columns: repeat(var(--choice-columns, 2), minmax(0, 1fr)); margin-top: 16px; gap: 12px; }
-.book-review .answer-item { font-size: 16px; line-height: 1.8; padding: 8px 12px; overflow-wrap: anywhere; }
-.book-review .page-header { flex-wrap: wrap; gap: 16px; }
-.book-review .exercise-card:hover { transform: none; }
-@media (max-width: 800px) { .book-review .exercise-list { padding: 20px; }.book-review .answer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.book-review .exercise-title { font-size: 16px; } }
-.book-review-title { font-size: 24px; font-weight: 700; color: var(--learn-text); margin: 0 0 30px; }.book-review-title small { font-size: 16px; font-weight: 400; color: var(--learn-muted); margin-left: 12px; }
+/* Questions */
+/* Scrolled to, a question stops below the toolbar and the player. */
+.exercise-card { scroll-margin-top: calc(var(--audio-sticky-top, 150px) + 100px); min-width: 0; margin-bottom: 14px; padding: 18px; border: 1px solid var(--learn-border); border-radius: 14px; background: var(--surface); }
+.exercise-title-wrapper { display: flex; align-items: flex-start; gap: 12px; min-width: 0; margin-bottom: 14px; }
+.question-number { flex-shrink: 0; min-width: 64px; padding: 5px 10px; border-radius: 999px; background: var(--learn-primary-soft); color: var(--learn-primary); font-size: 14px; font-weight: 700; text-align: center; }
+.exercise-title { flex: 1; min-width: 0; font-family: "Noto Sans JP", sans-serif; font-size: 18px; font-weight: 600; line-height: 1.8; color: var(--learn-text); overflow-wrap: anywhere; }
+.exercise-title :deep(img) { max-width: 100%; height: auto; }
+.unanswered { flex-shrink: 0; margin-left: auto; color: var(--gold); font-size: 13px; font-weight: 600; line-height: 1.8; }
 .listening-instruction { margin: 0 0 24px; font-size: 17px; line-height: 1.9; color: var(--learn-text); }
-.result-grid, .result-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-@media (max-width: 768px) {
-  .exercise-page { padding-left: 0; padding-right: 0; }
-  .page-header { flex-direction: column; gap: 12px; }
-  .page-header > div { min-width: 0; width: 100%; }
-  .page-title { font-size: 22px; line-height: 1.5; overflow-wrap: anywhere; }
-  .header-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .history-btn, .back-btn { min-height: 44px; padding: 10px 12px; font-size: 13px; white-space: normal; border-radius: 10px; }
-  .exercise-tabs { display: flex; flex-wrap: wrap; top: 64px; gap: 8px; padding: 10px; border-radius: 14px; margin-bottom: 18px; }
-  .tabs-left { flex: 1 1 100%; min-width: 0; gap: 6px; padding-bottom: 4px; }
-  .exercise-tab { flex: 0 0 auto; min-height: 44px; padding: 10px 14px; white-space: nowrap; }
-  .timer { flex: 0 0 auto; min-width: 0; padding: 8px; font-size: 14px; }
-  .submit-wrap { flex: 1 1 100%; flex-wrap: wrap; min-width: 0; gap: 6px; }
-  .start-btn, .submit-btn { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 8px; font-size: 13px; line-height: 1.4; border-radius: 10px; }
-  .exercise-tabs .restart-btn { min-height: 44px; padding: 8px 10px; font-size: 13px; }
-  .group-header { padding: 12px; font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 14px; }
-  .exercise-group { margin-bottom: 24px; scroll-margin-top: 200px; }
-  .exercise-list { gap: 12px; }
-  .exercise-card { min-width: 0; padding: 14px; border-radius: 14px; }
-  .exercise-card.highlight { transform: none; box-shadow: 0 0 0 3px rgb(var(--jade-rgb) / 13%); }
-  .exercise-title-wrapper { width: 100%; gap: 8px; }
-  .question-number { flex-shrink: 0; min-width: 48px; padding: 6px 8px; font-size: 12px; }
-  .exercise-title { min-width: 0; font-size: 16px; line-height: 1.9; }
-  .exercise-title :deep(img) { max-width: 100%; height: auto; }
-  .answer-grid, .book-review .answer-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .answer-item, .book-review .answer-item { min-height: 46px; padding: 12px; font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
-  .book-review .exercise-list { padding: 14px; }
-  .book-review .exercise-card { padding: 16px 0; }
-  .book-review .exercise-header { gap: 8px; }
-  .book-review-title { font-size: 20px; line-height: 1.6; margin-bottom: 18px; }
-  .book-review-title small { display: block; margin-left: 0; font-size: 14px; }
-  .result-dialog { box-sizing: border-box; width: 100%; max-width: 440px; padding: 22px 16px; border-radius: 20px; }
-  .result-dialog h2 { font-size: 22px; line-height: 1.5; }
-  .result-icon { font-size: 40px; }
-  .score-circle { width: 130px; height: 130px; margin: 18px auto; }
-  .score-number { font-size: 42px; }
-  .result-grid, .result-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 18px 0; }
-  .item, .summary-item { min-width: 0; padding: 12px 6px; border-radius: 12px; }
-  .item small, .summary-item span { font-size: 12px; }
-  .dialog-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 18px; }
-  .dialog-actions button { min-height: 44px; width: 100%; padding: 10px 12px; }
-}
+.part-clear { padding: 24px; text-align: center; color: var(--moss); font-weight: 600; }
 
 /* Each answer on one line: the grid picks how many per row fit (v-fit-choice-columns); 2 per row for long answers,
    1 per row only when 2 do not fit, and the text wraps only when one answer is longer than the whole row. */
-.answer-grid.fit-choices,
-.book-review .answer-grid.fit-choices,
-.exercise-card.compact .answer-grid.fit-choices,
-.book-review .exercise-card.compact .answer-grid.fit-choices { grid-template-columns: repeat(var(--fit-columns, 2), minmax(0, 1fr)) !important; }
-.answer-grid.fit-choices[data-fit='line'] > .answer-item { overflow: hidden; white-space: nowrap; overflow-wrap: normal; }
-.exercise-reading-toggle { margin: 0 8px; }
+.answer-grid { display: grid; grid-template-columns: repeat(var(--fit-columns, 2), minmax(0, 1fr)); gap: 10px; }
+.answer-grid[data-fit='line'] > .answer-item { overflow: hidden; white-space: nowrap; }
+.answer-item { padding: 10px 14px; border: 1px solid var(--learn-border); border-radius: 10px; background: var(--learn-surface-muted); font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; cursor: pointer; transition: border-color .15s, background .15s; }
+.answer-grid:not(.locked) .answer-item:hover { border-color: var(--learn-primary); background: var(--learn-primary-soft); }
+.locked .answer-item { cursor: default; }
+.answer-item.selected { border-color: var(--learn-primary); background: var(--learn-primary-soft); color: var(--learn-primary); font-weight: 700; }
+.answer-item.correct { border-color: var(--moss); background: var(--moss-wash); color: var(--moss); font-weight: 700; }
+.answer-item.wrong { border-color: var(--crimson); background: var(--crimson-wash); color: var(--crimson); }
+
+/* One listening file shared by several questions: one player, the instruction once, compact questions. */
+.audio-block { margin: 0 0 16px; padding-bottom: 6px; border: 1px solid var(--learn-border); border-left: 4px solid var(--learn-primary); border-radius: 14px; background: var(--surface); }
+.audio-block-player { position: sticky; top: var(--audio-sticky-top, 150px); z-index: 20; padding: 4px 14px; border-bottom: 1px solid var(--learn-border); border-radius: 10px 10px 0 0; background: var(--learn-primary-softer); }
+.audio-block > .exercise-card { margin: 0; border: 0; }
+.audio-block-intro { padding: 10px 16px 4px; }
+.audio-block-shared { font-size: 15px; line-height: 1.6; color: var(--learn-text); }
+.audio-block-shared :deep(p) { margin: 0 0 2px; }
+.exercise-card.compact { margin: 0; padding: 12px 16px; border: 0; border-radius: 0; }
+.exercise-card.compact + .exercise-card.compact { border-top: 1px dashed var(--learn-border); }
+.exercise-card.compact .exercise-title-wrapper { align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.exercise-card.compact .question-number { min-width: 30px; padding: 2px 8px; font-size: 13px; }
+.exercise-card.compact .exercise-title { font-size: 16px; }
+.exercise-card.compact .exercise-title :deep(p) { margin: 0; }
+.exercise-card.compact .answer-grid { gap: 8px; margin-left: 40px; }
+.exercise-card.compact .answer-item { padding: 7px 12px; font-size: 15px; line-height: 1.5; }
+
+.part-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+.exercise-report { margin-top: 24px; }
+
+/* Review pages of the TRY! books follow the printed page. */
+.book-review .exercise-list { padding: 24px; border: 1px solid var(--learn-border); border-radius: 12px; background: var(--surface); }
+.book-review .exercise-card:not(.compact) { margin: 0; padding: 20px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.book-review .audio-block > .exercise-card:not(.compact) { padding: 16px; border: 0; }
+.book-review .question-number { display: grid; place-items: center; width: 34px; min-width: 34px; height: 28px; padding: 0; border: 1px solid var(--learn-subtle); border-radius: 0; background: var(--surface); color: var(--learn-text); font-size: 16px; }
+.book-review .exercise-title { font-size: 18px; font-weight: 400; line-height: 1.9; }
+.book-review-title { margin: 0 0 24px; font-size: 24px; font-weight: 700; color: var(--learn-text); }
+.book-review-title small { margin-left: 12px; font-size: 16px; font-weight: 400; color: var(--learn-muted); }
+
+/* Result. The mask lies below the top bar, which stays above it. */
+.result-mask { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 76px 12px 12px; background: rgb(0 0 0 / 55%); }
+.result-dialog { box-sizing: border-box; width: 100%; max-width: 560px; max-height: 100%; overflow-y: auto; padding: 26px 30px; border-radius: 18px; background: var(--surface); box-shadow: 0 25px 70px rgb(0 0 0 / 55%); }
+.result-dialog h2 { margin: 0 0 8px; font-size: 24px; font-weight: 700; color: var(--learn-text); }
+.result-dialog p { margin: 0 0 8px; color: var(--learn-heading); }
+.result-dialog .result-score { color: var(--jade); font-size: 18px; }
+.result-score strong { font-size: 52px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.result-dialog .result-comment { color: var(--learn-muted); }
+.result-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.result-parts button { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--learn-surface-muted); color: var(--learn-heading); font-size: 14px; text-align: left; cursor: pointer; }
+.result-parts button:hover { border-color: var(--jade); }
+.result-parts strong { color: var(--crimson); font-variant-numeric: tabular-nums; }
+.result-parts .complete strong { color: var(--moss); }
+.dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
+.dialog-actions button { flex: 1; min-height: 44px; }
+
+@media (max-width: 768px) {
+  /* The help and AI buttons float over the bottom right corner. */
+  .exercise-page { padding-right: 0; padding-bottom: 110px !important; padding-left: 0; }
+  .page-header { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .page-title { font-size: 20px; }
+  .history-btn, .back-btn { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+  .exercise-tabs { gap: 6px; padding: 6px 8px; }
+  .tabs-left { flex-basis: 100%; scrollbar-width: none; }
+  .exercise-tab { min-height: 44px; padding: 3px 10px; font-size: 14px; }
+  .exercise-tools { flex: 1 1 100%; justify-content: space-between; gap: 6px; margin: 0; }
+  .timer, .score-line { font-size: 14px; }
+  .timer-label { display: none; }
+  .exercise-tools button { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+  .exercise-card { padding: 14px; }
+  .exercise-title { font-size: 16px; }
+  .question-number { min-width: 54px; font-size: 13px; }
+  .answer-item, .exercise-card.compact .answer-item { min-height: 44px; padding: 9px 12px; }
+  .audio-block-player { padding: 4px 10px; }
+  .audio-block-intro { padding: 8px 12px 2px; }
+  .exercise-card.compact { padding: 12px; }
+  .exercise-card.compact .answer-grid { margin-left: 0; }
+  .book-review .exercise-list { padding: 14px; }
+  .book-review .exercise-title { font-size: 16px; }
+  .book-review-title { margin-bottom: 16px; font-size: 20px; }
+  .part-foot { padding-right: 64px; }
+  .part-foot button { min-height: 44px; }
+  .result-dialog { padding: 20px 16px; }
+  .result-dialog h2 { font-size: 20px; }
+  .result-score strong { font-size: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .answer-item { transition: none; } }
 </style>

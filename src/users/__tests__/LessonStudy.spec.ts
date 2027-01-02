@@ -45,7 +45,7 @@ it('starts the quiz of the lesson at once, then shows what is left and the way b
   mocks.post.mockResolvedValue({ data: { attemptId: 1, unit: 27, total: 4, correct: 4, percent: 100, bestPercent: 100, newBest: true, answers: [] } })
   state = { ...state, vocabularyDone: true }
   while (!wrapper.find('.lesson-next').exists()) {
-    for (let left = wrapper.findAll('button.match-word').length; left > 0; left--) await wrapper.findAll('.option').find(option => !option.attributes('disabled'))!.trigger('click')
+    for (let left = wrapper.findAll('button.match-word').length; left > 0; left--) await wrapper.findAll('.option').find(option => option.attributes('disabled') === undefined)!.trigger('click')
     await wrapper.get('.quiz-actions button').trigger('click')
     await flushPromises()
   }

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { exerciseGroups, exerciseBookLayout, bookChoiceColumns, bookListeningItem } from '../exerciseBookLayout'
+import { exerciseGroups, exerciseBookLayout, bookChoiceColumns, bookListeningItem, partNames } from '../exerciseBookLayout'
 import layout from '@/data/try-n3-review-layout.json'
 import manifest from '@/data/try-n3-audio.json'
 import { bookReadingAudioTrack } from '../bookReadingAudio'
@@ -87,4 +87,9 @@ it('drops a bare question number once the instruction is shared', async () => {
   const [block] = audioBlocks([1, 2].map(n => ({ exerciseKeywordId: n, audioUrl: '/m', contentNihongo: `<p>問題 1 – Nghe CD. Chọn câu trả lời phù hợp.</p><p>Câu ${n}</p>` })))
   expect(block!.shared).toBe('<p>問題 1 – Nghe CD. Chọn câu trả lời phù hợp.</p>')
   expect(block!.items.map(i => i.content)).toEqual(['', ''])
+})
+
+it('gives every part of a lesson a short name of its own', () => {
+  expect(partNames(['練習 A · Luyện tập A', '練習 B · Luyện tập B', '問題 · Bài tập nghe', '問題 · Bài tập'])).toEqual(['練習 A', '練習 B', 'Bài tập nghe', 'Bài tập'])
+  expect(partNames(['TRY! N3 · Chương 1 · 問題1〈文法形式の判断〉', 'つぎの文の（　）に入れるのに最もよいものを1から4の中から一つえらびなさい'])).toEqual(['問題1', 'Phần 2'])
 })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { exerciseBookLayout } from '@/services/exerciseBookLayout'
-const props = defineProps<{ typeName: string; index: number }>()
+const props = defineProps<{ typeName: string; index?: number }>()
 const section = computed(() => exerciseBookLayout(props.typeName))
 const sourceUrl = (image: string) => `${import.meta.env.BASE_URL}${image}`
 </script>
@@ -19,13 +19,13 @@ const sourceUrl = (image: string) => `${import.meta.env.BASE_URL}${image}`
     </details>
     <div v-if="section.reading" class="shared-reading" lang="ja">{{ section.reading }}</div>
   </header>
-  <h3 v-else class="generic-heading">Bài {{ index + 1 }}: {{ typeName }}</h3>
+  <h3 v-else class="generic-heading"><template v-if="index !== undefined">Bài {{ index + 1 }}: </template>{{ typeName }}</h3>
 </template>
 
 <style scoped>
 .book-exercise-heading { margin-bottom: 24px; }
 .section-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.section-number { background: var(--learn-text); color: var(--text-strong); padding: 6px 15px; border-radius: 6px; font-size: 17px; font-weight: 700; }
+.section-number { background: var(--learn-primary-soft); color: var(--learn-primary); padding: 6px 15px; border-radius: 6px; font-size: 17px; font-weight: 700; }
 h3 { font-size: 20px; font-weight: 700; margin: 0; color: var(--learn-text); }
 .section-translation { color: var(--learn-muted); font-size: 14px; }
 .instruction { margin: 18px 0 8px; font-size: 17px; line-height: 1.9; overflow-wrap: anywhere; }

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import manifest from '@/data/try-n3-audio.json'
 
-const props = defineProps<{ track?: string; source?: string; label?: string }>()
+const props = defineProps<{ track?: string; source?: string; label?: string; /** One thin row, for a player that stays on screen. */ compact?: boolean }>()
 const player = ref<HTMLAudioElement | null>(null)
 const speed = ref(1)
 const failed = ref(false)
@@ -48,11 +48,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="book-audio">
+  <div class="book-audio" :class="{ compact: props.compact }">
     <p v-if="listeningHint" class="listening-hint" lang="ja">{{ listeningHint }}</p>
     <div class="audio-heading"><strong>{{ heading }}</strong><span v-if="!props.source || measuredDuration">{{ duration }}</span></div>
     <audio v-if="source" ref="player" :src="source" :crossorigin="props.source ? 'use-credentials' : undefined" controls preload="none" :aria-label="heading" @play="playing" @loadedmetadata="metadata" @error="failed = true" @canplay="failed = false"></audio>
-    <div class="audio-actions"><label>Tốc độ <select v-model="speed" @change="changeSpeed"><option :value="0.75">0,75×</option><option :value="1">1×</option><option :value="1.25">1,25×</option><option :value="1.5">1,5×</option></select></label><button type="button" @click="replay">Nghe lại từ đầu</button></div>
+    <div class="audio-actions"><label>Tốc độ <select v-model="speed" @change="changeSpeed"><option :value="0.75">0,75×</option><option :value="1">1×</option><option :value="1.25">1,25×</option><option :value="1.5">1,5×</option></select></label><button type="button" :aria-label="props.compact ? 'Nghe lại từ đầu' : undefined" :title="props.compact ? 'Nghe lại từ đầu' : undefined" @click="replay"><i v-if="props.compact" class="bi bi-skip-start-fill" aria-hidden="true"></i><template v-else>Nghe lại từ đầu</template></button></div>
     <p v-if="failed || !source" class="audio-error" role="alert">Chưa phát được file nghe. <button type="button" @click="retry">Thử lại</button></p>
     <figure v-if="figure" class="listening-figure">
       <img :src="figureSource" :alt="figure" loading="lazy">
@@ -71,4 +71,13 @@ button { background: var(--surface); border: 1px solid var(--learn-border); bord
 .listening-figure { margin: 16px 0 0; color: var(--learn-heading); line-height: 1.8; }
 .listening-hint { margin: 0 0 12px; font-size: 15px; line-height: 1.8; }
 .listening-figure img { display: block; width: 280px; max-width: 100%; height: auto; margin: 12px auto 0; border-radius: 8px; }
+.compact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; padding: 4px 0; border: 0; background: none; }
+.compact .audio-heading { margin: 0; gap: 8px; font-size: 14px; }
+.compact audio { flex: 1 1 240px; width: auto; min-width: 0; height: 36px; }
+.compact .audio-actions { flex-wrap: nowrap; gap: 8px; margin: 0; }
+.compact .audio-error { flex-basis: 100%; margin: 0; }
+@media (max-width: 768px) {
+  .compact .audio-heading { flex: 1 1 0; min-width: 0; }
+  .compact audio { order: 1; flex-basis: 100%; }
+}
 </style>

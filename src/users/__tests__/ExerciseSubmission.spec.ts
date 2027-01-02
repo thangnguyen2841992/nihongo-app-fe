@@ -4,10 +4,11 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 vi.mock('@/api/authApi.ts', () => ({ gatewayUrl: { get: vi.fn(), post: vi.fn() } }))
 import { gatewayUrl } from '@/api/authApi.ts'
 import ExerciseView from '../CourseLessonExerciseView.vue'
+import { useAuthState } from '@/services/authState'
 import n4Layout from '@/data/try-n4-review-layout.json'
 beforeEach(() => {
   vi.clearAllMocks()
-  sessionStorage.clear()
+  localStorage.clear()
   vi.mocked(gatewayUrl.get).mockImplementation(async (url) => ({ data:
     url === '/api/staff/exerciseTypes' ? [{ exerciseTypeId: 1, name: 'Test' }] :
     url?.includes('getAllExcercises') ? [{ exerciseKeywordId: 10, contentNihongo: 'Question', answerA: 'One', answerB: 'Two', answerC: 'Three', answerD: 'Four', correctAnswer: null, lessonId: 1, exerciseTypeId: 1, exerciseTypeName: 'Test' }] :
@@ -30,7 +31,8 @@ it('sends answers rather than a client score and allows retry after a failed sub
   await wrapper.get('.submit-btn').trigger('click'); await flushPromises()
   expect(gatewayUrl.post).toHaveBeenLastCalledWith('/api/nihongo-user/userExerciseAttempt', expect.objectContaining({ lessonId: 1, answers: {}, submissionId: expect.any(String) }))
   expect(vi.mocked(gatewayUrl.post).mock.calls[0]![1]).toEqual(vi.mocked(gatewayUrl.post).mock.calls[1]![1])
-  expect(wrapper.get('.submit-btn').text()).toBe('Đã nộp')
+  expect(wrapper.find('.submit-btn').exists()).toBe(false)
+  expect(wrapper.get('.score-line').text()).toBe('Đúng 0/1')
   wrapper.unmount()
 })
 it('allows practice but prevents submitting N4 questions whose source answers are unverified', async () => {
@@ -44,7 +46,7 @@ it('allows practice but prevents submitting N4 questions whose source answers ar
   const wrapper = mount(ExerciseView, { global: { plugins: [router] } })
   await flushPromises()
   expect(wrapper.get('.start-btn').attributes('disabled')).toBeDefined()
-  expect(wrapper.get('.submit-btn').attributes('disabled')).toBeDefined()
+  expect(wrapper.find('.submit-btn').exists()).toBe(false)
   expect(wrapper.text()).toContain('câu chờ kiểm tra')
   await wrapper.get('.answer-item').trigger('click')
   expect(wrapper.get('.answer-item').classes()).toContain('selected')
@@ -137,5 +139,111 @@ it('keeps an attempt in progress across a reload and uses the original deadline'
     expect(wrapper.get('[role="timer"]').text()).toContain('00:20')
     expect(wrapper.get('[role="timer"]').text()).toContain('Đã làm 1/1')
     wrapper.unmount()
+  } finally { vi.useRealTimers() }
+})
+
+/** Two parts of a Minna lesson: two questions, then one. */
+const minna = [
+  { exerciseKeywordId: 10, exerciseTypeId: 1, exerciseTypeName: '練習 A · Luyện tập A', contentNihongo: 'Câu một', answerA: 'a1', answerB: 'b1', answerC: 'c1', answerD: 'd1' },
+  { exerciseKeywordId: 11, exerciseTypeId: 1, exerciseTypeName: '練習 A · Luyện tập A', contentNihongo: 'Câu hai', answerA: 'a2', answerB: 'b2', answerC: '', answerD: '' },
+  { exerciseKeywordId: 12, exerciseTypeId: 2, exerciseTypeName: '問題 · Bài tập', contentNihongo: 'Câu ba', answerA: 'a3', answerB: 'b3', answerC: 'c3', answerD: 'd3' },
+]
+const withParts = () => vi.mocked(gatewayUrl.get).mockImplementation(async url => ({ data:
+  url === '/api/staff/exerciseTypes' ? [] : url?.includes('getAllExcercises') ? minna.map(e => ({ ...e })) : { lessonId: 1, name: 'Lesson', bookId: 1 } }))
+type Page = Awaited<ReturnType<typeof mountExercise>>
+const tabs = (page: Page) => page.findAll('.exercise-tab').map(tab => tab.text())
+const pick = (page: Page, card: number, option: number) => page.findAll('.exercise-card')[card]!.findAll('.answer-item')[option]!.trigger('click')
+
+it('shows one part at a time, with its own name and progress', async () => {
+  withParts()
+  const page = await mountExercise()
+  try {
+    expect(tabs(page)).toEqual(['練習 A2 câu', '問題1 câu'])
+    expect(page.findAll('.exercise-card')).toHaveLength(2)
+    await page.get('.practice-btn').trigger('click')
+    await pick(page, 0, 0)
+    expect(tabs(page)).toEqual(['練習 A1/2', '問題0/1'])
+    await page.get('.next-part-btn').trigger('click')
+    expect(page.findAll('.exercise-card')).toHaveLength(1)
+    expect(page.get('.exercise-title').text()).toContain('Câu ba')
+    expect(page.get('.next-part-btn').text()).toBe('Nộp bài')
+  } finally { page.unmount() }
+})
+
+it('names the parts with questions left and opens the first of them', async () => {
+  withParts()
+  const page = await mountExercise()
+  try {
+    await page.get('.practice-btn').trigger('click')
+    await pick(page, 0, 0)
+    await page.get('.next-part-btn').trigger('click')
+    await pick(page, 0, 0)
+    await page.get('.submit-btn').trigger('click')
+    expect(page.get('.exercise-tabs [role="alert"]').text()).toContain('Còn 1 câu chưa trả lời (練習 A: 1)')
+    await page.get('.keep-working-btn').trigger('click')
+    expect(page.findAll('.exercise-card')).toHaveLength(2)
+    expect(gatewayUrl.post).not.toHaveBeenCalled()
+  } finally { page.unmount() }
+})
+
+it('marks the right answer after submitting, scores each part and can show only the mistakes', async () => {
+  withParts()
+  vi.mocked(gatewayUrl.post).mockResolvedValue({ data: { totalQuestion: 3, correctCount: 1, wrongCount: 1, unansweredCount: 1, correctAnswers: { 10: 'A', 11: 'B', 12: 'D' } } })
+  const page = await mountExercise()
+  try {
+    await page.get('.practice-btn').trigger('click')
+    await pick(page, 0, 0)
+    await pick(page, 1, 0)
+    expect(page.find('.correct').exists()).toBe(false)
+    await page.get('.submit-btn').trigger('click')
+    await page.get('.confirm-submit-btn').trigger('click'); await flushPromises()
+    expect(gatewayUrl.post).toHaveBeenCalledWith('/api/nihongo-user/userExerciseAttempt', expect.objectContaining({ answers: { 10: 'A', 11: 'A' } }))
+    expect(page.findAll('.result-parts button').map(row => row.text())).toEqual(['練習 A1/2', '問題0/1'])
+    await page.get('.answer-btn').trigger('click')
+    expect(tabs(page)).toEqual(['練習 Ađúng 1/2', '問題đúng 0/1'])
+    const second = page.findAll('.exercise-card')[1]!
+    expect(second.get('.answer-item.wrong').text()).toContain('a2')
+    expect(second.get('.answer-item.correct').text()).toContain('b2')
+    await page.get('.wrong-only-btn').trigger('click')
+    expect(page.findAll('.exercise-card').map(card => card.get('.question-number').text())).toEqual(['Câu 2'])
+    await page.get('.next-part-btn').trigger('click')
+    expect(page.get('.unanswered').text()).toBe('Chưa trả lời')
+  } finally { page.unmount() }
+})
+
+it('keeps an unfinished attempt after the browser is closed, for this account only', async () => {
+  withParts()
+  let page = await mountExercise()
+  await page.get('.practice-btn').trigger('click')
+  await pick(page, 1, 1)
+  await page.get('.next-part-btn').trigger('click')
+  page.unmount()
+  sessionStorage.clear()
+  page = await mountExercise()
+  expect(page.text()).toContain('Đã khôi phục bài làm dở (1/3 câu)')
+  expect(page.get('.exercise-title').text()).toContain('Câu ba')
+  page.unmount()
+  const { userEmail } = useAuthState()
+  userEmail.value = 'other@example.test'
+  page = await mountExercise()
+  expect(page.find('.practice-btn').exists()).toBe(true)
+  page.unmount()
+  userEmail.value = ''
+})
+
+it('keeps the answers of a timed attempt whose time ran out while the page was closed', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+  try {
+    let page = await mountExercise()
+    await page.get('.start-btn').trigger('click')
+    await pick(page, 0, 1)
+    page.unmount()
+    vi.advanceTimersByTime(86_400_000)
+    page = await mountExercise()
+    expect(page.text()).toContain('làm tiếp không tính giờ')
+    expect(page.get('[role="timer"]').text()).toBe('Đã làm 1/1')
+    vi.advanceTimersByTime(60_000)
+    expect(gatewayUrl.post).not.toHaveBeenCalled()
+    page.unmount()
   } finally { vi.useRealTimers() }
 })

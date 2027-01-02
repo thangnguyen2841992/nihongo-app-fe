@@ -71,6 +71,21 @@ export function exerciseGroups<T extends { exerciseTypeId: number; exerciseTypeN
   })
 }
 
+/** Short names for the buttons of a lesson's parts: 問題1, 練習 A, Bài tập nghe... */
+export function partNames(typeNames: string[]): string[] {
+  const pieces = typeNames.map((name) => name.split(' · '))
+  return typeNames.map((typeName, index) => {
+    const section = exerciseBookLayout(typeName)
+    if (section) return `問題${section.number}`
+    const [head = '', detail] = pieces[index]!
+    // 問題 · Bài tập nghe and 問題 · Bài tập differ only in the second half.
+    const shared = pieces.filter((other) => other[0] === head).length > 1
+    const name = (shared && detail ? detail : head).trim()
+    // Some books use the whole instruction as the name; it is shown above the questions instead.
+    return name && name.length <= 16 ? name : `Phần ${index + 1}`
+  })
+}
+
 export interface AudioBlock<T> {
   key: string
   /** Shared listening file of every question in the block; empty for questions without an uploaded file. */
