@@ -42,10 +42,10 @@ it('starts the quiz of the lesson at once, then shows what is left and the way b
   expect(JSON.parse(wrapper.get('.lesson-bar-back').attributes('data-to')!)).toEqual({ name: 'CourseBookDetail', params: { bookId: '3' }, query: { courseId: '42', lessonId: '7' } })
   expect(wrapper.findAll('.lesson-step.todo').map(link => link.text())).toEqual([expect.stringContaining('Hội thoại AI'), expect.stringContaining('Luyện viết')])
 
-  mocks.post.mockResolvedValue({ data: { attemptId: 1, unit: 27, total: 8, correct: 8, percent: 100, bestPercent: 100, newBest: true, answers: [] } })
+  mocks.post.mockResolvedValue({ data: { attemptId: 1, unit: 27, total: 4, correct: 4, percent: 100, bestPercent: 100, newBest: true, answers: [] } })
   state = { ...state, vocabularyDone: true }
-  for (let i = 0; i < 8; i++) {
-    await wrapper.get('.option').trigger('click')
+  while (!wrapper.find('.lesson-next').exists()) {
+    for (let left = wrapper.findAll('button.match-word').length; left > 0; left--) await wrapper.findAll('.option').find(option => !option.attributes('disabled'))!.trigger('click')
     await wrapper.get('.quiz-actions button').trigger('click')
     await flushPromises()
   }

@@ -6,7 +6,7 @@ import { useLessonStudy } from '@/services/lessonStudy'
 import LessonStudyBar from './LessonStudyBar.vue'
 import LessonNextStep from './LessonNextStep.vue'
 import { gatewayUrl } from '@/api/authApi'
-import { buildQuiz, hasReading, type QuizCard, type QuizKind, type QuizQuestion } from './vocabularyQuiz'
+import { buildQuiz, hasReading, ROUND_SIZE, type QuizCard, type QuizItem, type QuizKind, type QuizRound } from './vocabularyQuiz'
 import './studyPages.css'
 import JapaneseText from '@/components/common/JapaneseText.vue'
 import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
@@ -30,14 +30,17 @@ const loadError = ref('')
 const stage = ref<'pick' | 'quiz' | 'result'>('pick')
 const unit = ref<number | null>(null)
 const kinds = ref<QuizKind[]>(['MEANING', 'READING'])
-const questions = ref<QuizQuestion[]>([])
+const rounds = ref<QuizRound[]>([])
 const position = ref(0)
+/** Word → the answer picked for it. The first pick counts; the right one is shown at once. */
 const chosen = ref(new Map<string, string>())
+/** The word being matched, when the learner does not follow the order. */
+const picked = ref<string | null>(null)
 const result = ref<Result | null>(null)
 const submitting = ref(false)
 const submitError = ref('')
 const questionHeading = ref<HTMLElement>()
-/** Thời gian xem đúng/sai trước khi tự sang câu tiếp. */
+/** Thời gian xem lại trước khi tự sang lượt tiếp khi ghép đúng hết. Có từ sai thì dừng để xem đáp án. */
 const AUTO_ADVANCE_MS = 1000
 let advanceTimer: ReturnType<typeof setTimeout> | undefined
 function cancelAdvance() {
@@ -57,16 +60,24 @@ const units = computed(() => {
 })
 const unitLabel = (value: number) => (deck.value?.level === 'N3' ? `Unit ${value}` : `Bài ${value}`)
 const selectedUnit = computed(() => units.value.find((entry) => entry.value === unit.value))
-const plannedQuestions = computed(() => {
+const plannedWords = computed(() => {
   const entry = selectedUnit.value
   if (!entry) return 0
-  return (kinds.value.includes('MEANING') ? entry.words : 0) + (kinds.value.includes('READING') ? entry.readings : 0)
+  return kinds.value.includes('MEANING') ? entry.words : kinds.value.includes('READING') ? entry.readings : 0
 })
-const current = computed(() => questions.value[position.value])
-const currentChoice = computed(() => (current.value ? chosen.value.get(current.value.id) : undefined))
+const current = computed(() => rounds.value[position.value])
+const words = computed(() => rounds.value.flatMap((round) => round.items))
+const choiceOf = (item: QuizItem) => chosen.value.get(item.id)
+const isRight = (item: QuizItem) => choiceOf(item) === item.answer
+const open = computed(() => current.value?.items.filter((item) => choiceOf(item) === undefined) ?? [])
+const active = computed(() => open.value.find((item) => item.id === picked.value) ?? open.value[0])
+const roundDone = computed(() => !!current.value && !open.value.length)
+/** Options already matched to their word in this round. */
+const used = computed(() => new Set(current.value?.items.filter((item) => choiceOf(item) !== undefined).map((item) => item.answer)))
+const missed = computed(() => current.value?.items.filter((item) => choiceOf(item) !== undefined && !isRight(item)) ?? [])
 const answeredCount = computed(() => chosen.value.size)
-const correctSoFar = computed(() => questions.value.filter((q) => chosen.value.get(q.id) === q.answer).length)
-const isLast = computed(() => position.value === questions.value.length - 1)
+const correctSoFar = computed(() => words.value.filter(isRight).length)
+const isLast = computed(() => position.value === rounds.value.length - 1)
 const wrongAnswers = computed(() => result.value?.answers.filter((answer) => !answer.correct) ?? [])
 const scoreTone = (percent: number) => (percent === 100 ? 'highlight' : percent >= 80 ? 'success' : percent >= 50 ? 'warning' : 'danger')
 
@@ -108,9 +119,10 @@ function toggleKind(kind: QuizKind) {
 }
 async function start() {
   cancelAdvance()
-  if (!deck.value || unit.value === null || !plannedQuestions.value) return
-  questions.value = buildQuiz(deck.value.cards, unit.value, kinds.value)
+  if (!deck.value || unit.value === null || !plannedWords.value) return
+  rounds.value = buildQuiz(deck.value.cards, unit.value, kinds.value)
   position.value = 0
+  picked.value = null
   chosen.value = new Map()
   result.value = null
   submitError.value = ''
@@ -119,9 +131,12 @@ async function start() {
   questionHeading.value?.focus()
 }
 function choose(option: string) {
-  if (!current.value || currentChoice.value !== undefined) return
-  chosen.value = new Map(chosen.value).set(current.value.id, option)
+  const item = active.value
+  if (!current.value || !item || used.value.has(option)) return
+  chosen.value = new Map(chosen.value).set(item.id, option)
+  picked.value = null
   cancelAdvance()
+  if (!roundDone.value || missed.value.length) return
   advanceTimer = setTimeout(() => {
     advanceTimer = undefined
     if (stage.value === 'quiz') void next()
@@ -129,7 +144,7 @@ function choose(option: string) {
 }
 async function next() {
   cancelAdvance()
-  if (currentChoice.value === undefined || submitting.value) return
+  if (!roundDone.value || submitting.value) return
   if (isLast.value) return submit()
   position.value++
   await nextTick()
@@ -140,9 +155,7 @@ async function submit() {
   submitting.value = true
   submitError.value = ''
   try {
-    const answers = questions.value
-      .filter((q) => chosen.value.has(q.id))
-      .map((q) => ({ number: q.number, kind: q.kind, choice: chosen.value.get(q.id) }))
+    const answers = words.value.map((item) => ({ number: item.number, kind: item.kind, choice: choiceOf(item) }))
     const response = await gatewayUrl.post<Result>(`${base.value}/vocabulary-quiz/attempts`, { unit: unit.value, answers })
     result.value = response.data
     stage.value = 'result'
@@ -158,7 +171,7 @@ async function submit() {
 function backToLessons() {
   cancelAdvance()
   stage.value = 'pick'
-  questions.value = []
+  rounds.value = []
   result.value = null
 }
 function onKey(event: KeyboardEvent) {
@@ -169,7 +182,7 @@ function onKey(event: KeyboardEvent) {
   if (index >= 0 && index < current.value.options.length) {
     event.preventDefault()
     choose(current.value.options[index]!)
-  } else if (event.key === 'Enter' && currentChoice.value !== undefined && target?.tagName !== 'BUTTON') {
+  } else if (event.key === 'Enter' && roundDone.value && target?.tagName !== 'BUTTON') {
     event.preventDefault()
     void next()
   }
@@ -185,11 +198,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="study-page quiz-page">
+  <main class="study-page quiz-page" :class="{ playing: stage === 'quiz' }">
     <header class="study-hero character-art art-nam-cung-uyen art-compact">
       <p class="study-eyebrow">{{ deck ? `Khóa học ${deck.level} · Từ vựng` : 'Từ vựng' }}</p>
       <h1>Kiểm tra từ vựng theo bài</h1>
-      <p v-if="!study.lesson.value">Chọn một bài, trả lời từng câu trắc nghiệm. Sau khi trả lời, rê chuột hoặc chạm vào chữ Hán để xem hiragana và âm Hán Việt. Điểm được lưu lại để bạn theo dõi tiến bộ của từng bài.</p>
+      <p v-if="!study.lesson.value">Chọn một bài, ghép mỗi từ với nghĩa hoặc cách đọc của nó, mỗi từ một lần. Ghép xong, rê chuột hoặc chạm vào chữ Hán để xem hiragana và âm Hán Việt. Điểm được lưu lại để bạn theo dõi tiến bộ của từng bài.</p>
       <JapaneseReadingToggle v-if="deck" class="reading-toggle" :meaning="false" />
     </header>
     <LessonStudyBar :study="study" />
@@ -231,15 +244,15 @@ onBeforeUnmount(() => {
 
         <div class="start-bar" role="group" aria-label="Thiết lập bài kiểm tra">
           <div class="start-row">
-            <button class="study-button" type="button" :disabled="!plannedQuestions" @click="start">Bắt đầu kiểm tra</button>
-            <p v-if="!kinds.length" class="hint" role="alert">Chọn ít nhất một dạng câu hỏi.</p>
+            <button class="study-button" type="button" :disabled="!plannedWords" @click="start">Bắt đầu kiểm tra</button>
+            <p v-if="!kinds.length" class="hint" role="alert">Chọn ít nhất một dạng ghép.</p>
             <p v-else-if="selectedUnit" class="hint">
-              {{ unitLabel(selectedUnit.value) }} · {{ plannedQuestions }} câu
+              {{ unitLabel(selectedUnit.value) }} · {{ plannedWords }} từ, ghép khoảng {{ Math.ceil(plannedWords / ROUND_SIZE) }} lượt
               <template v-if="scores.get(selectedUnit.value)"> · đã làm {{ scores.get(selectedUnit.value)!.attempts }} lần</template>
             </p>
           </div>
           <fieldset class="kind-picker">
-            <legend>Dạng câu</legend>
+            <legend>Dạng ghép</legend>
             <label><input type="checkbox" :checked="kinds.includes('MEANING')" @change="toggleKind('MEANING')" /> Nhật → nghĩa Việt</label>
             <label><input type="checkbox" :checked="kinds.includes('READING')" @change="toggleKind('READING')" /> Kanji → cách đọc</label>
           </fieldset>
@@ -250,45 +263,43 @@ onBeforeUnmount(() => {
       <section v-else-if="stage === 'quiz' && current" class="study-panel quiz-section" aria-labelledby="question-title">
         <div class="quiz-meta">
           <span>{{ unitLabel(unit!) }}</span>
-          <span>Câu {{ position + 1 }} / {{ questions.length }}</span>
-          <span>Đúng {{ correctSoFar }} / {{ answeredCount }}</span>
+          <span>Lượt {{ position + 1 }} / {{ rounds.length }}</span>
+          <span>Đúng {{ correctSoFar }} / {{ answeredCount }} từ</span>
         </div>
-        <div class="study-progress" role="progressbar" :aria-valuenow="answeredCount" aria-valuemin="0" :aria-valuemax="questions.length" aria-label="Tiến độ bài kiểm tra">
-          <span :style="{ width: `${(answeredCount / questions.length) * 100}%` }"></span>
-        </div>
-
-        <div class="prompt">
-          <p id="question-title" ref="questionHeading" class="prompt-question" tabindex="-1">
-            {{ current.kind === 'MEANING' ? 'Nghĩa của từ này là gì?' : 'Cách đọc đúng của từ này là gì?' }}
-          </p>
-          <!-- Cách đọc chỉ hiện sau khi trả lời: trước đó hiragana / Hán Việt sẽ lộ đáp án. -->
-          <p class="prompt-word"><JapaneseText :key="`${current.id}:${currentChoice !== undefined}`" :text="current.word" :readings="currentChoice !== undefined" /></p>
-          <p v-if="currentChoice !== undefined && current.kind === 'MEANING' && current.reading" class="prompt-extra" lang="ja">{{ current.reading }}</p>
-          <p v-if="currentChoice !== undefined && current.sinoVietnamese" class="prompt-extra">Hán Việt: {{ current.sinoVietnamese }}</p>
+        <div class="study-progress" role="progressbar" :aria-valuenow="answeredCount" aria-valuemin="0" :aria-valuemax="words.length" aria-label="Tiến độ bài kiểm tra">
+          <span :style="{ width: `${(answeredCount / words.length) * 100}%` }"></span>
         </div>
 
-        <ol class="options">
-          <li v-for="(option, i) in current.options" :key="option">
-            <button
-              type="button"
-              class="option"
-              :class="{
-                correct: currentChoice !== undefined && option === current.answer,
-                wrong: currentChoice === option && option !== current.answer,
-              }"
-              :disabled="currentChoice !== undefined"
-              :lang="current.kind === 'READING' ? 'ja' : undefined"
-              @click="choose(option)"
-            >
-              <kbd aria-hidden="true">{{ i + 1 }}</kbd><span>{{ option }}</span>
-              <i v-if="currentChoice !== undefined && option === current.answer" class="bi bi-check-circle-fill" aria-hidden="true"></i>
-              <i v-else-if="currentChoice === option" class="bi bi-x-circle-fill" aria-hidden="true"></i>
-            </button>
-          </li>
-        </ol>
+        <p id="question-title" ref="questionHeading" class="round-title" tabindex="-1">
+          {{ current.kind === 'MEANING' ? 'Ghép từ với nghĩa' : 'Ghép từ với cách đọc' }}
+          <span class="hint">Chọn từ bên trái rồi chọn {{ current.kind === 'MEANING' ? 'nghĩa' : 'cách đọc' }} bên phải. Có ô thừa.</span>
+        </p>
+        <div class="match">
+          <ol class="match-words" aria-label="Từ cần ghép">
+            <li v-for="item in current.items" :key="item.id">
+              <button v-if="choiceOf(item) === undefined" type="button" class="match-word" :class="{ active: active?.id === item.id }" :aria-pressed="active?.id === item.id" @click="picked = item.id">
+                <span lang="ja">{{ item.word }}</span>
+              </button>
+              <!-- Cách đọc chỉ hiện sau khi ghép: trước đó hiragana / Hán Việt sẽ lộ đáp án. -->
+              <div v-else class="match-word done" :class="isRight(item) ? 'correct' : 'wrong'">
+                <JapaneseText :text="item.word" />
+                <small :lang="item.kind === 'READING' ? 'ja' : undefined"><i class="bi" :class="isRight(item) ? 'bi-check-lg' : 'bi-x-lg'" :aria-label="isRight(item) ? 'Đúng' : 'Sai, đáp án là'"></i> {{ item.answer }}</small>
+                <small v-if="roundDone && item.kind === 'MEANING' && item.reading" lang="ja">{{ item.reading }}</small>
+                <small v-if="roundDone && item.sinoVietnamese">{{ item.sinoVietnamese }}</small>
+              </div>
+            </li>
+          </ol>
+          <ol class="match-options" :aria-label="current.kind === 'MEANING' ? 'Nghĩa' : 'Cách đọc'">
+            <li v-for="(option, i) in current.options" :key="option">
+              <button type="button" class="option" :disabled="used.has(option) || roundDone" :lang="current.kind === 'READING' ? 'ja' : undefined" @click="choose(option)">
+                <kbd aria-hidden="true">{{ i + 1 }}</kbd><span>{{ option }}</span>
+              </button>
+            </li>
+          </ol>
+        </div>
 
-        <p v-if="currentChoice !== undefined" class="feedback" :class="currentChoice === current.answer ? 'is-correct' : 'is-wrong'" role="status">
-          {{ currentChoice === current.answer ? 'Chính xác.' : `Chưa đúng. Đáp án: ${current.answer}` }}
+        <p v-if="roundDone" class="feedback" :class="missed.length ? 'is-wrong' : 'is-correct'" role="status">
+          {{ missed.length ? `Sai ${missed.length} từ. Xem lại đáp án rồi bấm tiếp.` : 'Đúng hết.' }}
         </p>
         <p v-if="submitError" class="study-error" role="alert">{{ submitError }}</p>
 
@@ -296,15 +307,15 @@ onBeforeUnmount(() => {
           <RouterLink v-if="study.back.value" class="study-button ghost" :to="study.back.value">Thoát về bài học</RouterLink>
           <button v-else class="study-button ghost" type="button" @click="backToLessons">Thoát bài</button>
           <button
-            v-if="currentChoice !== undefined"
+            v-if="roundDone"
             class="study-button"
             type="button"
             :disabled="submitting"
             @click="submitError ? submit() : next()"
           >
-            {{ submitting ? 'Đang chấm…' : submitError ? 'Nộp lại' : isLast ? 'Nộp bài' : 'Câu tiếp' }}
+            {{ submitting ? 'Đang chấm…' : submitError ? 'Nộp lại' : isLast ? 'Nộp bài' : 'Lượt tiếp' }}
           </button>
-          <span v-else class="hint">Bấm phím 1–4 để chọn nhanh</span>
+          <span v-else class="hint key-hint">Bấm phím 1–{{ current.options.length }} để chọn nhanh</span>
         </div>
       </section>
 
@@ -314,7 +325,7 @@ onBeforeUnmount(() => {
         <div class="score">
           <strong class="score-number">{{ result.percent }}%</strong>
           <div>
-            <p>Đúng {{ result.correct }} / {{ result.total }} câu</p>
+            <p>Đúng {{ result.correct }} / {{ result.total }} từ</p>
             <p v-if="result.newBest" class="study-badge highlight">Điểm cao nhất mới</p>
             <p v-else class="hint">Điểm cao nhất của bài: {{ result.bestPercent }}%</p>
           </div>
@@ -326,7 +337,7 @@ onBeforeUnmount(() => {
           <h3>Các từ cần ôn lại</h3>
           <div class="table-scroll">
             <table class="study-table wrong-table">
-              <thead><tr><th scope="col">Từ</th><th scope="col">Dạng câu</th><th scope="col">Bạn chọn</th><th scope="col">Đáp án đúng</th></tr></thead>
+              <thead><tr><th scope="col">Từ</th><th scope="col">Dạng</th><th scope="col">Bạn chọn</th><th scope="col">Đáp án đúng</th></tr></thead>
               <tbody>
                 <tr v-for="answer in wrongAnswers" :key="`${answer.number}:${answer.kind}`">
                   <td class="jp"><JapaneseText :text="answer.word" /></td>
@@ -338,7 +349,7 @@ onBeforeUnmount(() => {
             </table>
           </div>
         </template>
-        <p v-else class="hint">Bạn trả lời đúng tất cả các câu.</p>
+        <p v-else class="hint">Bạn ghép đúng tất cả các từ.</p>
 
         <div class="study-actions">
           <button class="study-button" :class="{ secondary: study.lesson.value }" type="button" @click="start">Làm lại bài này</button>
@@ -379,22 +390,25 @@ onBeforeUnmount(() => {
 .start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; }
 .hint { margin: 0; color: var(--text-soft); font-size: 13px; }
 .quiz-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--text-soft); font-size: 13px; font-variant-numeric: tabular-nums; }
-.prompt { padding: 28px 8px 22px; text-align: center; }
-.prompt-question { margin: 0 0 10px; color: var(--text-soft); font-size: 14px; outline: none; }
-.prompt-word { margin: 0; font-family: var(--learn-jp-font); font-size: clamp(36px, 7vw, 56px); font-weight: 500; line-height: 1.25; color: var(--learn-jp-ink); overflow-wrap: anywhere; }
-.prompt-extra { margin: 8px 0 0; color: var(--jade); font-size: 16px; }
-.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.round-title { margin: 20px 0 12px; color: var(--text-strong); font-size: 17px; font-weight: 650; outline: none; }
+.round-title .hint { display: block; margin-top: 4px; font-weight: 400; }
+.match { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; align-items: start; }
+.match ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.match-word { display: grid; align-content: center; gap: 2px; width: 100%; min-height: 56px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--learn-jp-ink); font-family: var(--learn-jp-font); font-size: 22px; line-height: 1.35; text-align: left; overflow-wrap: anywhere; }
+button.match-word { cursor: pointer; }
+button.match-word:hover { border-color: var(--jade); }
+.match-word.active { border-color: var(--jade); background: var(--jade-wash); box-shadow: inset 0 0 0 1px var(--jade); }
+.match-word small { font-size: 14px; line-height: 1.4; color: var(--text-soft); }
+.match-word.correct { border-color: var(--moss); }
+.match-word.wrong { border-color: var(--crimson); }
+.match-word.correct small:first-of-type { color: var(--moss); }
+.match-word.wrong small:first-of-type { color: var(--crimson); }
 .option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--text-strong); font-size: 15px; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
 .option[lang='ja'] { font-family: var(--learn-jp-font); font-size: 18px; }
 .option:hover:not(:disabled) { border-color: var(--jade); background: var(--surface-2); }
-.option:disabled { cursor: default; opacity: 1; }
+.option:disabled { cursor: default; opacity: .4; }
 .option span { flex: 1; overflow-wrap: anywhere; }
 .option kbd { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; border-radius: 6px; background: var(--jade-wash); color: var(--jade); font: 600 12px var(--font-ui, inherit); box-shadow: none; }
-.option.correct { border-color: var(--moss); background: var(--moss-wash); color: var(--moss); }
-.option.correct kbd { background: var(--moss-fill); color: var(--text-strong); }
-.option.wrong { border-color: var(--crimson); background: var(--crimson-wash); color: var(--crimson); }
-.option.wrong kbd { background: var(--crimson-fill); color: var(--text-strong); }
-.option i { font-size: 18px; }
 .feedback { margin: 14px 0 0; font-weight: 600; }
 .feedback.is-correct { color: var(--moss); }
 .feedback.is-wrong { color: var(--crimson); }
@@ -409,7 +423,14 @@ onBeforeUnmount(() => {
 .wrong-table .expected { color: var(--moss); font-weight: 600; }
 .back-link { display: inline-flex; margin-top: 18px; color: var(--jade); font-size: 14px; font-weight: 600; }
 @media (max-width: 600px) {
-  .options { grid-template-columns: minmax(0, 1fr); }
+  /* The words to match come first on a small screen. */
+  .playing .study-hero { display: none; }
+  .match { gap: 8px; }
+  .match-word, .option { min-height: 52px; padding: 8px 10px; }
+  .match-word { font-size: 19px; }
+  .option { gap: 0; font-size: 14px; line-height: 1.4; }
+  .option[lang='ja'] { font-size: 16px; }
+  .option kbd, .key-hint { display: none; }
   .lesson-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   /* Chừa chỗ cho nút chat hỗ trợ cố định ở góc phải dưới. */
   .start-bar { margin: 16px -18px 0; padding: 10px 76px calc(10px + env(safe-area-inset-bottom)) 18px; }

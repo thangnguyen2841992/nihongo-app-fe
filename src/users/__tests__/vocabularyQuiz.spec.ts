@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { buildQuiz, hasReading, type QuizCard } from '../vocabularyQuiz'
+import { buildQuiz, hasReading, ROUND_SIZE, type QuizCard } from '../vocabularyQuiz'
 
 const deck: QuizCard[] = [
   { number: 1, unit: 26, word: '運動会', reading: 'うんどうかい', meaning: 'hội thao', sinoVietnamese: 'VẬN ĐỘNG HỘI' },
@@ -11,26 +11,42 @@ const deck: QuizCard[] = [
 ]
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
 
-it('asks a reading question only for kanji words that carry a reading', () => {
+const both = ['MEANING', 'READING'] as const
+const long: QuizCard[] = Array.from({ length: 47 }, (_, i) => ({ number: i + 1, unit: 28, word: `語${i}`, reading: i % 4 ? `ご${i}ます` : '', meaning: i < 2 ? 'giống nhau' : `nghĩa ${i}` }))
+
+it('asks for the reading only of kanji words that carry one', () => {
   expect(hasReading(deck[0]!)).toBe(true)
   expect(hasReading(deck[1]!)).toBe(false)
-  const quiz = buildQuiz(deck, 26, ['MEANING', 'READING'], seeded())
-  expect(quiz.filter((q) => q.kind === 'MEANING')).toHaveLength(4)
-  expect(quiz.filter((q) => q.kind === 'READING').map((q) => q.number).sort()).toEqual([1, 3, 4])
-  expect(new Set(quiz.map((q) => q.id)).size).toBe(quiz.length)
+  const numbers = buildQuiz(deck, 26, ['READING'], seeded()).flatMap((round) => round.items.map((item) => item.number))
+  expect(numbers.sort()).toEqual([1, 3, 4])
 })
 
-it('builds four distinct options that always contain the answer', () => {
-  for (const question of buildQuiz(deck, 26, ['MEANING', 'READING'], seeded(7))) {
-    expect(question.options).toHaveLength(4)
-    expect(new Set(question.options).size).toBe(4)
-    expect(question.options).toContain(question.answer)
+it('asks every word of a long lesson exactly once, a few at a time', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const rounds = buildQuiz(long, 28, [...both], seeded(seed))
+    expect(rounds.flatMap((round) => round.items.map((item) => item.number)).sort((a, b) => a - b)).toEqual(long.map((card) => card.number))
+    expect(rounds.length).toBeLessThanOrEqual(11)
+    expect(new Set(rounds.map((round) => round.kind)).size).toBe(2)
+    for (const round of rounds) {
+      expect(round.items.length).toBeLessThanOrEqual(ROUND_SIZE)
+      expect(round.items.every((item) => item.kind === round.kind)).toBe(true)
+    }
   }
 })
 
-it('borrows options from other lessons when a lesson is too small, and keeps to the chosen kinds', () => {
-  const quiz = buildQuiz(deck, 27, ['READING'], seeded(3))
-  expect(quiz).toHaveLength(2)
-  expect(quiz.every((q) => q.kind === 'READING' && q.options.length === 4)).toBe(true)
+it('gives each word one fitting option, and always an option that fits none', () => {
+  for (let seed = 1; seed <= 30; seed++) for (const cards of [deck, long]) for (const unit of [26, 27, 28]) {
+    for (const round of buildQuiz(cards, unit, [...both], seeded(seed))) {
+      const answers = round.items.map((item) => item.answer)
+      expect(new Set(answers).size).toBe(answers.length)
+      expect(new Set(round.options).size).toBe(round.options.length)
+      expect(answers.every((answer) => round.options.includes(answer))).toBe(true)
+      expect(round.options.length).toBeGreaterThan(answers.length)
+      expect(round.options.length).toBeGreaterThanOrEqual(4)
+    }
+  }
+})
+
+it('has nothing to ask for a lesson without words', () => {
   expect(buildQuiz(deck, 99, ['MEANING'])).toEqual([])
 })
