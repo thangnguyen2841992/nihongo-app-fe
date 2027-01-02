@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { readFeature, featureError } from '@/services/additionalFeatures'
 import { useLatestRequest } from '@/services/latestRequest'
+import { lessonSteps, stepRoute, type ExerciseProgress, type LessonStudyState as State, type StepId } from '@/services/lessonStudy'
 import { lessonFinished, noteLesson } from '@/services/milestones'
 
 /**
@@ -11,20 +12,6 @@ import { lessonFinished, noteLesson } from '@/services/milestones'
  * The learner cannot tick or untick a lesson.
  * The lesson counts in the course progress only when its exercises are also done, so "Đã hoàn thành" waits for them too.
  */
-interface ExerciseProgress { exercises: number | null; answered: number; done: boolean }
-interface State {
-  completed: boolean
-  automatic?: boolean
-  unit?: number | null
-  vocabularyRequired?: boolean
-  vocabularyDone?: boolean
-  grammarRequired?: boolean
-  grammarDone?: boolean
-  conversationRequired?: boolean
-  conversationDone?: boolean
-  writingRequired?: boolean
-  writingDone?: boolean
-}
 const props = defineProps<{ lessonId: number; courseId?: number; bookId?: number; name?: string }>()
 const emit = defineEmits<{ changed: [lessonId: number, completed: boolean] }>()
 const state = ref<State>({ completed: false })
@@ -32,16 +19,10 @@ const error = ref('')
 const request = useLatestRequest()
 const exercises = ref<ExerciseProgress | null>(null)
 const automatic = computed(() => !!state.value.automatic)
-/** Exercises still to do (unknown progress does not block the label). */
-const exercisesLeft = computed(() => !!exercises.value && !exercises.value.done && (exercises.value.exercises ?? 1) > 0)
 /** "Đã hoàn thành": ticked by the quizzes AND exercises done, the same rule as the course progress. */
 const finished = computed(() => lessonFinished(state.value, exercises.value))
-const exercisesLink = computed(() => ({
-  name: 'course-lesson-exercises',
-  params: { lessonId: props.lessonId },
-  query: props.courseId ? { courseId: String(props.courseId), ...(props.bookId ? { bookId: String(props.bookId) } : {}) } : {},
-}))
-const quizLink = (kind: 'vocabulary-quiz' | 'grammar-quiz' | 'ai-conversation' | 'writing') => ({ path: `/course/${props.courseId}/${kind}`, query: { unit: String(state.value.unit ?? '') } })
+const steps = computed(() => lessonSteps(state.value, exercises.value))
+const linkTo = (step: StepId) => stepRoute(step, props, state.value.unit)
 
 watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) => {
   const pending = request.begin()
@@ -73,36 +54,16 @@ watch(() => [props.lessonId, props.courseId] as const, async ([id, courseId]) =>
     <div v-if="automatic" class="lesson-auto" :class="{ done: finished }" role="status">
       <p class="lesson-auto-title">
         <i class="bi" :class="finished ? 'bi-check-circle-fill' : 'bi-hourglass-split'" aria-hidden="true"></i>
-        {{ finished ? 'Đã hoàn thành bài học' : 'Bài học hoàn thành khi bạn làm đủ:' }}
+        {{ finished ? 'Đã hoàn thành bài học' : `Đã xong ${steps.filter((step) => step.done).length}/${steps.length} mục của bài học` }}
       </p>
       <ul v-if="!finished" class="lesson-auto-steps">
-        <li v-if="state.vocabularyRequired" :class="{ ok: state.vocabularyDone }">
-          <i class="bi" :class="state.vocabularyDone ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
-          Kiểm tra từ vựng bài {{ state.unit }}
-          <RouterLink v-if="!state.vocabularyDone && courseId" :to="quizLink('vocabulary-quiz')">Làm ngay</RouterLink>
-        </li>
-        <li v-if="state.grammarRequired" :class="{ ok: state.grammarDone }">
-          <i class="bi" :class="state.grammarDone ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
-          Kiểm tra ngữ pháp bài {{ state.unit }}
-          <RouterLink v-if="!state.grammarDone && courseId" :to="quizLink('grammar-quiz')">Làm ngay</RouterLink>
-        </li>
-        <li v-if="state.conversationRequired" :class="{ ok: state.conversationDone }">
-          <i class="bi" :class="state.conversationDone ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
-          Hội thoại AI về bài {{ state.unit }}
-          <RouterLink v-if="!state.conversationDone && courseId" :to="quizLink('ai-conversation')">Làm ngay</RouterLink>
-        </li>
-        <li v-if="state.writingRequired" :class="{ ok: state.writingDone }">
-          <i class="bi" :class="state.writingDone ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
-          Luyện viết dùng ngữ pháp bài {{ state.unit }}
-          <RouterLink v-if="!state.writingDone && courseId" :to="quizLink('writing')">Làm ngay</RouterLink>
-        </li>
-        <li v-if="exercises && (exercises.exercises ?? 1) > 0" :class="{ ok: exercises.done }">
-          <i class="bi" :class="exercises.done ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
-          Bài tập của bài<template v-if="exercises.exercises !== null">: đã làm {{ Math.min(exercises.answered, exercises.exercises) }} / {{ exercises.exercises }} câu</template>
-          <RouterLink v-if="!exercises.done" :to="exercisesLink">Làm ngay</RouterLink>
+        <li v-for="step in steps" :key="step.id" :class="{ ok: step.done }">
+          <i class="bi" :class="step.done ? 'bi-check-lg' : 'bi-dot'" aria-hidden="true"></i>
+          {{ step.label }}<template v-if="step.id === 'exercises' && exercises && exercises.exercises !== null">: đã làm {{ Math.min(exercises.answered, exercises.exercises) }} / {{ exercises.exercises }} câu</template>
+          <RouterLink v-if="!step.done && (courseId || step.id === 'exercises')" :to="linkTo(step.id)">Làm ngay</RouterLink>
         </li>
       </ul>
-      <small v-if="!finished" class="lesson-auto-note">Kiểm tra: trả lời hết các câu trong một lần làm và đạt từ 50% trở lên.<template v-if="state.conversationRequired"> Hội thoại AI: chọn bài {{ state.unit }} làm bài trọng tâm và nói từ 4 câu. Luyện viết: chọn bài {{ state.unit }} và đạt từ 50 điểm.</template> Bài tập: trả lời hết các câu trong một lần nộp.</small>
+      <small v-if="!finished" class="lesson-auto-note">Kiểm tra: trả lời hết các câu trong một lần làm và đạt từ 50% trở lên.<template v-if="state.conversationRequired"> Hội thoại AI: nói từ 4 câu. Luyện viết: đạt từ 50 điểm.</template> Bài tập: trả lời hết các câu trong một lần nộp.</small>
     </div>
     <!-- Lessons without a quiz: no button, the learner cannot tick them -->
     <p v-else-if="finished" class="lesson-complete done" role="status">

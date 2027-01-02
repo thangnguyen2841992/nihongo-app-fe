@@ -4,6 +4,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { getMyCourses, type MyCourse } from '@/api/study'
 import { saveLearningPosition } from '@/api/learningPosition'
 import { useAuthState } from '@/services/authState'
+import { lessonOfRoute } from '@/services/lessonStudy'
 import { courseEntry, courseRegion, isSeaCourse, REGIONS, seaCourseRoute } from '@/services/seaCourse'
 
 const emit = defineEmits<{ navigate: [] }>()
@@ -33,20 +34,23 @@ function isCurrent(course: MyCourse) {
 const hasSections = (course: MyCourse) => isSeaCourse(course.courseName)
 function sections(course: MyCourse) {
   const params = { courseId: course.courseId }
+  // From a lesson, the practices that finish it open on that lesson.
+  const lesson = lessonOfRoute(route)
+  const query = lesson?.courseId === course.courseId ? { lesson: String(lesson.lessonId), book: String(lesson.bookId) } : undefined
   const region = courseRegion(course.courseName) ?? 'LOAN_TINH_HAI'
   return [
     { name: 'course-star-sea', label: `${REGIONS[region].book} · ${REGIONS[region].name}`, icon: region === 'THIEN_NAM' ? 'bi-signpost-split' : 'bi-water', to: seaCourseRoute(course.courseId) },
     { name: 'course-vocabulary-flashcards', label: 'Flashcard từ vựng', icon: 'bi-card-text', to: { name: 'course-vocabulary-flashcards', params } },
-    { name: 'course-vocabulary-quiz', label: 'Kiểm tra từ vựng', icon: 'bi-ui-checks', to: { name: 'course-vocabulary-quiz', params } },
-    { name: 'course-grammar-quiz', label: 'Kiểm tra ngữ pháp', icon: 'bi-spellcheck', to: { name: 'course-grammar-quiz', params } },
+    { name: 'course-vocabulary-quiz', label: 'Kiểm tra từ vựng', icon: 'bi-ui-checks', to: { name: 'course-vocabulary-quiz', params, query } },
+    { name: 'course-grammar-quiz', label: 'Kiểm tra ngữ pháp', icon: 'bi-spellcheck', to: { name: 'course-grammar-quiz', params, query } },
     { name: 'course-conversation-listening', label: 'Hội thoại', icon: 'bi-headphones', to: { name: 'course-conversation-listening', params } },
     { name: 'course-word-game', label: 'Game phản xạ', icon: 'bi-controller', to: { name: 'course-word-game', params } },
     { name: 'course-quiz-runner', label: 'Vượt chướng ngại vật', icon: 'bi-joystick', to: { name: 'course-quiz-runner', params } },
     { name: 'course-zombie-game', label: 'Bắn zombie', icon: 'bi-crosshair', to: { name: 'course-zombie-game', params } },
     { name: 'course-racing-game', label: 'Đua xe', icon: 'bi-car-front', to: { name: 'course-racing-game', params } },
     { name: 'course-climb-game', label: 'Leo núi Phú Sĩ', icon: 'bi-flag', to: { name: 'course-climb-game', params } },
-    { name: 'course-ai-conversation', label: 'Hội thoại AI', icon: 'bi-chat-dots', to: { name: 'course-ai-conversation', params } },
-    { name: 'course-writing', label: 'Luyện viết', icon: 'bi-pencil', to: { name: 'course-writing', params } },
+    { name: 'course-ai-conversation', label: 'Hội thoại AI', icon: 'bi-chat-dots', to: { name: 'course-ai-conversation', params, query } },
+    { name: 'course-writing', label: 'Luyện viết', icon: 'bi-pencil', to: { name: 'course-writing', params, query } },
     { name: 'course-shadowing', label: 'Karaoke nói theo', icon: 'bi-mic', to: { name: 'course-shadowing', params } },
     { name: 'course-duel', label: 'Đấu 1–1', icon: 'bi-people', to: { name: 'course-duel', params } },
     { name: 'course-journey', label: 'Hành trình Nhật Bản', icon: 'bi-map', to: { name: 'course-journey', params } },

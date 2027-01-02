@@ -2,6 +2,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { checkUnit } from '@/services/milestones'
+import { useLessonStudy } from '@/services/lessonStudy'
+import LessonStudyBar from './LessonStudyBar.vue'
+import LessonNextStep from './LessonNextStep.vue'
 import { gatewayUrl } from '@/api/authApi'
 import { shuffle } from './vocabularyQuiz'
 import JapaneseText from '@/components/common/JapaneseText.vue'
@@ -28,6 +31,8 @@ const base = computed(() => `/api/nihongo-user/courses/${courseId.value}/grammar
 
 const bank = ref<Bank | null>(null)
 const scores = ref(new Map<number, UnitScore>())
+/** Set when opened from a lesson: the quiz of that lesson starts at once. */
+const study = useLessonStudy('grammar')
 const loading = ref(true)
 const loadError = ref('')
 
@@ -109,11 +114,13 @@ function cancelAdvance() {
 async function load() {
   loading.value = true
   loadError.value = ''
+  let direct = false
   try {
     const response = await gatewayUrl.get<Bank>(base.value)
     bank.value = response.data
-    const asked = Number(route.query.unit)
-    unit.value ??= response.data.questions.some((question) => question.unit === asked) ? asked : response.data.questions[0]?.unit ?? null
+    const asked = await study.askedUnit()
+    direct = unit.value === null && response.data.questions.some((question) => question.unit === asked)
+    unit.value ??= direct ? asked : response.data.questions[0]?.unit ?? null
   } catch (e) {
     const status = (e as { response?: { status?: number } }).response?.status
     loadError.value =
@@ -125,6 +132,7 @@ async function load() {
   } finally {
     loading.value = false
   }
+  if (direct) void start()
   if (bank.value) void loadScores()
 }
 async function loadScores() {
@@ -186,6 +194,7 @@ async function submit() {
     stage.value = 'result'
     void loadScores()
     void checkUnit(Number(courseId.value), unit.value)
+    void study.refresh()
   } catch {
     submitError.value = 'Chưa lưu được kết quả. Bài làm vẫn còn đây, bấm "Nộp lại" để thử lại.'
   } finally {
@@ -233,9 +242,10 @@ onBeforeUnmount(() => {
     <header class="study-hero character-art art-nam-cung-uyen art-compact">
       <p class="study-eyebrow">{{ bank ? `Khóa học ${bank.level} · Ngữ pháp ${bookName}` : 'Ngữ pháp' }}</p>
       <h1>Kiểm tra ngữ pháp theo bài</h1>
-      <p>Mẫu ngữ pháp dùng để làm gì và chia thế nào cho đúng. Rê chuột hoặc chạm vào chữ Hán để xem hiragana và âm Hán Việt. Điểm được lưu lại cho từng bài.</p>
+      <p v-if="!study.lesson.value">Mẫu ngữ pháp dùng để làm gì và chia thế nào cho đúng. Rê chuột hoặc chạm vào chữ Hán để xem hiragana và âm Hán Việt. Điểm được lưu lại cho từng bài.</p>
       <JapaneseReadingToggle v-if="bank" class="reading-toggle" :meaning="false" />
     </header>
+    <LessonStudyBar :study="study" />
 
     <section v-if="loading" class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span>Đang tải bài kiểm tra…</section>
     <section v-else-if="loadError" class="study-panel quiz-section">
@@ -364,7 +374,8 @@ onBeforeUnmount(() => {
         <p v-if="submitError" class="study-error" role="alert">{{ submitError }}</p>
 
         <div class="study-actions quiz-actions">
-          <button class="study-button ghost" type="button" @click="backToLessons">Thoát bài</button>
+          <RouterLink v-if="study.back.value" class="study-button ghost" :to="study.back.value">Thoát về bài học</RouterLink>
+          <button v-else class="study-button ghost" type="button" @click="backToLessons">Thoát bài</button>
           <button v-if="isMatch && !answered" class="study-button" type="button" :disabled="!matchReady" @click="checkMatch">Kiểm tra</button>
           <button v-if="answered" class="study-button" type="button" :disabled="submitting" @click="submitError ? submit() : next()">
             {{ submitting ? 'Đang chấm…' : submitError ? 'Nộp lại' : isLast ? 'Nộp bài' : 'Câu tiếp' }}
@@ -384,6 +395,8 @@ onBeforeUnmount(() => {
             <p v-else class="hint">Điểm cao nhất của bài: {{ result.bestPercent }}%</p>
           </div>
         </div>
+
+        <LessonNextStep :study="study" />
 
         <template v-if="wrongAnswers.length">
           <h3>Các câu cần xem lại</h3>
@@ -410,13 +423,13 @@ onBeforeUnmount(() => {
         <p v-else class="hint">Bạn trả lời đúng tất cả các câu.</p>
 
         <div class="study-actions">
-          <button class="study-button" type="button" @click="start">Làm lại bài này</button>
+          <button class="study-button" :class="{ secondary: study.lesson.value }" type="button" @click="start">Làm lại bài này</button>
           <button class="study-button secondary" type="button" @click="backToLessons">Chọn bài khác</button>
           <RouterLink class="study-button ghost" :to="`/course/${courseId}/books`">Xem lại giáo trình</RouterLink>
         </div>
       </section>
 
-      <RouterLink class="back-link" :to="`/course/${courseId}/books`">← Quay lại khóa học</RouterLink>
+      <RouterLink v-if="!study.lesson.value" class="back-link" :to="`/course/${courseId}/books`">← Quay lại khóa học</RouterLink>
     </template>
   </main>
 </template>

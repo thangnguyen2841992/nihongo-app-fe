@@ -17,6 +17,9 @@ import { vJapaneseReadings } from '@/services/japaneseReadings'
 import JapaneseText from '@/components/common/JapaneseText.vue'
 import JapaneseReadingToggle from '@/components/common/JapaneseReadingToggle.vue'
 import { checkExercises, checkLesson } from '@/services/milestones'
+import { useLessonStudy } from '@/services/lessonStudy'
+import LessonStudyBar from './LessonStudyBar.vue'
+import LessonNextStep from './LessonNextStep.vue'
 import { exerciseBookLayout, exerciseGroups, bookChoiceColumns, bookAudioTrack, bookListeningItem, bookAnswersPending, tryN3Listening, audioBlocks } from '@/services/exerciseBookLayout'
 
 const route = useRoute()
@@ -277,6 +280,7 @@ const submitExercise = async (isTimeUp = false, confirmed = false) => {
     deadline = null
     clearDraft()
     if (courseId.value) void checkExercises({ lessonId: lessonId.value, courseId: courseId.value })
+    void study.refresh()
   } catch {
     submitFailed.value = true
     return
@@ -468,6 +472,8 @@ const fetchLesson =
       console.error(e)
     }
   }
+/** The way back to the lesson and what it still needs, when its course and book are known. */
+const study = useLessonStudy('exercises')
 /** The course the learner came from, when known. */
 const courseId = computed(() => Number(route.query.courseId) || 0)
 onMounted(async () => {
@@ -633,6 +639,7 @@ const scrollToGroup =
         <!-- Quay lại -->
 
         <button
+          v-if="!study.lesson.value"
           class="back-btn"
           @click="goBack"
         >
@@ -642,6 +649,8 @@ const scrollToGroup =
       </div>
 
     </div>
+
+    <LessonStudyBar :study="study" />
 
     <!-- MENU -->
 
@@ -958,6 +967,8 @@ const scrollToGroup =
 
       </div>
 
+      <LessonNextStep :study="study" />
+
       <div class="dialog-actions">
 
         <button
@@ -1025,6 +1036,8 @@ const scrollToGroup =
         <span>điểm</span>
 
       </div>
+
+      <LessonNextStep :study="study" />
       <div class="result-grid">
 
         <div class="item">
@@ -1553,6 +1566,10 @@ const scrollToGroup =
 
   inset: 0;
 
+  /* Below the top bar, which stays above the mask. */
+  box-sizing: border-box;
+  padding: 76px 12px 12px;
+
   background: rgba(0, 0, 0, .45);
 
   display: flex;
@@ -1851,9 +1868,12 @@ const scrollToGroup =
 
   max-width: 92vw;
 
-  border-radius: 32px;
+  max-height: 100%;
+  overflow-y: auto;
 
-  padding: 40px;
+  border-radius: 24px;
+
+  padding: 28px 40px;
 
   background: var(--surface);
 
@@ -1898,10 +1918,10 @@ const scrollToGroup =
   position: relative;
   overflow: hidden;
 
-  width: 170px;
-  height: 170px;
+  width: 130px;
+  height: 130px;
 
-  margin: 28px auto;
+  margin: 16px auto;
 
   border-radius: 50%;
 
@@ -2171,8 +2191,7 @@ const scrollToGroup =
   .book-review .exercise-header { gap: 8px; }
   .book-review-title { font-size: 20px; line-height: 1.6; margin-bottom: 18px; }
   .book-review-title small { display: block; margin-left: 0; font-size: 14px; }
-  .result-mask { padding: 12px; overflow-y: auto; }
-  .result-dialog { box-sizing: border-box; width: 100%; max-width: 440px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 22px 16px; border-radius: 20px; }
+  .result-dialog { box-sizing: border-box; width: 100%; max-width: 440px; padding: 22px 16px; border-radius: 20px; }
   .result-dialog h2 { font-size: 22px; line-height: 1.5; }
   .result-icon { font-size: 40px; }
   .score-circle { width: 130px; height: 130px; margin: 18px auto; }

@@ -3,6 +3,9 @@ import { REGIONS, regionOfBeast } from '@/services/seaCourse'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { checkUnit } from '@/services/milestones'
+import { useLessonStudy } from '@/services/lessonStudy'
+import LessonStudyBar from './LessonStudyBar.vue'
+import LessonNextStep from './LessonNextStep.vue'
 import { gatewayUrl } from '@/api/authApi'
 import { saveCard } from '@/api/study'
 import { apiErrorMessage } from '@/services/apiError'
@@ -25,6 +28,9 @@ const aiRequest = { timeout: 70_000 }
 const base = computed(() => `/api/nihongo-user/courses/${courseId.value}/ai-conversation`)
 
 const options = ref<Options | null>(null)
+/** Set when opened from a lesson: that lesson is the focus, without asking. */
+const study = useLessonStudy('conversation')
+const lessonUnit = ref<number | null>(null)
 const loading = ref(true)
 const loadError = ref('')
 
@@ -201,6 +207,8 @@ async function send() {
     session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/messages`, { text }, aiRequest)).data
     draft.value = ''
     readLatest()
+    // The server counts the conversation from its fourth line on.
+    if (session.value.unit !== null && session.value.learnerTurns >= 4 && !study.step.value?.done) void study.refresh()
   } catch (error) {
     actionError.value = message(error, 'AI chưa trả lời được. Câu của bạn vẫn còn trong ô nhập, hãy thử gửi lại.')
   } finally {
@@ -248,6 +256,7 @@ async function finish() {
   try {
     session.value = (await gatewayUrl.post<Session>(`${base.value}/sessions/${session.value.id}/finish`, undefined, aiRequest)).data
     void checkUnit(Number(courseId.value), session.value.unit)
+    void study.refresh()
     resetChatState()
     await nextTick()
     document.getElementById('conversation-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -320,16 +329,19 @@ watch(() => route.params.courseId, async () => {
   await loadOptions()
 })
 
-/** "Làm ngay" from a lesson opens this page with ?unit=… : choose that lesson as the focus. */
-function focusFromLink() {
-  const wanted = Number(route.query.unit)
-  if (options.value?.units.some((item) => item.unit === wanted)) unit.value = wanted
+/** Opened from a lesson: that lesson is the focus. */
+async function focusFromLink() {
+  const wanted = await study.askedUnit()
+  if (options.value?.units.some((item) => item.unit === wanted)) unit.value = lessonUnit.value = wanted
 }
 
 onMounted(async () => {
   await loadOptions()
-  focusFromLink()
-  const id = typeof route.query.session === 'string' ? route.query.session : ''
+  await focusFromLink()
+  // A conversation about the lesson left halfway goes on where it was.
+  const halfway = study.step.value && !study.step.value.done && !meeting.value && lessonUnit.value !== null
+    ? options.value?.recent.find((item) => item.status === 'ACTIVE' && item.unit === lessonUnit.value)?.id : undefined
+  const id = typeof route.query.session === 'string' ? route.query.session : halfway ?? ''
   if (id && !loadError.value) await openSession(id)
   else if (meeting.value && !loadError.value) await meetBeast()
 })
@@ -343,6 +355,7 @@ onMounted(async () => {
       <JapaneseReadingToggle class="talk-reading-toggle" :meaning="false" />
       <p>Nhập vai một tình huống đời thường. Mỗi câu bạn viết được sửa lỗi ngay bằng tiếng Việt, cuối buổi có nhận xét và từ mới để lưu vào Sổ tay. <span class="talk-note">AI có thể nhầm — khi nghi ngờ, hãy hỏi lại giáo viên.</span></p>
     </header>
+    <LessonStudyBar :study="study" />
 
     <section v-if="loading && !session" class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span>Đang tải dữ liệu…</section>
     <section v-else-if="loadError && !session" class="study-panel talk-section">
@@ -400,7 +413,8 @@ onMounted(async () => {
         </div>
 
         <div class="start-row">
-          <label class="unit-picker">
+          <p v-if="lessonUnit !== null" class="lesson-focus">Bài đang học: <strong>{{ options.units.find((item) => item.unit === lessonUnit)?.name }}</strong> <button type="button" @click="lessonUnit = null">Chọn bài khác</button></p>
+          <label v-else class="unit-picker">
             Bài trọng tâm (tùy chọn)
             <select v-model="unit">
               <option :value="null">Không chọn — dùng kiến thức {{ options.level }}</option>
@@ -556,6 +570,7 @@ onMounted(async () => {
             <JapaneseKeyboardHelp />
           </form>
           <p v-if="actionError" class="study-error" role="alert">{{ actionError }}</p>
+          <LessonNextStep v-if="study.step.value?.done" :study="study" />
           <div class="chat-footer">
             <span class="talk-quota">Còn {{ leftToday(session) }}/{{ session.dailyLimit }} câu hôm nay</span>
             <div class="study-actions">
@@ -572,6 +587,7 @@ onMounted(async () => {
       <!-- Tổng kết -->
       <section v-if="finished" id="conversation-review" class="study-panel talk-section" aria-labelledby="review-title">
         <h2 id="review-title">Tổng kết buổi hội thoại</h2>
+        <LessonNextStep :study="study" />
         <template v-if="session.summary">
           <p v-if="session.mission" class="review-goal" :class="{ done: session.summary.goalReached }">
             <i class="bi" :class="session.summary.goalReached ? 'bi-trophy-fill' : 'bi-flag'" aria-hidden="true"></i>
@@ -634,6 +650,8 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.lesson-focus { margin: 0; }
+.lesson-focus button { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--jade); font-weight: 650; }
 .talk-page .study-hero { position: relative; padding: 20px 24px; }
 .talk-page .study-hero h1 { font-size: clamp(22px, 2.6vw, 28px); }
 .talk-reading-toggle { position: absolute; top: 18px; right: calc(var(--art-width, 0px) + 20px); }

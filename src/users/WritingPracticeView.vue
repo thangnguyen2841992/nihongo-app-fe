@@ -2,6 +2,9 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { checkUnit } from '@/services/milestones'
+import { useLessonStudy } from '@/services/lessonStudy'
+import LessonStudyBar from './LessonStudyBar.vue'
+import LessonNextStep from './LessonNextStep.vue'
 import { gatewayUrl } from '@/api/authApi'
 import { saveCard } from '@/api/study'
 import { apiErrorMessage } from '@/services/apiError'
@@ -24,6 +27,9 @@ const aiRequest = { timeout: 70_000 }
 const base = computed(() => `/api/nihongo-user/courses/${courseId.value}/writing`)
 
 const options = ref<WritingOptions | null>(null)
+/** Set when opened from a lesson: that lesson is the focus, without asking. */
+const study = useLessonStudy('writing')
+const lessonUnit = ref<number | null>(null)
 const loading = ref(true)
 const loadError = ref('')
 
@@ -85,6 +91,7 @@ async function submit() {
     }
     showResult((await gatewayUrl.post<WritingSubmission>(`${base.value}/submissions`, body, aiRequest)).data)
     void checkUnit(Number(courseId.value), result.value!.unit)
+    void study.refresh()
     await router.replace({ query: { ...route.query, submission: result.value!.id } })
     if (options.value) options.value = { ...options.value, usedToday: result.value!.usedToday }
     await nextTick()
@@ -223,15 +230,15 @@ watch(() => route.params.courseId, async () => {
   await loadOptions()
 })
 
-/** "Làm ngay" from a lesson opens this page with ?unit=… : choose that lesson as the focus. */
-function focusFromLink() {
-  const wanted = Number(route.query.unit)
-  if (options.value?.units.some((item) => item.unit === wanted)) unit.value = wanted
+/** Opened from a lesson: that lesson is the focus. */
+async function focusFromLink() {
+  const wanted = await study.askedUnit()
+  if (options.value?.units.some((item) => item.unit === wanted)) unit.value = lessonUnit.value = wanted
 }
 
 onMounted(async () => {
   await loadOptions()
-  focusFromLink()
+  await focusFromLink()
   const id = typeof route.query.submission === 'string' ? route.query.submission : ''
   if (id && !loadError.value) await openSubmission(id)
 })
@@ -245,6 +252,7 @@ onMounted(async () => {
       <JapaneseReadingToggle class="writing-reading-toggle" :meaning="false" />
       <p>Viết vài câu tiếng Nhật theo đề. AI sẽ chữa từng câu bằng tiếng Việt, chấm điểm theo 4 tiêu chí, viết lại bài cho tự nhiên và đưa bài mẫu để bạn tham khảo. <span class="writing-note">AI có thể nhầm — khi nghi ngờ, hãy hỏi lại giáo viên.</span></p>
     </header>
+    <LessonStudyBar :study="study" />
 
     <section v-if="loading && !result" class="study-loading" role="status"><span class="study-spinner" aria-hidden="true"></span>Đang tải dữ liệu…</section>
     <section v-else-if="loadError && !result" class="study-panel writing-section">
@@ -271,6 +279,8 @@ onMounted(async () => {
             <small>{{ verdict?.text }}</small>
           </div>
         </div>
+
+        <LessonNextStep :study="study" />
 
         <template v-if="result.review">
           <ul class="criteria">
@@ -402,15 +412,16 @@ onMounted(async () => {
       </section>
 
       <section class="study-panel writing-section" aria-labelledby="unit-title">
-        <h2 id="unit-title">2. Ngữ pháp muốn luyện <small>(tùy chọn)</small></h2>
-        <label class="unit-picker">
+        <h2 id="unit-title">2. Ngữ pháp muốn luyện <small v-if="lessonUnit === null">(tùy chọn)</small></h2>
+        <p v-if="lessonUnit !== null" class="lesson-focus">Bài đang học: <strong>{{ selectedUnit?.name }}</strong> <button type="button" @click="lessonUnit = null">Chọn bài khác</button></p>
+        <label v-else class="unit-picker">
           Bài trọng tâm
           <select v-model="unit">
             <option :value="null">Không chọn — viết tự do theo trình độ {{ options.level }}</option>
             <option v-for="item in options.units" :key="item.unit" :value="item.unit">{{ item.name }}</option>
           </select>
         </label>
-        <p class="hint">Có chọn bài trọng tâm và đạt từ 50 điểm thì bài viết được tính vào hoàn thành bài học.</p>
+        <p v-if="lessonUnit === null" class="hint">Có chọn bài trọng tâm và đạt từ 50 điểm thì bài viết được tính vào hoàn thành bài học.</p>
         <template v-if="selectedUnit && selectedUnit.patterns.length">
           <p class="hint">Chọn tối đa {{ options.maxPatterns }} mẫu để dùng trong bài. AI sẽ chấm xem bạn đã dùng đúng chưa.</p>
           <div class="pattern-chips">
@@ -500,6 +511,8 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.lesson-focus { margin: 0 0 10px; }
+.lesson-focus button { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--jade); font-weight: 650; }
 .writing-page .study-hero { position: relative; padding: 20px 24px; }
 .writing-page .study-hero h1 { font-size: clamp(22px, 2.6vw, 28px); }
 .writing-reading-toggle { position: absolute; top: 18px; right: calc(var(--art-width, 0px) + 20px); }
